@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- Deadline-Operation-1801 v21.0 - single-file build 2026-12-15 -->
+<!-- Deadline-Operation-1801 v22.0 - single-file build 2026-12-16 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadline: Operation 1801</title>
@@ -1182,9 +1182,12 @@ canvas.wart{image-rendering:pixelated}
 .net-load{display:none;position:absolute;left:24px;top:50%;transform:translateY(-50%);width:250px;background:rgba(14,18,16,.94);border:1px solid #4a5a4a;border-radius:8px;padding:14px;color:#e8eee8;z-index:2}.net-load.on{display:block}.net-load h3{margin:0 0 8px}.net-load label{display:block;font-size:12px;color:#a8b4a8;margin:7px 0}.net-load select{display:block;width:100%;margin-top:3px;padding:6px;background:#0c100e;color:#fff;border:1px solid #5a6a5a;border-radius:5px;font-size:14px}.net-load small{color:#a8b4a8}
 .net-mid{display:none;position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:3;background:rgba(14,18,16,.95);border:1px solid #6a7a6a;border-radius:8px;padding:18px 22px;color:#fff;text-align:center;max-width:94vw}.net-mid.on{display:block}.net-mid h2{margin:0 0 10px}.net-mid p{margin:4px 0 10px;color:#ffd23f}.net-mid .r{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.net-mid .r button{position:relative;width:170px;padding:14px 10px;background:#1c242a;color:#fff;border:1px solid #4a5a64;border-radius:6px;cursor:pointer}.net-mid .r.s button{width:150px}.net-mid .r button:hover:not(:disabled){border-color:#ffd23f}.net-mid .r button:disabled{opacity:.4;cursor:default}.net-mid .r span{display:block;font-size:26px}.net-mid .r b{display:block;font-size:15px;margin:4px 0}.net-mid .r small{font-size:12.5px;color:#c4ccd4}.net-mid .r u{position:absolute;left:7px;top:6px;text-decoration:none;font-size:12px;color:#ffd23f}
 .net-mid .pay{display:flex;gap:26px;justify-content:center}.net-mid .pay b{display:block;font-size:26px;color:#ffd23f}.net-mid .pay small{color:#b8c4b8}
-.net-hud{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;align-items:stretch;gap:8px;color:#fff;pointer-events:none}.net-hud>div{background:rgba(10,12,12,.8);border:1px solid rgba(255,156,58,.6);border-radius:6px;padding:7px 12px}.net-hud .a{display:grid;grid-template-columns:auto 150px;column-gap:10px;align-items:center}.net-hud .a b{grid-row:1/3;font-size:25px;min-width:44px;text-align:right}.net-hud i{display:block;height:8px;background:#222a2a;border-radius:3px;overflow:hidden}.net-hud s{display:block;height:100%}.net-hud .g{min-width:120px;text-align:center}.net-hud .g b{display:block;font-size:20px}.net-hud .g small{color:#c8d0c8;font-size:12px}.net-hud .x{display:grid;grid-template-columns:auto auto;gap:2px 14px;align-items:center;font-weight:700;font-size:12.5px}.net-hud .dead{font-weight:800;font-size:19px;color:#ff9a8a}
+.net-hud{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;align-items:stretch;gap:8px;color:#fff;pointer-events:none}.net-hud>div{background:rgba(10,12,12,.8);border:1px solid var(--me,#ff9c3a);border-radius:6px;padding:7px 12px}.net-hud .a{display:grid;grid-template-columns:auto 150px;column-gap:10px;align-items:center}.net-hud .a b{grid-row:1/3;font-size:25px;min-width:44px;text-align:right}.net-hud i{display:block;height:8px;background:#222a2a;border-radius:3px;overflow:hidden}.net-hud s{display:block;height:100%}.net-hud .g{min-width:120px;text-align:center}.net-hud .g b{display:block;font-size:20px}.net-hud .g small{color:#c8d0c8;font-size:12px}.net-hud .x{display:grid;grid-template-columns:auto auto;gap:2px 14px;align-items:center;font-weight:700;font-size:12.5px}.net-hud .dead{font-weight:800;font-size:19px;color:#ff9a8a}
 .net-e{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);font:700 17px Oxanium,sans-serif;color:#ffd23f;text-shadow:0 0 4px #000,0 2px 4px #000;pointer-events:none;white-space:nowrap}.net-keys{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:500 11.5px Oxanium,sans-serif;color:#d0d8d0;opacity:.8;text-shadow:0 1px 3px #000;pointer-events:none}
 @media (max-width:900px){.net-hud .x{display:none}.net-load{left:8px}}
+
+/* 22.0 room for four */
+.net-who{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.net-who span{border:2px solid;border-radius:6px;padding:7px 14px;font-weight:700;background:rgba(0,0,0,.35)}.net-who .no{opacity:.4;border-style:dashed;font-weight:400}.net-wait{white-space:pre-line;text-align:center}.net-tip{color:var(--me,#ff9c3a)!important}.net-tip:empty{display:none}
 
 </style>
 </head>
@@ -7009,7 +7012,7 @@ UI.toggleMut = function (k) { const a = this.modeCfg.mutators = this.modeCfg.mut
 // POLISH: What's New newsletter, smoother camera & movement, sharper scaling,
 // lighting / shadows / vignette / color grading, and a few secrets.
 // =====================================================================================
-const GAME_VERSION = '21.0';
+const GAME_VERSION = '22.0';
 
 // ---------------- WHAT'S NEW (newsletter) ----------------
 const NEWS = [
@@ -10684,7 +10687,7 @@ function drawLowRes(c) {
 }
 let lastT = 0;
 function frame(t) {
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame); if (Net.view) return; // a guest only shows the host's picture
   const rdt = Math.min(0.05, (t - lastT) / 1000 || 0.016); lastT = t;
   const c = Render.ctx, lc = Render.lowctx;
   c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#050605'; c.fillRect(0, 0, Render.canvas.width, Render.canvas.height);
@@ -10696,6 +10699,7 @@ function frame(t) {
       try { if (G.state !== 'menu') drawHUD(c); } catch (e) { console.error(e); }
     }
   } else UI.menuBackground(c, rdt);
+  if (Net.on) Net.copyFrame(t);
   Input.endFrame();
 }
 window.addEventListener('load', () => {
@@ -11559,24 +11563,34 @@ setInterval(() => { if (!G && Audio.bus) Audio.tick(0.25); }, 250);
 //   frames both; Player 2 respawns next to Player 1 (or faster if Player 1 stands nearby).
 // =====================================================================================
 const P2_KEYS = { left: ['ArrowLeft'], right: ['ArrowRight'], jump: ['ArrowUp'], down: ['ArrowDown'], crouch: ['ArrowDown'], fire: ['Slash', 'Numpad0', 'ControlRight'], grenade: ['Period', 'Numpad1'], swap: ['Comma', 'Numpad2'], melee: ['KeyL', 'Numpad3'], reload: ['KeyK', 'Numpad4'], ability: ['KeyJ', 'Numpad5'], tactical: ['KeyM', 'Numpad6'], dodge: ['ShiftRight', 'Numpad7'] };
+// 22.0: up to three extra soldiers. G.team holds them, and each one carries its own input and
+// revive state. "p2" below is simply the first of them (the one that shares the screen).
+const CREW_COL = { 1: '#9fe8a8', 2: '#ff9c3a', 3: '#5cc8ff', 4: '#d98cff' }, CREW_PAL = { 2: { vest: '#6e4422', helm: '#5e4428', uni: '#5a4a36' }, 3: { vest: '#22466e', helm: '#2a4668', uni: '#364a5e' }, 4: { vest: '#55306e', helm: '#4a3062', uni: '#4a3c5a' } };
+Object.defineProperty(Session.prototype, 'p2', { configurable: true, get() { return (this.team && this.team[0]) || null; } });
 const Coop = {
-  p2: null, inp: null, prevPad: [], reviveT: 0, aimA: 0,
+  get p2() { return G ? G.p2 : null; }, set p2(v) { }, get inp() { const p = this.p2; return p && p.inp; },
+  team() { return (G && G.team) || []; },
+  p1() { const g = G; if (!g.player.isP2) g.first = g.player; return g.first || g.player; },
+  all() { return [this.p1(), ...this.team()]; },
+  nm(p) { return p.link ? Net.who(p.link).toUpperCase() : 'PLAYER ' + p.n; },
   cfg() { const S = Save.data; return S.coop || (S.coop = { on: false, op: 'assault', ctl: 'pad' }); },
   wanted() { return this.cfg().on; },
-  active() { return !!(G && this.p2 && G.p2 === this.p2); },
+  active() { return this.team().some(p => !p.link); },
   pads() { const ps = navigator.getGamepads ? [...navigator.getGamepads()] : []; return ps.filter(p => p && p.connected); },
   p2Pad() { if (this.cfg().ctl !== 'pad') return null; const ps = this.pads(); return ps.length ? ps[ps.length - 1] : null; },
-  spawn() {
-    if (!G || G.pvp || G.p2) return; const pl = G.player; const op = OPERATORS[this.cfg().op] && Save.data.operators[this.cfg().op] ? this.cfg().op : Save.data.operator;
-    const p2 = new Player(op); p2.isP2 = true; p2.pal = { ...p2.pal, acc: '#ff9c3a' }; if (op === Save.data.operator) Object.assign(p2.pal, { vest: '#6e4422', helm: '#5e4428', uni: '#5a4a36' }); p2.x = pl.x - 16; p2.y = pl.y; p2.facing = 1; p2.iframes = 2;
-    if (!boxFree(p2.x, p2.y, p2.w, p2.h)) p2.x = pl.x;
-    p2.die = function () { this.hp = 0; this.dead = true; this.deadT = 8; this.vehicle = null; Coop.reviveT = 0; G.popup('PLAYER 2 DOWN — stand next to them to revive', '#ff9c3a', 2.4); Audio.play('hurt'); Particles.blood(this.x + 5, this.y + 10, 0, 16); };
-    G.p2 = this.p2 = p2; this.inp = { keys: {}, pressed: {}, mouse: { x: W / 2, y: H / 2, down: false, rdown: false, clicked: false, rclicked: false, released: false, wheel: 0 } }; this.prevKeys = {};
-    G.popup('CO-OP · PLAYER 2 JOINED', '#ff9c3a', 2);
+  // L: the online friend this soldier belongs to, or nothing for the person sharing the screen
+  spawn(L) {
+    const g = G; if (!g || g.pvp) return null; const T = g.team = g.team || []; if (T.length >= 3 || (!L && T.length)) return null; const pl = this.p1(), k = (L && L.op) || this.cfg().op, op = OPERATORS[k] && (L || Save.data.operators[k]) ? k : Save.data.operator, n = L ? L.n : 2;
+    const p = new Player(op); p.isP2 = true; p.n = n; p.link = L || null; p.pal = { ...p.pal, acc: CREW_COL[n] }; if (op === pl.op || T.some(q => q.op === op)) Object.assign(p.pal, CREW_PAL[n]); p.x = pl.x - 16 * (T.length + 1); p.y = pl.y; p.facing = 1; p.iframes = 2;
+    if (!boxFree(p.x, p.y, p.w, p.h)) p.x = pl.x;
+    p.die = function () { this.hp = 0; this.dead = true; this.deadT = 8; Coop.unseat(this); this.reviveT = 0; G.popup(Coop.nm(this) + ' IS DOWN — stand next to them to revive', CREW_COL[this.n], 2.4); Audio.play('hurt'); Particles.blood(this.x + 5, this.y + 10, 0, 16); };
+    p.inp = { keys: {}, pressed: {}, mouse: { x: W / 2, y: H / 2, down: false, rdown: false, clicked: false, rclicked: false, released: false, wheel: 0 } }; p.prevKeys = {}; p.prevPad = []; p.reviveT = 0; p.aimA = 0;
+    T.push(p); g.popup('CO-OP · ' + this.nm(p) + ' JOINED', CREW_COL[n], 2); return p;
   },
+  unseat(p) { if (p.vehicle) { p.vehicle.occupied = false; p.vehicle = null; } if (p.mounted) { p.mounted.occupant = null; p.mounted = null; } },
   // build Player 2's virtual input (in Player 1's bind codes, so Player.update reads it unchanged)
-  readInput() {
-    const I = this.inp, K = Input.keys, p2 = this.p2; const next = {}; let fire = false, ads = false, aim = null;
+  readInput(p2) {
+    if (p2.link) return Net.input(p2); const I = p2.inp, K = Input.keys; const next = {}; let fire = false, ads = false, aim = null;
     const pad = this.p2Pad();
     if (pad) {
       const b = i => !!(pad.buttons[i] && (pad.buttons[i].pressed || pad.buttons[i].value > 0.5)); const ax = i => { const v = pad.axes[i] || 0; return Math.abs(v) < 0.2 ? 0 : v; };
@@ -11584,8 +11598,8 @@ const Coop = {
       next.left = lx < -0.35; next.right = lx > 0.35; next.up = ly < -0.55; next.down = ly > 0.55; next.jump = b(0); next.crouch = b(1); next.reload = b(2); next.swap = b(3); next.tactical = b(4); next.grenade = b(5); next.melee = b(11); next.ability = b(12); next.dodge = b(15); next.sprint = b(10) || Math.abs(lx) > 0.92;
       fire = b(7) || (pad.buttons[7] && pad.buttons[7].value > 0.3); ads = b(6);
       if (Math.hypot(rx, ry) > 0.35) aim = Math.atan2(ry, rx);
-      if (b(9) && !this.prevPad[9] && (G.state === 'play' || G.state === 'paused')) UI.togglePause();
-      this.prevPad = pad.buttons.map((x, i) => b(i));
+      if (b(9) && !p2.prevPad[9] && (G.state === 'play' || G.state === 'paused')) UI.togglePause();
+      p2.prevPad = pad.buttons.map((x, i) => b(i));
     } else {
       const on = a => (P2_KEYS[a] || []).some(k => K[k]);
       for (const a of ['left', 'right', 'jump', 'down', 'crouch', 'grenade', 'swap', 'melee', 'reload', 'ability', 'tactical', 'dodge']) next[a] = on(a);
@@ -11599,77 +11613,82 @@ const Coop = {
       if (G.boss && !G.boss.dead && !best) { const b = G.boss; best = Math.atan2(b.y + b.h * 0.4 - cy, b.x + b.w / 2 - cx); }
       aim = best !== null ? best : (next.left ? Math.PI : next.right ? 0 : (p2.facing > 0 ? 0 : Math.PI));
     }
-    this.aimA += Math.atan2(Math.sin(aim - this.aimA), Math.cos(aim - this.aimA)) * 0.45;
-    const R = ads ? 140 : 95; I.mouse.x = cx - G.cam.x + Math.cos(this.aimA) * R; I.mouse.y = cy - G.cam.y + Math.sin(this.aimA) * R;
+    p2.aimA += Math.atan2(Math.sin(aim - p2.aimA), Math.cos(aim - p2.aimA)) * 0.45;
+    const R = ads ? 140 : 95; I.mouse.x = cx - G.cam.x + Math.cos(p2.aimA) * R; I.mouse.y = cy - G.cam.y + Math.sin(p2.aimA) * R;
     I.mouse.clicked = fire && !I.mouse.down; I.mouse.released = !fire && I.mouse.down; I.mouse.down = fire; I.mouse.rdown = ads; I.mouse.wheel = 0;
     I.keys = {}; I.pressed = {};
-    for (const a in next) { const code = Input.code(a); if (!code) continue; if (next[a]) { I.keys[code] = true; if (!this.prevKeys[a]) I.pressed[code] = true; } }
-    this.prevKeys = next;
+    for (const a in next) { const code = Input.code(a); if (!code) continue; if (next[a]) { I.keys[code] = true; if (!p2.prevKeys[a]) I.pressed[code] = true; } }
+    p2.prevKeys = next;
   },
-  withP2(fn) {
-    const sk = Input.keys, sp = Input.pressed, sm = Input.mouse, gp = G.player;
-    Input.keys = this.inp.keys; Input.pressed = this.inp.pressed; Input.mouse = this.inp.mouse; G.player = this.p2;
+  withP(p, fn) {
+    const sk = Input.keys, sp = Input.pressed, sm = Input.mouse, gp = G.player; this.p1();
+    Input.keys = p.inp.keys; Input.pressed = p.inp.pressed; Input.mouse = p.inp.mouse; G.player = p;
     try { return fn(); } finally { Input.keys = sk; Input.pressed = sp; Input.mouse = sm; G.player = gp; }
   },
-  tick(dt) {
-    const p2 = this.p2, pl = G.player;
+  withP2(fn) { return this.withP(this.p2, fn); },
+  tick(dt) { for (const p of this.team().slice()) { if (G.state !== 'play') break; this.tickOne(p, dt); } },
+  tickOne(p2, dt) {
+    const pl = G.player;
     if (p2.dead) {
-      p2.deadT -= dt; const near = !pl.dead && Math.abs(pl.x - p2.x) < 26 && Math.abs(pl.y - p2.y) < 30;
-      this.reviveT = near ? this.reviveT + dt : Math.max(0, this.reviveT - dt * 0.5);
-      if (p2.deadT <= 0 || this.reviveT >= 1.6) {
-        const revived = this.reviveT >= 1.6; p2.dead = false; p2.hp = p2.maxHp * (revived ? 0.6 : 0.5); p2.armor = p2.maxArmor * 0.5; p2.iframes = 2; p2.vx = p2.vy = 0;
-        if (!revived) { p2.x = pl.x - 14; p2.y = pl.y + pl.h - p2.h; } G.popup(revived ? 'PLAYER 2 REVIVED' : 'PLAYER 2 IS BACK', '#ff9c3a', 1.6); Audio.play('pickup'); this.reviveT = 0;
+      p2.deadT -= dt; const near = this.all().some(q => q !== p2 && !q.dead && Math.abs(q.x - p2.x) < 26 && Math.abs(q.y - p2.y) < 30);
+      p2.reviveT = near ? p2.reviveT + dt : Math.max(0, p2.reviveT - dt * 0.5);
+      if (p2.deadT <= 0 || p2.reviveT >= 1.6) {
+        const revived = p2.reviveT >= 1.6; p2.dead = false; p2.hp = p2.maxHp * (revived ? 0.6 : 0.5); p2.armor = p2.maxArmor * 0.5; p2.iframes = 2; p2.vx = p2.vy = 0;
+        if (!revived) { p2.x = pl.x - 14; p2.y = pl.y + pl.h - p2.h; } G.popup(this.nm(p2) + (revived ? ' REVIVED' : ' IS BACK'), CREW_COL[p2.n], 1.6); Audio.play('pickup'); p2.reviveT = 0;
         for (const w of p2.slots) if (w && p2.ammo[w] && p2.ws[w].reserve !== Infinity) p2.ammo[w].res = Math.max(p2.ammo[w].res, p2.ws[w].reserve * 0.4 | 0);
       }
       return;
     }
-    this.readInput();
-    this.withP2(() => p2.update(dt));
+    this.readInput(p2);
+    this.withP(p2, () => p2.update(dt)); if (p2.dead || G.state !== 'play') return;
     // leash: keep Player 2 on screen with Player 1
-    const lv = G.lv; if (!pl.dead && (Math.abs(p2.x - pl.x) > W * 0.8 || p2.y > lv.h * TILE + 20 || Math.abs(p2.y - pl.y) > H * 0.9)) { p2.x = pl.x - 12; p2.y = pl.y + pl.h - p2.h; p2.vx = p2.vy = 0; Particles.burst(p2.x + 5, p2.y + 10, 8, 80, '#ff9c3a', 'spark', 0.4); }
+    const lv = G.lv, t2 = p2.vehicle || p2, off = t2.x + t2.w < G.cam.x - 8 || t2.x > G.cam.x + W + 8; p2.offT = off ? (p2.offT || 0) + dt : 0;
+    if (!pl.dead && (p2.offT > 1.5 || Math.abs(p2.x - pl.x) > W * 0.8 || p2.y > lv.h * TILE + 20 || Math.abs(p2.y - pl.y) > H * 0.9)) { this.unseat(p2); p2.offT = 0; p2.x = pl.x - 12; p2.y = pl.y + pl.h - p2.h; p2.vx = p2.vy = 0; Particles.burst(p2.x + 5, p2.y + 10, 8, 80, CREW_COL[p2.n], 'spark', 0.4); }
     // Player 2 picks things up too
-    for (const p of G.pickups) { if (p.type === 'weapon' || p.type === 'loot' || p.life <= 0) continue; if (Math.abs(p.x + 4 - p2.x - p2.w / 2) < 12 && Math.abs(p.y + 4 - p2.y - p2.h / 2) < 16) { this.withP2(() => p.collect(p2)); p.life = -1; p.x = -9999; } }
+    for (const p of G.pickups) { if (p.type === 'weapon' || p.type === 'loot' || p.life <= 0) continue; if (Math.abs(p.x + 4 - p2.x - p2.w / 2) < 12 && Math.abs(p.y + 4 - p2.y - p2.h / 2) < 16) { this.withP(p2, () => p.collect(p2)); p.life = -1; p.x = -9999; } }
   },
 };
 
 // start / end
-{ const _ss = startSession; startSession = function (cfg) { Coop.p2 = null; _ss(cfg); if (Coop.wanted() && G && !G.pvp) Coop.spawn(); }; }
+{ const _ss = startSession; startSession = function (cfg) { _ss(cfg); if (Coop.wanted() && G && !G.pvp) { if (Net.host_()) Net.deploy(); else Coop.spawn(); } }; }
 { const _up = Session.prototype.update; Session.prototype.update = function (rdt) {
   const r = _up.call(this, rdt);
-  if (this.p2 && this.p2 === Coop.p2 && this.state === 'play' && !(this.hitstopT > 0)) { try { Coop.tick(this.slowmo > 0 ? rdt * 0.35 : rdt); } catch (e) { console.error(e); } }
+  if (this.p2 && this === G && this.state === 'play' && !(this.hitstopT > 0)) { try { Coop.tick(this.slowmo > 0 ? rdt * 0.35 : rdt); } catch (e) { console.error(e); } }
   return r;
 }; }
 // enemies chase whichever player is closer
 function coopTarget(fn) { return function (...a) {
-  const g = G; const p2 = g && g.p2; if (!p2 || p2.dead || p2 !== Coop.p2) return fn.apply(this, a);
-  const p1 = g.player; const cx = this.x + this.w / 2; const d1 = p1.dead ? 1e9 : Math.abs(p1.x - cx) + Math.abs(p1.y - this.y) * 0.5; const d2 = Math.abs(p2.x - cx) + Math.abs(p2.y - this.y) * 0.5;
-  if (d2 >= d1) return fn.apply(this, a);
-  g.player = p2; try { return fn.apply(this, a); } finally { g.player = p1; }
+  const g = G; if (!g || !g.team || !g.team.length) return fn.apply(this, a);
+  const was = g.player, cx = this.x + this.w / 2; let best = was, bd = 1e9; for (const p of Coop.all()) { if (p.dead) continue; const d = Math.abs(p.x - cx) + Math.abs(p.y - this.y) * 0.5; if (d < bd) { bd = d; best = p; } }
+  if (best === was) return fn.apply(this, a);
+  g.player = best; try { return fn.apply(this, a); } finally { g.player = was; }
 }; }
 Zombie.prototype.update = coopTarget(Zombie.prototype.update);
 Boss.prototype.update = coopTarget(Boss.prototype.update);
 // enemy shots and blasts hit Player 2
 { const _step = Proj.step; Proj.step = function (p, dt) {
-  const p2 = G && G.p2; if (p2 && !p2.dead && p.owner === 'enemy' && !p.stuck) {
+  if (p.owner === 'enemy' && !p.stuck && G && G.team) for (const p2 of G.team) {
+    if (p2.dead || p2 === G.player) continue;
     const nx = p.x + p.vx * dt, ny = p.y + p.vy * dt;
     if (segAABB(p.x, p.y, nx, ny, p2.x, p2.y, p2.w, p2.h) >= 0) { if (p.type === 'rock' || p.type === 'enade' || p.type === 'skull') { this.detonate(p); return false; } p2.hurt(p.dmg, p.x, p.type === 'acid' ? 'acid' : 'bullet'); Particles.burst(p.x, p.y, 5, 90, '#ff8', 'spark', 0.3); return false; }
   }
   return _step.call(this, p, dt);
 }; }
 { const _ex = explode; explode = function (x, y, r, dmg, o = {}) {
-  const res = _ex(x, y, r, dmg, o); const p2 = G && G.p2;
-  if (p2 && !p2.dead && (o.enemy || o.zombie || o.src === 'env')) { const d = dist(x, y, p2.x + p2.w / 2, p2.y + p2.h / 2); if (d < r) p2.hurt(dmg * (1 - d / r * 0.6) * 0.6, x, 'explosion'); }
+  const res = _ex(x, y, r, dmg, o);
+  if (G && G.team) for (const p2 of Coop.all()) if (p2 !== G.player && !p2.dead && (o.enemy || o.zombie || o.src === 'env')) { const d = dist(x, y, p2.x + p2.w / 2, p2.y + p2.h / 2); if (d < r) p2.hurt(dmg * (1 - d / r * 0.6) * 0.6, x, 'explosion'); }
   return res;
 }; }
-{ const _ra = Session.prototype.refillAmmo; Session.prototype.refillAmmo = function (frac) { const r = _ra.call(this, frac); if (this.p2 && this.player !== this.p2) { const pl = this.player; this.player = this.p2; try { _ra.call(this, frac); } finally { this.player = pl; } } return r; }; }
+{ const _ra = Session.prototype.refillAmmo; Session.prototype.refillAmmo = function (frac) { const r = _ra.call(this, frac); if (this.p2 && !this.player.isP2) { const pl = this.player; for (const p of this.team) { this.player = p; try { _ra.call(this, frac); } finally { this.player = pl; } } } return r; }; }
 // the single-pad case: Player 1 must not also read Player 2's controller
 { const _get = Pad.get; Pad.get = function () { if (!Coop.active() || Coop.cfg().ctl !== 'pad') return _get.call(this); const ps = Coop.pads(); return ps.length >= 2 ? ps[0] : null; }; }
 // camera frames both players
 { const _cam = Session.prototype.updateCamera; Session.prototype.updateCamera = function (dt) {
-  const p2 = this.p2; if (!p2 || p2.dead || this.player.dead) return _cam.call(this, dt);
-  const pl = this.player, lv = this.lv, t = pl.vehicle || pl;
-  const tx = (t.x + t.w / 2 + p2.x + p2.w / 2) / 2 - W / 2 + (Input.mouse.x - W / 2) * 0.1;
-  const ty = (t.y + t.h / 2 + p2.y + p2.h / 2) / 2 - H * 0.62;
+  const pl = this.player, up = (this.team || []).filter(p => !p.dead); if (!up.length || pl.dead) return _cam.call(this, dt);
+  const lv = this.lv, t = pl.vehicle || pl, c = [t, ...up.map(p => p.vehicle || p)], X = c.map(q => q.x + q.w / 2), Y = c.map(q => q.y + q.h / 2), px = X[0], py = Y[0]; // the middle of the group, with Player 1 always in view
+  const mx = clamp((Math.min(...X) + Math.max(...X)) / 2, px - W / 2 + 40, px + W / 2 - 40), my = clamp((Math.min(...Y) + Math.max(...Y)) / 2, py - H * 0.32, py + H * 0.5);
+  const tx = mx - W / 2 + (Input.mouse.x - W / 2) * 0.1;
+  const ty = my - H * 0.62;
   this.cam.x += (tx - this.cam.x) * Math.min(1, dt * 6); this.cam.y += (ty - this.cam.y) * Math.min(1, dt * 5);
   this.cam.x = clamp(this.cam.x, 0, lv.w * TILE - W); this.cam.y = clamp(this.cam.y, 0, lv.h * TILE - H);
   this.cam.shake *= Math.pow(0.004, dt); this.cam.kx *= Math.pow(0.0001, dt); this.cam.ky *= Math.pow(0.0001, dt);
@@ -11677,31 +11696,32 @@ Boss.prototype.update = coopTarget(Boss.prototype.update);
 // draw Player 2 right after Player 1 (same layer, same camera)
 { const _draw = Player.prototype.draw; Player.prototype.draw = function (ctx, cx, cy) {
   const r = _draw.call(this, ctx, cx, cy);
-  if (G && G.p2 && this === G.player && !this.isP2) {
-    const p2 = G.p2;
-    if (!p2.dead) { Coop.withP2(() => _draw.call(p2, ctx, cx, cy)); }
+  if (G && G.team && this === G.player && !this.isP2) for (const p2 of G.team) {
+    if (!p2.dead) { Coop.withP(p2, () => _draw.call(p2, ctx, cx, cy)); }
     const x = Math.round(p2.x + p2.w / 2 - cx), y = Math.round(p2.y - cy) - (p2.dead ? 2 : 7);
-    ctx.fillStyle = '#ff9c3a'; ctx.beginPath(); ctx.moveTo(x - 4, y - 5); ctx.lineTo(x + 4, y - 5); ctx.lineTo(x, y); ctx.fill();
-    if (p2.dead) { ctx.fillStyle = 'rgba(255,156,58,0.35)'; ctx.fillRect(Math.round(p2.x - cx) - 2, Math.round(p2.y + p2.h - cy) - 4, p2.w + 4, 4); if (Coop.reviveT > 0) { ctx.fillStyle = '#6f6'; ctx.fillRect(x - 8, y - 7, 16 * Math.min(1, Coop.reviveT / 1.6), 2); } }
+    ctx.fillStyle = CREW_COL[p2.n]; ctx.beginPath(); ctx.moveTo(x - 4, y - 5); ctx.lineTo(x + 4, y - 5); ctx.lineTo(x, y); ctx.fill();
+    if (p2.dead) { ctx.fillStyle = CREW_COL[p2.n] + '59'; ctx.fillRect(Math.round(p2.x - cx) - 2, Math.round(p2.y + p2.h - cy) - 4, p2.w + 4, 4); if (p2.reviveT > 0) { ctx.fillStyle = '#6f6'; ctx.fillRect(x - 8, y - 7, 16 * Math.min(1, p2.reviveT / 1.6), 2); } }
   }
   return r;
 }; }
 // Player 2 HUD card
 window.addEventListener('load', () => { const _hud = drawHUD; drawHUD = function (c) {
   _hud(c); const g = G; if (!g || !g.p2 || g.state === 'menu' || g.state === 'photo') return;
-  const p2 = g.p2, v = Render.view, d = Render.dpr; const u = Math.max(0.75, v.s / 2) * d; const x0 = v.x * d + 14 * u, y0 = v.y * d + v.h * d * 0.42;
-  const w = 170 * u, h = 62 * u; c.save(); c.fillStyle = 'rgba(12,10,8,0.72)'; c.strokeStyle = 'rgba(255,156,58,0.7)'; c.lineWidth = u;
+  g.team.forEach((p2, i) => { const v = Render.view, d = Render.dpr; const u = Math.max(0.75, v.s / 2) * d; const x0 = v.x * d + 14 * u, y0 = v.y * d + v.h * d * 0.42 + i * 68 * u;
+  const w = 170 * u, h = 62 * u; c.save(); c.fillStyle = 'rgba(12,10,8,0.72)'; c.strokeStyle = CREW_COL[p2.n] + 'b3'; c.lineWidth = u;
   c.beginPath(); if (c.roundRect) c.roundRect(x0, y0, w, h, 6 * u); else c.rect(x0, y0, w, h); c.fill(); c.stroke();
-  c.textBaseline = 'top'; c.textAlign = 'left'; c.fillStyle = '#ff9c3a'; c.font = `800 ${Math.round(11 * u)}px Oxanium, sans-serif`; c.fillText('P2 · ' + (OPERATORS[p2.op] ? OPERATORS[p2.op].name.toUpperCase() : ''), x0 + 8 * u, y0 + 6 * u);
+  c.textBaseline = 'top'; c.textAlign = 'left'; c.fillStyle = CREW_COL[p2.n]; c.font = `800 ${Math.round(11 * u)}px Oxanium, sans-serif`; c.fillText(p2.link ? Net.who(p2.link).toUpperCase() : 'P2 · ' + (OPERATORS[p2.op] ? OPERATORS[p2.op].name.toUpperCase() : ''), x0 + 8 * u, y0 + 6 * u);
   const bar = (yy, f, col) => { c.fillStyle = 'rgba(255,255,255,0.1)'; c.fillRect(x0 + 8 * u, yy, w - 16 * u, 6 * u); c.fillStyle = col; c.fillRect(x0 + 8 * u, yy, (w - 16 * u) * clamp(f, 0, 1), 6 * u); };
-  if (p2.dead) { c.fillStyle = '#f88'; c.font = `700 ${Math.round(12 * u)}px Oxanium, sans-serif`; c.fillText(Coop.reviveT > 0 ? 'REVIVING…' : `DOWN · back in ${Math.ceil(p2.deadT)}s`, x0 + 8 * u, y0 + 24 * u); }
+  if (p2.dead) { c.fillStyle = '#f88'; c.font = `700 ${Math.round(12 * u)}px Oxanium, sans-serif`; c.fillText(p2.reviveT > 0 ? 'REVIVING…' : `DOWN · back in ${Math.ceil(p2.deadT)}s`, x0 + 8 * u, y0 + 24 * u); }
   else {
     bar(y0 + 22 * u, p2.hp / p2.maxHp, p2.hp < p2.maxHp * 0.3 ? '#ff5a4a' : '#6fdc6a'); bar(y0 + 31 * u, p2.maxArmor ? p2.armor / p2.maxArmor : 0, '#6cc4ff');
     const wid = p2.wid, a = wid && p2.ammo[wid]; c.fillStyle = '#e4ecdc'; c.font = `600 ${Math.round(10 * u)}px Oxanium, sans-serif`;
-    c.fillText(`${wid ? WEAPONS[wid].name : '—'}  ${a ? a.mag + ' / ' + (a.res === Infinity ? '∞' : a.res) : ''}${p2.reloadT > 0 ? '  RELOADING' : ''}   ✹${p2.tCount}`, x0 + 8 * u, y0 + 42 * u);
+    c.fillText(`${wid ? WEAPONS[wid].name : '—'}  ${a ? a.mag + ' / ' + (a.res === Infinity ? '∞' : a.res) : ''}${p2.reloadT > 0 ? '  RELOADING' : ''}   ✹${p2.tCount}`, x0 + 8 * u, y0 + 42 * u, w - 16 * u);
   }
-  c.restore();
+  c.restore(); });
 }; });
+// more people, more infected
+{ const _sw = Session.prototype.startWave; Session.prototype.startWave = function (n) { const r = _sw.call(this, n), k = (this.team || []).length; if (k > 1 && this.wave) this.wave.toSpawn = Math.round(this.wave.toSpawn * (1 + 0.3 * (k - 1))); return r; }; }
 
 // ---------------- Co-op screen ----------------
 SCREEN_TITLE.coop = 'Local Co-op'; 
@@ -16403,6 +16423,7 @@ NEWS.unshift({ v: '19.1', date: 'December 2026', title: 'Test mode', tag: 'LATES
 NEWS.unshift({ v: '20.0', date: 'December 2026', title: 'Powers', tag: 'LATEST', items: [['💥', 'Guns hit hard', 'Every gun has a new sound, flash and kick. Infected flinch, get thrown back and come apart.'], ['⚡', '16 powers', 'Kills in any mode fill a bar that unlocks a power you keep: exploding heads, bouncing bullets, homing rockets and more. Use up to four at once.'], ['🧟', 'They come for you', 'Infected are faster and leap at you. They attack in plans: from both sides, in swarms, behind shields.'], ['🩸', 'Stay close', 'Close kills give back health, so pushing forward beats backing away.'], ['🔥', 'Threat levels', 'Ten steps of extra danger that pay more and unlock powers faster.'], ['🏠', 'New safehouse', 'Your base is now a lit building you can see inside. Rooms fill up as you rebuild them and your operators live there.'], ['🧪', 'Test mode', 'Now at the top of the main menu, and it can unlock every power.']] });
 NEWS.unshift({ v: '20.1', date: 'December 2026', title: 'Online co-op', tag: 'LATEST', items: [['🌐', 'Play with a friend online', 'Open Co-op on the main menu, host a game and send your friend the room code. They join as Player 2 with their own mouse and keyboard.']] });
 NEWS.unshift({ v: '21.0', date: 'December 2026', title: 'Better co-op', tag: 'LATEST', items: [['🔫', 'Player 2 brings their own gear', 'A friend who joins online uses the soldier and guns from their own save, and picks their own perks and supplies between waves.'], ['🖐', 'A full second player', 'Player 2 can take guns and loot, use [E], carry cores and finish objectives.'], ['📍', 'Names, pings and chat', 'Middle click or B marks a spot for both of you. Keys 5 to 8 say something quick.'], ['🏆', 'Everyone gets paid', 'Your friend keeps the credits and XP from the run on their own save.'], ['📶', 'Steadier connection', 'See the delay, change the picture quality, and reconnect by itself after a drop.']] });
+NEWS.unshift({ v: '22.0', date: 'December 2026', title: 'Squad up', tag: 'LATEST', items: [['👥', 'Up to four players', 'An online room now holds you and three friends. Everyone has their own color, guns, perks and rewards, and anyone can revive anyone.'], ['⚡', 'Much less lag', 'Friends who join see their moves far sooner. The game picks the picture quality for them, or they can choose Sharp or Smooth.'], ['🧟', 'Bigger waves', 'Three or four players face more infected each wave.']] });
 NEWS.forEach((n, i) => { if (i > 0 && n.tag === 'LATEST') n.tag = ''; });
 
 </script>
@@ -21179,17 +21200,19 @@ const TEST20 = {
 <script>/* js/net20.js */
 // =====================================================================================
 // 20.1 ONLINE CO-OP. The host's computer is the server: it runs the whole game and sends the
-// picture and sound straight to one friend, whose keys and mouse drive Player 2 (coop7.js).
+// picture and sound straight to up to three friends, whose keys and mouse drive Players 2 to 4
+// (coop7.js). On the host every friend is one "link" L with its own connection, input and gear; a
+// guest has a single connection, kept on Net itself.
 // A public PeerJS broker only introduces the two computers to each other by room code.
 // =====================================================================================
 const Net = {
   role: null, code: '', msg: '', ws: null, pc: null, ch: null, on: false, peer: null, op: null, stream: null, timers: [], bye: false,
   ice: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }] },
   ACTS: ['left', 'right', 'up', 'down', 'jump', 'sprint', 'crouch', 'melee', 'grenade', 'tactical', 'interact', 'reload', 'dodge', 'ability', 'adrenaline', 'weapon1', 'weapon2', 'weapon3', 'swap', 'order'],
-  inp: { held: {}, hit: {}, u: 0.6, v: 0.5, l: 0, r: 0, click: 0, wheel: 0 },
+  links: [], kept: [], MAX: 3,
   rid(n) { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', b = crypto.getRandomValues(new Uint32Array(n)); return [...b].map(v => A[v % A.length]).join(''); },
   host_() { return this.role === 'host' && this.on; },
-  Q: { auto: [9e6, 1, 'balanced'], sharp: [16e6, 1, 'maintain-resolution'], smooth: [3e6, 2, 'maintain-framerate'] }, q: 'auto', fname: '', tries: 0,
+  Q: { auto: 1, sharp: 1, smooth: 1 }, q: 'auto', fname: '', tries: 0,
   say(m) { this.msg = m; const e = document.getElementById('net-msg'); if (e) e.textContent = m; },
   redraw() { if (!G && document.querySelector('#ui .net20')) UI.show('coop'); },
 
@@ -21208,20 +21231,34 @@ const Net = {
   pack(pc, id) { const d = pc.localDescription; return { sdp: { type: d.type, sdp: d.sdp }, type: 'data', connectionId: String(id), label: 'game', reliable: true, serialization: 'json' }; }, // the shape the broker passes on
   gathered(pc) { return new Promise(r => { if (pc.iceGatheringState === 'complete') return r(); const t = setTimeout(r, 2500); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); r(); } }); }); },
   async signal(m) {
-    const p = m.payload || {};
+    const p = m.payload || {}, src = String(m.src || '');
     if (this.role === 'host' && m.type === 'OFFER') {
-      if (this.on && this.peer !== m.src) { this.send('LEAVE', m.src); return; }
-      this.dropPeer(); this.peer = m.src; const pc = this.pc = new RTCPeerConnection(this.ice); pc.ondatachannel = (e) => this.channel(e.channel); this.watch(pc);
-      await pc.setRemoteDescription({ type: 'offer', sdp: String(p.sdp.sdp) }); for (const t of this.capture().getTracks()) { const s = pc.addTrack(t, this.stream); if (t.kind === 'video') this.tune(s); }
-      await pc.setLocalDescription(await pc.createAnswer()); await this.gathered(pc); this.send('ANSWER', m.src, this.pack(pc, p.connectionId));
-    } else if (this.role === 'guest' && m.type === 'ANSWER' && this.pc) { await this.pc.setRemoteDescription({ type: 'answer', sdp: String(p.sdp.sdp) }); this.say('Connecting…'); }
+      const old = this.links.find(l => l.peer === src); if (old) this.drop(old); if (this.links.length >= this.MAX) { const l = this.links.find(q => q.pc.localDescription); if (l) this.send('ANSWER', src, this.pack(l.pc, 'dc_full')); return; }
+      let n = 2; while (this.links.some(l => l.n === n)) n++;
+      const pc = new RTCPeerConnection(this.ice), L = { n, peer: src, pc, ch: null, on: false, inp: { held: {}, hit: {}, u: 0.6, v: 0.5, l: 0, r: 0, click: 0, wheel: 0 }, op: null, load: null, fname: '', q: 'auto', p: null, offer: null }; this.links.push(L);
+      pc.ondatachannel = (e) => this.channel(e.channel, L); this.watch(pc, L); setTimeout(() => { if (!L.on) this.gone(L); }, 40000);
+      await pc.setRemoteDescription({ type: 'offer', sdp: String(p.sdp.sdp) }); for (const t of this.capture().getTracks()) { const s = pc.addTrack(t, new MediaStream([t])); if (t.kind === 'video') L.video = s; }
+      await pc.setLocalDescription(await pc.createAnswer()); await this.gathered(pc); if (this.links.includes(L)) this.send('ANSWER', src, this.pack(pc, p.connectionId));
+    } else if (this.role === 'guest' && m.type === 'ANSWER' && this.pc) {
+      if (p.connectionId === 'dc_full') { this.end('That room is full. It holds ' + (this.MAX + 1) + ' people.'); return; }
+      await this.pc.setRemoteDescription({ type: 'answer', sdp: String(p.sdp.sdp) }); this.say('Connecting…'); }
   },
-  tune(s) { const go = () => { const p = s.getParameters(), q = this.Q[this.q] || this.Q.auto; if (!p.encodings || !p.encodings.length) return; Object.assign(p.encodings[0], { maxBitrate: q[0], maxFramerate: 60, scaleResolutionDownBy: q[1] }); p.degradationPreference = q[2]; s.setParameters(p).catch(() => { }); }; this.retune = go; setTimeout(go, 1200); },
-  watch(pc) { pc.onconnectionstatechange = () => { if (this.pc !== pc) return; const s = pc.connectionState; clearTimeout(this.lost); if (s === 'failed') this.gone(); else if (s === 'disconnected') this.lost = setTimeout(() => { if (this.pc === pc && pc.connectionState !== 'connected') this.gone(); }, 7000); }; },
-  gone() { if (this.role === 'guest' && this.on) this.retry(); else if (this.role === 'guest') { if (!this.tries) this.end('The two computers could not connect. A school or work network may be blocking it.'); } else if (this.role === 'host') { const was = this.on; this.dropPeer(); if (was) UI.toast(this.bye ? this.who() + ' left. The room is still open.' : 'Connection to ' + this.who() + ' lost. They can rejoin.', '#ff9c3a'); this.redraw(); } },
-  channel(c) {
-    if (c.label === 'm') { c.onmessage = (e) => { const a = String(e.data).split(','), u = +a[0], v = +a[1]; if (isFinite(u) && isFinite(v)) { this.inp.u = clamp(u, 0, 1); this.inp.v = clamp(v, 0, 1); } }; return; }
-    this.ch = c; c.onopen = () => this.joined(); c.onclose = () => { if (this.ch === c) this.gone(); }; c.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (this.role === 'host') this.fromGuest(m); else this.fromHost(m); };
+  // one picture is sent to each friend, so "auto" asks less of the connection when more are in
+  // Speed first: a small picture that arrives now beats a big one that arrives late. Auto asks less when
+  // more friends are in, and steps down (L.low) when a friend's computer reports lag.
+  shape(L) { const k = clamp(this.links.filter(l => l.on).length, 1, 3) - 1, n = L.low || 0; return L.q === 'sharp' ? [1080, 60, 8e6] : L.q === 'smooth' ? [360, 60, 1.5e6] : [Math.min([720, 540, 480][k], [720, 480, 360, 360][n]), 60, [4e6, 3e6, 2.2e6][k] / (1 << n)]; },
+  tune() {
+    const on = this.links.filter(l => l.on && l.video); this.capH = Math.max(360, ...on.map(L => this.shape(L)[0]));
+    for (const L of on) { const p = L.video.getParameters(), q = this.shape(L); if (!p.encodings || !p.encodings.length) continue; Object.assign(p.encodings[0], { maxBitrate: q[2], maxFramerate: q[1], scaleResolutionDownBy: Math.max(1, this.capH / q[0]) }); p.degradationPreference = 'maintain-framerate'; L.video.setParameters(p).catch(() => { }); }
+  },
+  watch(pc, L) { const me = L || this; pc.onconnectionstatechange = () => { if (me.pc !== pc) return; const s = pc.connectionState; clearTimeout(me.lost); if (s === 'failed') this.gone(L); else if (s === 'disconnected') me.lost = setTimeout(() => { if (me.pc === pc && pc.connectionState !== 'connected') this.gone(L); }, 7000); }; },
+  gone(L, bye) {
+    if (L) { if (!this.links.includes(L)) return; const was = L.on; this.drop(L, bye); if (was) UI.toast(bye ? this.who(L) + ' left. The room is still open.' : 'Connection to ' + this.who(L) + ' lost. They can rejoin.', CREW_COL[L.n]); this.redraw(); return; }
+    if (this.role !== 'guest') return; if (this.on) this.retry(); else if (!this.tries) this.end('The two computers could not connect. A school or work network may be blocking it.');
+  },
+  channel(c, L) {
+    if (c.label === 'm') { c.onmessage = (e) => { if (!L) return; const a = String(e.data).split(','), u = +a[0], v = +a[1]; if (isFinite(u) && isFinite(v)) { L.inp.u = clamp(u, 0, 1); L.inp.v = clamp(v, 0, 1); } }; return; }
+    const me = L || this; me.ch = c; c.onopen = () => this.joined(L); c.onclose = () => { if (me.ch === c) this.gone(L); }; c.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (L) { if (this.links.includes(L)) this.fromGuest(m, L); } else this.fromHost(m); };
   },
 
   // ---------------- host ----------------
@@ -21229,21 +21266,31 @@ const Net = {
     if (this.role) return; Audio.init(); this.role = 'host'; this.code = this.rid(6); this.say('Opening a room…');
     this.broker('deadline1801-' + this.code, () => { this.ready = true; this.redraw(); }); this.redraw();
   },
+  // the friends get a copy of the screen at the size they need, so the full-size one is never read back
   capture() {
-    if (this.stream && this.stream.getVideoTracks()[0].readyState === 'live') return this.stream; const s = this.stream = document.getElementById('game').captureStream(60); s.getVideoTracks()[0].contentHint = 'motion';
+    if (this.stream && this.stream.getVideoTracks()[0].readyState === 'live') return this.stream; const cv = this.cap = document.createElement('canvas'); cv.width = 1280; cv.height = 720; this.capH = 720; this.capX = cv.getContext('2d', { alpha: false }); this.capX.fillRect(0, 0, 1280, 720); this.capT = 0;
+    const s = this.stream = cv.captureStream(60); s.getVideoTracks()[0].contentHint = 'motion';
     try { if (Audio.ctx && Audio.master) { const d = this.tap = Audio.ctx.createMediaStreamDestination(); Audio.master.connect(d); s.addTrack(d.stream.getAudioTracks()[0]); } } catch (e) { console.warn('net audio', e); } return s;
   },
-  joined() {
-    this.on = true; if (this.role === 'guest') { this.tries = 0; this.tx(this.hello()); if (this.view) this.attach(); else this.play(); return; }
-    this.inp = { held: {}, hit: {}, u: 0.6, v: 0.5, l: 0, r: 0, click: 0, wheel: 0 }; Audio.play('unlock'); this.timers.push(this.beat = setInterval(() => this.status(), 100)); this.tx({ hi: this.myName() }); this.redraw();
+  copyFrame(t) { // called after every drawn frame
+    if (!this.cap || !this.on || t - this.capT < 15) return; this.capT = t; const g = document.getElementById('game'), h = Math.min(g.height, this.capH) & ~1, w = Math.round(g.width * h / g.height) & ~1, c = this.cap; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    this.capX.imageSmoothingQuality = 'low'; this.capX.drawImage(g, 0, 0, w, h);
+  },
+  joined(L) {
+    if (!L) { this.on = true; this.tries = 0; this.tx(this.hello()); if (this.view) this.attach(); else this.play(); return; }
+    if (!this.links.includes(L)) return; L.on = this.on = true; Audio.play('unlock'); L.beat = setInterval(() => this.status(L), 100); this.tx({ hi: this.myName() }, L); setTimeout(() => this.tune(), 1200); this.redraw();
   },
   can(g) { return !g.pvp && g.mode !== 'race' && g.mode !== 'night'; },
-  input() { // Player 2 for this frame, in the host's own key binds
-    const I = this.inp, P = Coop.inp, cv = document.getElementById('game').getBoundingClientRect(), v = Render.view, down = !!(I.l || I.click);
+  input(p) { // one friend's soldier for this frame, in the host's own key binds
+    const I = p.link.inp, P = p.inp, cv = document.getElementById('game').getBoundingClientRect(), v = Render.view, down = !!(I.l || I.click);
     P.keys = {}; P.pressed = {}; for (const a of this.ACTS) { const c = Input.code(a); if (c && (I.held[a] || I.hit[a])) P.keys[c] = true; if (c && I.hit[a]) P.pressed[c] = true; }
     P.mouse.x = (I.u * cv.width - v.x) / v.w * W; P.mouse.y = (I.v * cv.height - v.y) / v.h * H; P.mouse.clicked = !!I.click; P.mouse.released = !down && P.mouse.down; P.mouse.down = down; P.mouse.rdown = !!I.r; P.mouse.wheel = I.wheel; I.hit = {}; I.click = 0; I.wheel = 0;
   },
-  dropPeer() { clearTimeout(this.lost); clearInterval(this.beat); const pc = this.pc; this.on = false; this.ch = this.pc = null; this.peer = null; if (pc) { pc.onconnectionstatechange = null; pc.close(); } if (this.role === 'host' && G && G.p2) { this.saved = { g: G, p: G.p2 }; G.p2 = null; Coop.p2 = null; } },
+  dropPeer() { clearTimeout(this.lost); const pc = this.pc; this.on = false; this.ch = this.pc = null; if (pc) { pc.onconnectionstatechange = null; pc.close(); } },
+  drop(L, bye) {
+    this.links = this.links.filter(l => l !== L); clearTimeout(L.lost); clearInterval(L.beat); L.ch = null; L.pc.onconnectionstatechange = null; L.pc.close(); const was = L.on; L.on = false; this.on = this.links.some(l => l.on); const p = L.p, g = G;
+    if (p && g && g.team && g.team.includes(p)) { Coop.unseat(p); g.team = g.team.filter(q => q !== p); if (!bye) { this.kept = this.kept.filter(k => k.g === g); this.kept.push({ g, p, offer: L.offer, peer: L.peer, name: L.fname }); } } if (was) this.tune();
+  },
 
   // ---------------- guest ----------------
   async join(code) {
@@ -21255,7 +21302,7 @@ const Net = {
   async offer() {
     try {
       const pc = this.pc = new RTCPeerConnection(this.ice); this.watch(pc); pc.addTransceiver('video', { direction: 'recvonly' }); pc.addTransceiver('audio', { direction: 'recvonly' }); this.channel(pc.createDataChannel('k')); this.mch = pc.createDataChannel('m', { ordered: false, maxRetransmits: 0 });
-      const media = this.media = new MediaStream(); pc.ontrack = (e) => { media.addTrack(e.track); try { e.receiver.jitterBufferTarget = 0; e.receiver.playoutDelayHint = 0; } catch (x) { } };
+      const media = this.media = new MediaStream(), snd = this.snd = new MediaStream(); pc.ontrack = (e) => { (e.track.kind === 'audio' ? snd : media).addTrack(e.track); try { e.receiver.jitterBufferTarget = 0; e.receiver.playoutDelayHint = 0; } catch (x) { } };
       await pc.setLocalDescription(await pc.createOffer()); await this.gathered(pc); if (this.pc === pc) this.send('OFFER', 'deadline1801-' + this.code, this.pack(pc, 'dc_' + this.rid(11).toLowerCase()));
     } catch (e) { console.warn('net', e); if (!this.tries) this.end('Could not connect. Try again.'); }
   },
@@ -21265,25 +21312,24 @@ const Net = {
     const go = () => { if (this.role !== 'guest' || this.on) return; if (this.tries++ > 6) return this.end('The connection to your friend was lost.'); this.dropPeer(); this.offer(); this.timers.push(setTimeout(go, 7000)); }; this.timers.push(setTimeout(go, 600));
   },
   end(m) {
-    const was = this.role, pc0 = this.on ? this.pc : null; if (pc0) { if (!this.bye) this.tx({ bye: 1 }); pc0.onconnectionstatechange = null; this.pc = null; setTimeout(() => pc0.close(), 300); } this.dropPeer(); this.role = null; this.tries = 0; this.bye = false; this.saved = this.prize = this.perks = this.load = null; this.fname = ''; this.ready = false; for (const t of this.timers) { clearTimeout(t); clearInterval(t); } this.timers = []; const ws = this.ws; this.ws = null; if (ws) ws.close();
-    if (this.stream) { this.stream.getTracks().forEach(t => t.stop()); this.stream = null; } if (this.tap) { try { Audio.master.disconnect(this.tap); } catch (e) { } this.tap = null; }
+    const was = this.role, pc0 = this.on ? this.pc : null; for (const L of this.links) { this.tx({ bye: 1 }, L); const pc = L.pc; L.pc = { close() { } }; setTimeout(() => pc.close(), 300); pc.onconnectionstatechange = null; this.drop(L, true); } this.kept = []; if (pc0) { if (!this.bye) this.tx({ bye: 1 }); pc0.onconnectionstatechange = null; this.pc = null; setTimeout(() => pc0.close(), 300); } this.dropPeer(); this.role = null; this.tries = 0; this.bye = false; this.prize = this.perks = null; this.fname = ''; this.ready = false; for (const t of this.timers) { clearTimeout(t); clearInterval(t); } this.timers = []; const ws = this.ws; this.ws = null; if (ws) ws.close();
+    if (this.stream) { this.stream.getTracks().forEach(t => t.stop()); this.stream = this.cap = null; } if (this.tap) { try { Audio.master.disconnect(this.tap); } catch (e) { } this.tap = null; }
     for (const [t, f] of this.ls || []) window.removeEventListener(t, f, { capture: true }); this.ls = []; if (this.view) { this.view.remove(); this.view = null; } if (was === 'guest' && Audio.master) { const s = Save.data.settings; Audio.master.gain.value = 0.9 * (s.master === undefined ? 1 : s.master); }
     this.msg = m || ''; if (was === 'guest') UI.show('coop'); else this.redraw();
   },
   copy() { const t = this.code; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => UI.toast('Code copied'), () => UI.toast('Code: ' + t)); },
   html() {
-    const esc = escapeHtml, R = this.role; let b;
-    if (R === 'host') b = `<div class="net-room"><div><small>ROOM CODE</small><b>${this.code}</b></div><button class="btn" onclick="Net.copy()">COPY</button><button class="btn" onclick="Net.end('Room closed.')">CLOSE ROOM</button></div><p id="net-msg">${this.on ? '✔ ' + esc(this.who()) + ' is connected. Pick a mode below and they join you.' : this.ready ? 'Send this code to your friend. Waiting for them to join…' : 'Opening a room…'}</p><p class="dim">Your computer is the server, so keep this window open and in front.</p>`;
+    const esc = escapeHtml, R = this.role, In = this.links.filter(l => l.on); let b;
+    if (R === 'host') b = `<div class="net-room"><div><small>ROOM CODE</small><b>${this.code}</b></div><button class="btn" onclick="Net.copy()">COPY</button><button class="btn" onclick="Net.end('Room closed.')">CLOSE ROOM</button></div><p id="net-msg">${In.length ? (In.length < this.MAX ? 'Pick a mode below to start, or wait for more friends.' : 'The room is full. Pick a mode below to start.') : this.ready ? 'Send this code to your friends. Waiting for them to join…' : 'Opening a room…'}</p><div class="net-who">${[[1, this.myName() + ' (you)'], ...[2, 3, 4].map(n => { const L = In.find(l => l.n === n); return [n, L ? this.who(L) : '']; })].map(([n, t]) => `<span style="border-color:${CREW_COL[n]}" class="${t ? '' : 'no'}">${t ? esc(t) : 'Open spot'}</span>`).join('')}</div><p class="dim">Your computer is the server, so keep this window open and in front.</p>`;
     else if (R === 'guest') b = `<p id="net-msg">${esc(this.msg || 'Connecting…')}</p><button class="btn" onclick="Net.end('')">CANCEL</button>`;
-    else b = `<div class="net-two"><div><h3>HOST A GAME</h3><p class="dim">You get a code to send to your friend.</p><button class="btn primary" onclick="Net.host()">HOST A GAME</button></div><div><h3>JOIN A FRIEND</h3><p class="dim">Type the code they sent you.</p><div class="net-in"><input id="net-code" maxlength="8" placeholder="CODE" autocomplete="off" spellcheck="false" onkeydown="event.stopPropagation();if(event.key==='Enter')Net.join(this.value)"><button class="btn primary" onclick="Net.join(document.getElementById('net-code').value)">JOIN</button></div></div></div><p id="net-msg">${esc(this.msg)}</p>`;
+    else b = `<div class="net-two"><div><h3>HOST A GAME</h3><p class="dim">You get a code to send. Up to 3 friends can join.</p><button class="btn primary" onclick="Net.host()">HOST A GAME</button></div><div><h3>JOIN A GAME</h3><p class="dim">Type the code they sent you.</p><div class="net-in"><input id="net-code" maxlength="8" placeholder="CODE" autocomplete="off" spellcheck="false" onkeydown="event.stopPropagation();if(event.key==='Enter')Net.join(this.value)"><button class="btn primary" onclick="Net.join(document.getElementById('net-code').value)">JOIN</button></div></div></div><p id="net-msg">${esc(this.msg)}</p>`;
     return `<div class="panel net20"><h1>ONLINE CO-OP</h1>${R ? '' : `<label class="net-nm">Your name <input id="net-name" maxlength="12" value="${esc(this.myName())}" autocomplete="off" spellcheck="false" onkeydown="event.stopPropagation()" onchange="Net.setName(this.value)"></label>`}${b}</div>`;
   },
 };
 { const _w = Coop.wanted; Coop.wanted = function () { return Net.host_() || _w.call(this); }; }
-{ const _r = Coop.readInput; Coop.readInput = function () { if (Net.host_()) return Net.input(); return _r.call(this); }; }
 { const _c = UI.coopScreen; UI.coopScreen = function () { const h = _c.call(this); return Net.role ? h.replace('<div class="coop">', '<div class="coop">' + Net.html()).replace(/<div class="panel"><div class="prest">[\s\S]*?(?=<div class="btnrow">)/, '') : h.replace('<div class="coop">', '<div class="coop">' + Net.html()); }; }
-SCREEN_TITLE.coop = 'Co-op'; HQ8_SUB.coop = 'Online with a friend, or one screen';
-window.addEventListener('beforeunload', () => { if (Net.pc) Net.pc.close(); });
+SCREEN_TITLE.coop = 'Co-op'; HQ8_SUB.coop = 'Up to 4 online, or 2 on one screen';
+window.addEventListener('beforeunload', () => { if (Net.pc) Net.pc.close(); for (const L of Net.links) L.pc.close(); });
 
 </script>
 <script>/* js/net21.js */
@@ -21297,10 +21343,10 @@ const name21 = (s) => String(s === undefined || s === null ? '' : s).replace(/[^
 const SAY21 = ['Help me!', 'Follow me', 'Nice one!', 'Wait here'];
 const SHOP21 = [['ammo', 'Full ammo', 150, (g, p) => g.refillAmmo(1)], ['hp', 'Medical kit, +60 health', 200, (g, p) => { p.hp = Math.min(p.maxHp, p.hp + 60); }], ['armor', 'Full armor', 180, (g, p) => { p.armor = p.maxArmor; }], ['nade', '+2 grenades', 220, (g, p) => { p.tCount += 2; }], ['tac', '+1 tactical', 250, (g, p) => { p.tacCount++; }]];
 Object.assign(Net, {
-  tx(o) { if (this.ch && this.ch.readyState === 'open') try { this.ch.send(JSON.stringify(o)); } catch (e) { } },
+  tx(o, L) { const c = (L || this).ch; if (c && c.readyState === 'open') try { c.send(JSON.stringify(o)); } catch (e) { } },
   myName() { return name21(Save.data.netName) || 'Player'; },
   setName(v) { Save.data.netName = name21(v); Save.write(); },
-  who() { return this.fname || 'Your friend'; },
+  who(L) { return (L || this).fname || 'Your friend'; },
   marks: [], bub: {},
 
   // ---------------- host: what the friend tells us ----------------
@@ -21308,28 +21354,36 @@ Object.assign(Net, {
     if (!l || typeof l !== 'object') return null; const m = Save.data.loadout, gun = (w) => has21(WEAPONS, w) && WEAPON_ORDER.includes(w) ? w : null, a = gun(l.slot1) || 'pistol', b = gun(l.slot2);
     return { slot1: a, slot2: b === a ? null : b, melee: has21(MELEE, l.melee) ? l.melee : m.melee, throwable: has21(THROWABLES, l.throwable) ? l.throwable : m.throwable, tactical: has21(TACTICALS, l.tactical) ? l.tactical : m.tactical };
   },
-  fromGuest(m) {
-    if (!m || typeof m !== 'object') return; const I = this.inp, g = G;
-    if (has21(OPERATORS, m.op)) this.op = m.op; if (m.load) this.load = this.clean(m.load);
-    if (m.name !== undefined) { this.fname = name21(m.name) || 'Friend'; UI.toast(this.fname.toUpperCase() + ' JOINED', '#8fe08a'); this.redraw(); }
-    if (m.op && g && g.state !== 'results' && !g.p2 && this.can(g)) { const s = this.saved; if (s && s.g === g) { g.p2 = Coop.p2 = s.p; s.p.iframes = 2; this.saved = null; if (this.offer21) this.perk21(); } else Coop.spawn(); }
+  fromGuest(m, L) {
+    if (!m || typeof m !== 'object') return; const I = L.inp, g = G;
+    if (has21(OPERATORS, m.op)) L.op = m.op; if (m.load) L.load = this.clean(m.load);
+    if (m.name !== undefined) { let n = name21(m.name) || 'Friend', i = 2; const b = n, used = [this.myName(), ...this.links.filter(l => l !== L).map(l => l.fname)]; while (used.includes(n)) n = b.slice(0, 10) + ' ' + i++; L.fname = n; UI.toast(n.toUpperCase() + ' JOINED', CREW_COL[L.n]); this.redraw(); }
+    if (m.op && m.name !== undefined && g && g.state !== 'results' && !L.p && this.can(g)) this.seat(L);
     if (typeof m.k === 'string' && this.ACTS.includes(m.k)) { if (m.d) { if (!I.held[m.k]) I.hit[m.k] = 1; I.held[m.k] = 1; } else delete I.held[m.k]; }
     if (m.b === 0) { if (m.d && !I.l) I.click = 1; I.l = m.d ? 1 : 0; } else if (m.b === 2) I.r = m.d ? 1 : 0; if (m.w) I.wheel = Math.sign(+m.w) || 0; if (m.clear) { I.held = {}; I.l = I.r = 0; }
-    if (m.mark) this.mark(2, I.u, I.v); if (Number.isInteger(m.say) && SAY21[m.say]) this.speak(2, m.say); if (has21(this.Q, m.q)) { this.q = m.q; if (this.retune) this.retune(); }
-    if (Number.isInteger(m.perk) && this.offer21 && this.offer21[m.perk]) this.pick21(m.perk); if (typeof m.buy === 'string') this.buy21(m.buy);
-    if (m.bye) { this.bye = true; this.gone(); this.bye = false; this.saved = null; }
+    if (m.mark) this.mark(L.n, I.u, I.v); if (Number.isInteger(m.say) && SAY21[m.say]) this.speak(L.n, m.say); if (has21(this.Q, m.q) && m.q !== L.q) { L.q = m.q; L.low = 0; this.tune(); } if (m.lag && L.q === 'auto' && (L.low || 0) < 3) { L.low = (L.low || 0) + 1; this.tune(); }
+    if (Number.isInteger(m.perk) && L.offer && L.offer[m.perk]) this.pick21(m.perk, L); if (typeof m.buy === 'string') this.buy21(m.buy, L);
+    if (m.bye) this.gone(L, true);
   },
-  // ten times a second: everything the friend's own HUD needs
-  status() {
-    const g = G, p = g && g.p2, o = { s: document.hidden ? 'away' : !g ? 'menu' : g.state, p2: !!p }; if (g && g.run) o.cr = g.run.credits | 0; if (g && g.state === 'shop' && this.shop21 === g) o.shop = 1;
-    if (p) { const w = p.wid, a = w && p.ammo[w]; o.h = { hp: Math.ceil(p.hp), mh: Math.round(p.maxHp), ar: Math.ceil(p.armor), ma: p.maxArmor, gun: w ? WEAPONS[w].name : '', mag: a ? a.mag : 0, res: a ? (a.res === Infinity ? -1 : a.res) : 0, rl: p.reloadT > 0 ? 1 : 0, gr: p.tCount, tac: p.tacCount, ab: Math.max(0, Math.ceil(p.abilityCD)), dead: p.dead ? Math.max(1, Math.ceil(p.deadT)) : 0, rev: Coop.reviveT > 0 ? 1 : 0, k: p.kills21 || 0, tip: this.tip21 || '' }; }
-    this.tx(o);
+  // put a friend into the running game: the same soldier if they only dropped out, else a new one
+  seat(L) {
+    const g = G, T = g.team = g.team || [], i = this.kept.findIndex(k => k.g === g && (k.peer === L.peer || k.name === L.fname)), k = i >= 0 ? this.kept.splice(i, 1)[0] : null;
+    if (k && T.length < 3) { const p = L.p = k.p; p.link = L; p.n = L.n; p.pal.acc = CREW_COL[L.n]; p.iframes = 2; p.x = Coop.p1().x; p.y = Coop.p1().y + Coop.p1().h - p.h; T.push(p); if (k.offer) { L.offer = k.offer; this.perk21(L); } } else this.born(L);
+  },
+  born(L) { const S = Save.data, l = S.loadout; if (L.load) S.loadout = L.load; try { L.p = Coop.spawn(L); } finally { S.loadout = l; } L.offer = null; this.tx({ perks: 0 }, L); },
+  deploy() { this.kept = []; this.marks = []; this.bub = {}; for (const L of this.links) { L.p = null; if (L.on && this.can(G)) this.born(L); } },
+  // ten times a second: everything that friend's own HUD needs
+  status(L) {
+    const g = G, p = g && g.team && g.team.includes(L.p) ? L.p : null, o = { s: document.hidden ? 'away' : !g ? 'menu' : g.state, p2: !!p, n: L.n }; if (g && g.run) o.cr = g.run.credits | 0; if (g && g.state === 'shop' && this.shop21 === g) o.shop = 1; if (!g) o.in = [this.myName(), ...this.links.filter(l => l.on).map(l => this.who(l))];
+    if (p) { const w = p.wid, a = w && p.ammo[w]; o.h = { hp: Math.ceil(p.hp), mh: Math.round(p.maxHp), ar: Math.ceil(p.armor), ma: p.maxArmor, gun: w ? WEAPONS[w].name : '', mag: a ? a.mag : 0, res: a ? (a.res === Infinity ? -1 : a.res) : 0, rl: p.reloadT > 0 ? 1 : 0, gr: p.tCount, tac: p.tacCount, ab: Math.max(0, Math.ceil(p.abilityCD)), dead: p.dead ? Math.max(1, Math.ceil(p.deadT)) : 0, rev: p.reviveT > 0 ? 1 : 0, k: p.kills21 || 0, tip: p.tip21 || '' }; }
+    this.tx(o, L);
   },
 
   // ---------------- perks and the supply drop ----------------
-  perk21() { const g = G; if (!this.host_() || !g || !g.p2) return; this.offer21 = this.offer21 || shuffle(Object.keys(PERKS)).slice(0, 3); this.tx({ perks: this.offer21.map(k => [PERKS[k].icon, PERKS[k].name, PERKS[k].desc]) }); },
-  pick21(i) { const g = G, k = this.offer21 && this.offer21[i]; this.offer21 = null; this.tx({ perks: 0 }); if (!k || !g || !g.p2) return; Coop.withP2(() => g.applyPerk(k)); },
-  buy21(k) { const g = G, it = SHOP21.find(q => q[0] === k); if (!g || !g.p2 || g.state !== 'shop' || this.shop21 !== g || !it || g.run.credits < it[2]) return; g.run.credits -= it[2]; Coop.withP2(() => it[3](g, g.p2)); Audio.play('coin'); if (UI.renderShop && document.querySelector('#overlay .shop')) UI.renderShop(); },
+  perk21(L) { if (!L.on || !L.p || !G) return; L.offer = L.offer || shuffle(Object.keys(PERKS)).slice(0, 3); this.tx({ perks: L.offer.map(k => [PERKS[k].icon, PERKS[k].name, PERKS[k].desc]) }, L); },
+  pick21(i, L) { const g = G, k = L.offer && L.offer[i]; L.offer = null; this.tx({ perks: 0 }, L); if (!k || !g || !this.in21(L)) return; Coop.withP(L.p, () => g.applyPerk(k)); },
+  in21(L) { return !!(G && G.team && L.p && G.team.includes(L.p)); },
+  buy21(k, L) { const g = G, it = SHOP21.find(q => q[0] === k); if (!this.in21(L) || g.state !== 'shop' || this.shop21 !== g || !it || g.run.credits < it[2]) return; g.run.credits -= it[2]; Coop.withP(L.p, () => it[3](g, L.p)); Audio.play('coin'); if (UI.renderShop && document.querySelector('#overlay .shop')) UI.renderShop(); },
 
   // ---------------- pings and quick chat (drawn by the host, so both see them) ----------------
   mark(who, u, v) { const g = G; if (!g || !g.player || g.state !== 'play') return; const c = document.getElementById('game').getBoundingClientRect(), V = Render.view; this.marks = this.marks.filter(m => m.who !== who); this.marks.push({ who, x: (u * c.width - V.x) / V.w * W + g.cam.x, y: (v * c.height - V.y) / V.h * H + g.cam.y, t: 5 }); Audio.play('beep', 0.7); },
@@ -21340,12 +21394,12 @@ Object.assign(Net, {
   hello() { return { name: this.myName(), op: Save.data.operator, load: this.mine(), q: this.q }; },
   mine() { const L = Save.data.loadout; return this.my21 = this.my21 || { slot1: L.slot1, slot2: L.slot2, melee: L.melee, throwable: L.throwable, tactical: L.tactical }; },
   waitMsg(t) { const e = this.view && this.view.querySelector('.net-wait'); if (e) { if (e.textContent !== t) e.textContent = t; e.classList.toggle('dim', !!t); } },
-  attach() { const v = this.view.querySelector('video'); v.srcObject = this.media; v.play().catch(() => { v.muted = true; v.play().catch(() => { }); }); this.waitMsg(''); },
+  attach() { const v = this.view.querySelector('video'); a = this.view.querySelector('audio'); v.srcObject = this.media; v.play().catch(() => { }); a.srcObject = this.snd; a.play().catch(() => { }); this.waitMsg(''); },
   play() {
     const d = this.view = document.createElement('div'); d.id = 'net-view';
-    d.innerHTML = `<video autoplay playsinline></video><div class="net-wait"></div><div class="net-tip">You are the soldier with the orange arrow</div><div class="net-top net-ui"><span class="net-ms">…</span><button class="btn small net-q"></button><button class="btn small net-x">LEAVE</button></div><div class="net-load net-ui"></div><div class="net-mid net-ui"></div><div class="net-e"></div><div class="net-hud"></div><div class="net-keys"><b>Middle click</b> or <b>B</b> ping · <b>5</b> help · <b>6</b> follow · <b>7</b> nice · <b>8</b> wait</div>`; document.body.appendChild(d); this.attach();
+    d.innerHTML = `<video autoplay playsinline muted></video><audio autoplay></audio><div class="net-wait"></div><div class="net-tip"></div><div class="net-top net-ui"><span class="net-ms">…</span><button class="btn small net-q"></button><button class="btn small net-x">LEAVE</button></div><div class="net-load net-ui"></div><div class="net-mid net-ui"></div><div class="net-e"></div><div class="net-hud"></div><div class="net-keys"><b>Middle click</b> or <b>B</b> ping · <b>5</b> help · <b>6</b> follow · <b>7</b> nice · <b>8</b> wait</div>`; document.body.appendChild(d); this.attach();
     const v = d.querySelector('video'), qb = d.querySelector('.net-q'), qn = () => { qb.textContent = { auto: 'PICTURE: AUTO', sharp: 'PICTURE: SHARP', smooth: 'PICTURE: SMOOTH' }[this.q]; }; qn();
-    qb.onclick = () => { const k = Object.keys(this.Q); this.q = k[(k.indexOf(this.q) + 1) % k.length]; qn(); qb.blur(); this.tx({ q: this.q }); }; d.querySelector('.net-x').onclick = () => this.end('You left the game.'); this.loadUi(); setTimeout(() => { const t = d.querySelector('.net-tip'); if (t) t.remove(); }, 9000);
+    qb.onclick = () => { const k = Object.keys(this.Q); this.q = k[(k.indexOf(this.q) + 1) % k.length]; qn(); qb.blur(); this.tx({ q: this.q }); }; d.querySelector('.net-x').onclick = () => this.end('You left the game.'); this.loadUi();
     const quiet = () => { if (Audio.master) Audio.master.gain.value = 0; }; quiet(); this.timers.push(setInterval(quiet, 300));
     const act = (code) => this.ACTS.filter(a => Input.code(a) === code), held = new Set(), ui = (e) => !!(e.target && e.target.closest && e.target.closest('.net-ui'));
     const own = (e) => { e.stopImmediatePropagation(); if (e.cancelable && !/^F\d+$/.test(e.code || '')) e.preventDefault(); }, L = this.ls = [], add = (t, f) => { window.addEventListener(t, f, { capture: true, passive: false }); L.push([t, f]); };
@@ -21358,13 +21412,13 @@ Object.assign(Net, {
     });
     add('keyup', (e) => { held.delete(e.code); if (ui(e) && e.target.tagName === 'SELECT') { e.stopImmediatePropagation(); return; } own(e); for (const k of act(e.code)) this.tx({ k, d: 0 }); });
     add('mousemove', (e) => { e.stopImmediatePropagation(); mx = e.clientX; my = e.clientY; moved = true; });
-    add('mousedown', (e) => { if (ui(e)) { e.stopImmediatePropagation(); return; } own(e); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); if (v.paused || v.muted) { v.muted = false; v.play().catch(() => { }); } if (e.button === 1) ping(); else this.tx({ b: e.button, d: 1 }); });
+    add('mousedown', (e) => { if (ui(e)) { e.stopImmediatePropagation(); return; } own(e); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); const au = d.querySelector('audio'); if (au.paused) au.play().catch(() => { }); if (v.paused) v.play().catch(() => { }); if (e.button === 1) ping(); else this.tx({ b: e.button, d: 1 }); });
     add('mouseup', (e) => { e.stopImmediatePropagation(); if (e.button !== 1) this.tx({ b: e.button, d: 0 }); }); add('contextmenu', own); add('wheel', (e) => { if (ui(e)) return; own(e); this.tx({ w: Math.sign(e.deltaY) }); });
     add('blur', (e) => { if (e.target !== window) return; held.clear(); this.tx({ clear: 1 }); });
     this.timers.push(setInterval(() => { if (moved) { moved = false; aim(); } }, 16));
     this.timers.push(setInterval(async () => {
-      const pc = this.pc, e = d.querySelector('.net-ms'); if (!pc || !this.on) { e.textContent = 'offline'; e.className = 'net-ms bad'; return; } let ms = 0; try { (await pc.getStats()).forEach(x => { if (x.type === 'candidate-pair' && x.nominated && x.currentRoundTripTime !== undefined) ms = Math.round(x.currentRoundTripTime * 1000); }); } catch (x) { }
-      const f = v.getVideoPlaybackQuality().totalVideoFrames, n = performance.now(), fps = lt ? Math.max(0, Math.round((f - lf) / (n - lt) * 1000)) : 0; lf = f; lt = n; e.textContent = `${ms} ms · ${fps} fps`; e.className = 'net-ms ' + (ms > 140 || fps < 18 ? 'bad' : ms > 70 || fps < 35 ? 'mid' : 'ok');
+      const pc = this.pc, e = d.querySelector('.net-ms'); if (!pc || !this.on) { e.textContent = 'offline'; e.className = 'net-ms bad'; return; } let ms = 0, jb = 0, far = false; try { const st = await pc.getStats(); st.forEach(x => { if (x.type === 'candidate-pair' && x.nominated && [x.localCandidateId, x.remoteCandidateId].some(c => (st.get(c) || {}).candidateType === 'relay')) far = true; if (x.type === 'inbound-rtp' && x.kind === 'video') { const n = x.jitterBufferEmittedCount - (pc.n0 || 0); if (n > 0) jb = (x.jitterBufferDelay - (pc.j0 || 0)) / n * 1000; pc.n0 = x.jitterBufferEmittedCount; pc.j0 = x.jitterBufferDelay; } if (x.type === 'candidate-pair' && x.nominated && x.currentRoundTripTime !== undefined) ms = Math.round(x.currentRoundTripTime * 1000); }); } catch (x) { }
+      const f = v.getVideoPlaybackQuality().totalVideoFrames, n = performance.now(), fps = lt ? Math.max(0, Math.round((f - lf) / (n - lt) * 1000)) : 0; lf = f; lt = n; ms = Math.round(ms + jb); if (!pc.t0) pc.t0 = n; this.slow = n - pc.t0 > 12000 && !document.hidden && this.st21 === 'play' && fps > 0 && (fps < 22 || ms > 260) ? (this.slow || 0) + 1 : 0; if (this.slow >= 4) { this.slow = -4; this.tx({ lag: 1 }); } if (far && !pc.far) { pc.far = 1; this.tx({ lag: 1 }); } e.textContent = `${ms} ms · ${fps} fps${far ? ' · long route' : ''}`; e.className = 'net-ms ' + (ms > 140 || fps < 18 ? 'bad' : ms > 70 || fps < 35 ? 'mid' : 'ok');
     }, 1000));
   },
   // guns and operator, from the friend's own save. Used from the next game on
@@ -21379,72 +21433,69 @@ Object.assign(Net, {
     if (m.hi !== undefined) { this.fname = name21(m.hi) || 'Friend'; return; } if (m.bye) { const w = this.who(); this.bye = true; this.end(w + ' closed the room.'); return; } if (m.got) { this.reward(m.got); return; }
     if (m.perks !== undefined) { this.perks = Array.isArray(m.perks) ? m.perks.slice(0, 3) : null; this.mid(); return; } if (typeof m.s !== 'string') return;
     const w = this.who(), T = { menu: 'Connected! Waiting for ' + w + ' to start a game', quiz: w + ' is answering a question', paused: 'Paused by ' + w, away: w + ' switched to another window. The game is waiting', shop: m.shop || this.perks ? '' : w + ' is choosing' };
+    if (has21(CREW_COL, String(m.n))) { const c = CREW_COL[m.n], i = $$('.net-tip'); d.style.setProperty('--me', c); if (i && m.s === 'play' && m.p2) { if (!i._h) { i._h = 1; setTimeout(() => i.remove(), 9000); } i.textContent = 'You are the soldier with the ' + { 2: 'orange', 3: 'blue', 4: 'purple' }[m.n] + ' arrow'; } }
+    if (Array.isArray(m.in) && m.in.length > 2) T.menu += '\nIn the room: ' + m.in.slice(0, 4).map(name21).join(', ');
     if (m.s !== this.st21) { if (m.s === 'play' || (m.s === 'menu' && this.st21 !== 'results')) this.prize = null; this.st21 = m.s; } this.shopOn = !!m.shop; this.cr = N(m.cr);
     const t = m.s === 'play' && !m.p2 ? 'This mode is for one player. You are watching.' : has21(T, m.s) && !this.prize ? T[m.s] : '', e = $$('.net-wait'); if (e.textContent !== t) e.textContent = t; e.classList.toggle('dim', m.s !== 'play' && !!t); $$('.net-load').classList.toggle('on', m.s === 'menu' || m.s === 'results'); this.mid();
     const h = m.h, u = $$('.net-hud'); if (!h || m.s === 'menu' || m.s === 'results') { set(u, ''); set($$('.net-e'), ''); return; } const bar = (a, b, c) => `<i><s style="width:${Math.max(0, Math.min(100, N(a) / Math.max(1, N(b)) * 100))}%;background:${c}"></s></i>`;
-    set(u, N(h.dead) ? `<div class="dead">${h.rev ? E(w.toUpperCase()) + ' IS REVIVING YOU' : 'YOU ARE DOWN · back in ' + N(h.dead)}</div>` : `<div class="a"><b>${N(h.hp)}</b>${bar(h.hp, h.mh, N(h.hp) < N(h.mh) * 0.3 ? '#ff5a4a' : '#6fdc6a')}${bar(h.ar, h.ma, '#6cc4ff')}</div><div class="g"><b>${h.rl ? 'RELOADING' : N(h.mag) + ' / ' + (N(h.res) < 0 ? '∞' : N(h.res))}</b><small>${E(String(h.gun || '').slice(0, 30))}</small></div><div class="x"><span>✹ ${N(h.gr)}</span><span>✚ ${N(h.tac)}</span><span>${N(h.ab) ? 'ABILITY ' + N(h.ab) : 'ABILITY READY'}</span><span>${N(h.k)} KILLS</span></div>`);
+    set(u, N(h.dead) ? `<div class="dead">${h.rev ? 'YOU ARE BEING REVIVED' : 'YOU ARE DOWN · back in ' + N(h.dead)}</div>` : `<div class="a"><b>${N(h.hp)}</b>${bar(h.hp, h.mh, N(h.hp) < N(h.mh) * 0.3 ? '#ff5a4a' : '#6fdc6a')}${bar(h.ar, h.ma, '#6cc4ff')}</div><div class="g"><b>${h.rl ? 'RELOADING' : N(h.mag) + ' / ' + (N(h.res) < 0 ? '∞' : N(h.res))}</b><small>${E(String(h.gun || '').slice(0, 30))}</small></div><div class="x"><span>✹ ${N(h.gr)}</span><span>✚ ${N(h.tac)}</span><span>${N(h.ab) ? 'ABILITY ' + N(h.ab) : 'ABILITY READY'}</span><span>${N(h.k)} KILLS</span></div>`);
     set($$('.net-e'), E(String(h.tip || '').slice(0, 90)));
   },
   mid() {
     const e = this.view.querySelector('.net-mid'), E = escapeHtml; let h = '';
     if (this.prize) h = this.prize; else if (this.perks) h = `<h2>CHOOSE YOUR PERK</h2><div class="r">${this.perks.map((p, i) => `<button data-p="${i}"><u>${i + 1}</u><span>${E(String(p[0]).slice(0, 4))}</span><b>${E(String(p[1]).slice(0, 30))}</b><small>${E(String(p[2]).slice(0, 80))}</small></button>`).join('')}</div>`;
-    else if (this.shopOn) h = `<h2>SUPPLY DROP</h2><p>${this.cr} CR shared by both of you</p><div class="r s">${SHOP21.map(q => `<button data-b="${q[0]}" ${this.cr < q[2] ? 'disabled' : ''}><b>${q[1]}</b><small>${q[2]} CR</small></button>`).join('')}</div>`;
+    else if (this.shopOn) h = `<h2>SUPPLY DROP</h2><p>${this.cr} CR shared by the team</p><div class="r s">${SHOP21.map(q => `<button data-b="${q[0]}" ${this.cr < q[2] ? 'disabled' : ''}><b>${q[1]}</b><small>${q[2]} CR</small></button>`).join('')}</div>`;
     if (e._h === h) return; e._h = h; e.innerHTML = h; e.classList.toggle('on', !!h); e.querySelectorAll('button').forEach(b => b.onclick = () => { if (b.dataset.p !== undefined) this.tx({ perk: +b.dataset.p }); else this.tx({ buy: b.dataset.b }); });
   },
   // the run's pay goes on the friend's own save, with a ceiling
   reward(r) {
     const S = Save.data, n = (v, c) => Math.max(0, Math.min(c, Math.floor(+v) || 0)), cr = n(r.cr, 30000), xp = n(r.xp, 30000), k = n(r.k, 5000), l0 = S.level; S.credits += cr; S.stats.kills += k;
     if (S.level < 60) { S.xp += xp; while (S.level < 60 && S.xp >= xpForLevel(S.level)) { S.xp -= xpForLevel(S.level); S.level++; S.credits += 150 + S.level * 40; } } Save.write();
-    this.perks = null; this.prize = `<h2>${r.win ? 'YOU DID IT' : 'RUN OVER'}</h2><div class="pay"><div><b>+${cr.toLocaleString()}</b><small>CREDITS</small></div><div><b>+${xp.toLocaleString()}</b><small>XP</small></div><div><b>${k}</b><small>YOUR KILLS</small></div><div><b>${n(r.k1, 1e5)}</b><small>${escapeHtml(this.who().toUpperCase())}</small></div></div><p>${S.level > l0 ? `You reached level ${S.level}! ` : ''}Saved to your own game.</p>`; this.mid();
+    this.perks = null; this.prize = `<h2>${r.win ? 'YOU DID IT' : 'RUN OVER'}</h2><div class="pay"><div><b>+${cr.toLocaleString()}</b><small>CREDITS</small></div><div><b>+${xp.toLocaleString()}</b><small>XP</small></div><div><b>${k}</b><small>YOUR KILLS</small></div>${(Array.isArray(r.all) ? r.all.slice(0, 3) : []).map(a => `<div><b>${n(a && a[1], 1e5)}</b><small>${escapeHtml(name21(a && a[0]).toUpperCase())}</small></div>`).join('')}</div><p>${S.level > l0 ? `You reached level ${S.level}! ` : ''}Saved to your own game.</p>`; this.mid();
   },
 });
 
 // ---------------- the friend's soldier ----------------
-{ const _s = Coop.spawn; Coop.spawn = function () { // their operator and their guns
-  if (!Net.host_()) return _s.call(this); if (G && !Net.can(G)) return; const C = this.cfg(), S = Save.data, O = S.operators, op = Net.op || C.op, k = C.op, had = O[op], l = S.loadout; C.op = op; O[op] = true; if (Net.load) S.loadout = Net.load; try { _s.call(this); } finally { C.op = k; S.loadout = l; if (!had) delete O[op]; }
-  Net.offer21 = null; Net.marks = []; Net.bub = {}; Net.tx({ perks: 0 });
-}; }
-{ const _pp = Session.prototype.popup; Session.prototype.popup = function (t, ...a) { return _pp.call(this, Net.host_() && typeof t === 'string' ? t.replace('PLAYER 2', Net.who().toUpperCase()) : t, ...a); }; }
-{ const _sp = UI.showPerks; UI.showPerks = function (f) { if (Net.offer21) Net.pick21(0); Net.perk21(); return _sp.call(this, f); }; }
-{ const _ss = UI.showShop; UI.showShop = function () { Net.shop21 = G; return _ss.call(this); }; const _cs = UI.closeShop; UI.closeShop = function () { if (Net.offer21) Net.pick21(0); Net.shop21 = null; return _cs.call(this); }; }
+{ const _sp = UI.showPerks; UI.showPerks = function (f) { for (const L of Net.links) { if (L.offer) Net.pick21(0, L); Net.perk21(L); } return _sp.call(this, f); }; }
+{ const _ss = UI.showShop; UI.showShop = function () { Net.shop21 = G; return _ss.call(this); }; const _cs = UI.closeShop; UI.closeShop = function () { for (const L of Net.links) if (L.offer) Net.pick21(0, L); Net.shop21 = null; return _cs.call(this); }; }
 // objective zones count either soldier; a vehicle seat is taken once
-{ const _n = NObj.prototype.near; NObj.prototype.near = function (a, b) { if (_n.call(this, a, b)) return true; const g = G, p = g.p2; if (!p || p.dead || p === g.player) return false; const q = g.player; g.player = p; try { return _n.call(this, a, b); } finally { g.player = q; } }; }
-{ const _f = Session.prototype.findInteract; Session.prototype.findInteract = function (pl) { if (pl && pl.isP2 && Coop.near21) return null; const o = _f.call(this, pl); return o && this.p2 && o.occupied && this.vehicles.includes(o) ? null : o; }; }
+{ const _n = NObj.prototype.near; NObj.prototype.near = function (a, b) { if (_n.call(this, a, b)) return true; const g = G; if (!g.team) return false; const q = g.player; for (const p of g.team) { if (p.dead || p === q) continue; g.player = p; try { if (_n.call(this, a, b)) return true; } finally { g.player = q; } } return false; }; }
+{ const _f = Session.prototype.findInteract; Session.prototype.findInteract = function (pl) { if (pl && pl.isP2 && pl.near21) return null; const o = _f.call(this, pl); return o && this.p2 && o.occupied && this.vehicles.includes(o) ? null : o; }; }
 // a core carried by Player 2 follows Player 2
-{ const _c = core19.step; core19.step = function (c, dt) { const p = G && G.p2; if (p && p.core19 && (p.core19.gone || p.core19.dead)) p.core19 = null; return p && c.carried && p.core19 === c ? Coop.withP2(() => _c.call(this, c, dt)) : _c.call(this, c, dt); }; }
+{ const _c = core19.step; core19.step = function (c, dt) { let by = null; for (const p of Coop.team()) { if (p.core19 && (p.core19.gone || p.core19.dead)) p.core19 = null; if (c.carried && p.core19 === c) by = p; } return by ? Coop.withP(by, () => _c.call(this, c, dt)) : _c.call(this, c, dt); }; }
 // bullets fired by Player 2 belong to Player 2 until they land: kills, healing and adrenaline are theirs
-{ const _a = Proj.add; Proj.add = function (o) { const p = _a.call(this, o); if (p && G && G.p2 && G.player === G.p2) p.by2 = G.p2; return p; };
-  const _s = Proj.step; Proj.step = function (p, dt) { const g = G, me = p.by2; if (!me || !g || g.p2 !== me || g.player === me) return _s.call(this, p, dt); const q = g.player; g.player = me; try { return _s.call(this, p, dt); } finally { g.player = q; } }; }
-{ const _k = Session.prototype.onKill; Session.prototype.onKill = function (e, o) { if (this.p2 && this.player === this.p2 && (!o || o.src !== 'zombie')) this.p2.kills21 = (this.p2.kills21 || 0) + 1; return _k.call(this, e, o); }; }
+{ const _a = Proj.add; Proj.add = function (o) { const p = _a.call(this, o); if (p && G && G.player && G.player.isP2) p.by2 = G.player; return p; };
+  const _s = Proj.step; Proj.step = function (p, dt) { const g = G, me = p.by2; if (!me || p.owner === 'enemy' || !g || !g.team || !g.team.includes(me) || g.player === me) return _s.call(this, p, dt); const q = g.player; g.player = me; try { return _s.call(this, p, dt); } finally { g.player = q; } }; }
+{ const _k = Session.prototype.onKill; Session.prototype.onKill = function (e, o) { if (this.player.isP2 && (!o || o.src !== 'zombie')) this.player.kills21 = (this.player.kills21 || 0) + 1; return _k.call(this, e, o); }; }
 // guns on the ground, and the "[E] …" line for the friend's screen
-{ const _t = Coop.tick; Coop.tick = function (dt) {
-  _t.call(this, dt); const g = G, p = this.p2; if (!p || p.dead || g.p2 !== p) { this.near21 = null; Net.tip21 = ''; return; } const E = `[${keyName(Input.code('interact'))}] `; let best = null, bd = 30, tip = '';
+{ const _t = Coop.tickOne; Coop.tickOne = function (p, dt) {
+  _t.call(this, p, dt); const g = G; if (p.dead || !g.team.includes(p)) { p.near21 = null; p.tip21 = ''; return; } const E = `[${keyName(Input.code('interact'))}] `; let best = null, bd = 30, tip = '';
   if (!p.vehicle && !p.mounted) for (const q of g.pickups) { if ((q.type !== 'loot' && q.type !== 'weapon') || q.life <= 0) continue; const d = Math.abs(q.x + 4 - p.x - p.w / 2) + Math.abs(q.y + 8 - p.y - p.h) * 0.8; if (d < bd) { bd = d; best = q; } }
-  this.near21 = best; const tap = !!this.inp.pressed[Input.code('interact')];
+  p.near21 = best; const tap = !!p.inp.pressed[Input.code('interact')];
   if (best) {
     tip = E + 'Take ' + (best.type === 'loot' ? ltName(best.item) : WEAPONS[best.wid].name); const auto = best.type === 'weapon' && !p.slots[2] && bd < 14 && best.t > 0.4;
     if (tap || auto) {
-      let back = null; this.withP2(() => { if (best.type === 'loot') { back = LT.equip(p, best.item); Audio.play('unlock', 0.7); g.popup(ltName(best.item).toUpperCase(), ltCol(best.item), 1.6); } else best.collect(p); });
-      g.pickups = g.pickups.filter(q => q !== best); if (LT.near === best) LT.near = null; this.near21 = null; tip = '';
+      let back = null; this.withP(p, () => { if (best.type === 'loot') { back = LT.equip(p, best.item); Audio.play('unlock', 0.7); g.popup(ltName(best.item).toUpperCase(), ltCol(best.item), 1.6); } else best.collect(p); });
+      g.pickups = g.pickups.filter(q => q !== best); if (LT.near === best) LT.near = null; p.near21 = null; tip = '';
       if (back) { const x = best.x + 4, y = best.y; g.timers.push({ t: 0.01, fn: () => { const l = new LootDrop(back, x, y); l.vx = -p.facing * 45; G.pickups.push(l); } }); }
     }
   } else if (p.vehicle) tip = E + 'Get out'; else if (p.mounted) tip = E + 'Let go'; else { const o = g.findInteract(p); tip = o && o.prompt || ''; }
-  Net.tip21 = tip.replace('[E] ', E);
+  p.tip21 = tip.replace('[E] ', E);
 }; }
 // the friend gets paid when the run ends
-{ const _r = UI.showResults; UI.showResults = function (R) { const g = G, p = g && g.p2; if (Net.host_() && p && R && R.r) { const k = p.kills21 || 0; Net.offer21 = null; Net.tx({ got: { cr: R.earned, xp: R.r.xp, k, k1: Math.max(0, R.r.kills - k), win: !!R.success } }); } return _r.call(this, R); }; }
+{ const _r = UI.showResults; UI.showResults = function (R) { const g = G, T = (g && g.team) || []; if (Net.host_() && T.length && R && R.r) { const all = [[Net.myName(), Math.max(0, R.r.kills - T.reduce((a, p) => a + (p.kills21 || 0), 0)), null], ...T.map(p => [p.link ? Net.who(p.link) : 'Player 2', p.kills21 || 0, p])]; for (const L of Net.links) { L.offer = null; if (Net.in21(L)) Net.tx({ got: { cr: R.earned, xp: R.r.xp, k: L.p.kills21 || 0, all: all.filter(a => a[2] !== L.p).map(a => a.slice(0, 2)), win: !!R.success } }, L); } } return _r.call(this, R); }; }
 
 // ---------------- names, pings and speech over the game ----------------
 window.addEventListener('load', () => { const _hud = drawHUD; let last = 0; drawHUD = function (c) {
   _hud(c); const g = G, n = performance.now() / 1000, dt = Math.min(0.1, n - last); last = n; if (!Net.host_() || !g || !g.player || !['play', 'paused'].includes(g.state) || g.killcam) return;
   const v = Render.view, d = Render.dpr, u = Math.max(0.75, v.s / 2) * d, X = (x) => v.x * d + (x - g.cam.x) * v.s * d, Y = (y) => v.y * d + (y - g.cam.y) * v.s * d, F = (z) => { c.font = `700 ${Math.round(z * u)}px Oxanium, sans-serif`; };
   c.save(); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; const txt = (s, x, y, z, col) => { F(z); c.lineWidth = 3 * u; c.strokeStyle = 'rgba(0,0,0,.8)'; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y); };
-  for (const [id, p, nm, col] of [[1, g.player, Net.myName(), '#9fe8a8'], [2, g.p2, Net.who(), '#ffb868']]) {
-    if (!p) continue; const t = p.vehicle || p, x = X(t.x + t.w / 2), y = Y(t.y) - (id === 2 ? 30 : 18) * u; txt(nm, x, y, 8.5, col); const b = Net.bub[id]; if (!b || b.t <= 0) continue;
+  for (const [id, p, nm, col] of [[1, g.player, Net.myName(), CREW_COL[1]], ...(g.team || []).map(p => [p.n, p, p.link ? Net.who(p.link) : 'Player 2', CREW_COL[p.n]])]) {
+    const t = p.vehicle || p, x = X(t.x + t.w / 2), y = Y(t.y) - (id > 1 ? 30 : 18) * u; txt(nm, x, y, 8.5, col); const b = Net.bub[id]; if (!b || b.t <= 0) continue;
     b.t -= dt; F(11); const w = c.measureText(b.s).width + 14 * u; c.fillStyle = '#fff'; c.fillRect(x - w / 2, y - 31 * u, w, 18 * u); c.fillRect(x - 2 * u, y - 13 * u, 4 * u, 4 * u); c.fillStyle = '#14181c'; c.fillText(b.s, x, y - 18 * u);
   }
   for (const m of Net.marks) {
-    m.t -= dt; const x = clamp(X(m.x), (v.x + 24) * d, (v.x + v.w - 24) * d), y = clamp(Y(m.y), (v.y + 40) * d, (v.y + v.h - 60) * d), col = m.who === 2 ? '#ffb868' : '#9fe8a8', r = (7 + Math.sin(n * 7) * 2) * u;
+    m.t -= dt; const x = clamp(X(m.x), (v.x + 24) * d, (v.x + v.w - 24) * d), y = clamp(Y(m.y), (v.y + 40) * d, (v.y + v.h - 60) * d), col = CREW_COL[m.who], r = (7 + Math.sin(n * 7) * 2) * u;
     c.globalAlpha = clamp(m.t, 0, 1); c.strokeStyle = col; c.lineWidth = 2 * u; c.beginPath(); c.moveTo(x, y - r); c.lineTo(x + r, y); c.lineTo(x, y + r); c.lineTo(x - r, y); c.closePath(); c.stroke(); txt('LOOK HERE', x, y - 13 * u, 8, col); c.globalAlpha = 1;
   }
   Net.marks = Net.marks.filter(m => m.t > 0); c.restore();

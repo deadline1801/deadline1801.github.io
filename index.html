@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadline: Operation 1801 | Free zombie shooter in your browser</title>
-<meta name="description" content="A free pixel-art zombie shooter you play in your browser. Missions, endless waves, bosses and online co-op with a friend. Nothing to install.">
+<meta name="description" content="A free pixel-art zombie shooter you play in your browser. Missions, endless waves, bosses and online co-op for up to 4 players. Nothing to install.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Deadline: Operation 1801">
 <meta property="og:description" content="A free pixel-art zombie shooter with online co-op. Plays in your browser.">
@@ -30,20 +30,20 @@ footer{max-width:1080px;margin:0 auto;padding:22px 24px 46px;border-top:1px soli
 <body>
 <header class="hero">
 <h1>Deadline<small>Operation 1801</small></h1>
-<p>The infected are coming, and you have a gun. Fight through missions, hold out against endless waves, and bring a friend.</p>
+<p>The infected are coming, and you have a gun. Fight through missions, hold out against endless waves, and bring up to three friends.</p>
 <button class="play" id="play"><i></i><b>Play free</b></button>
 <div class="note" id="note">Runs in your browser. Needs a computer with a keyboard and mouse. The first load is about 29 MB.</div>
 </header>
 <main>
 <section class="pics"><img src="forest.jpg" alt="A soldier fighting infected in a dark forest" loading="lazy"><img src="snow.jpg" alt="A soldier fighting infected in the snow" loading="lazy"></section>
 <section class="two">
-<div><h2>Play with a friend</h2><ol><li>You both open this site and press Play.</li><li>One of you opens Co-op and hosts a game.</li><li>Send the room code to the other person.</li><li>They type it in, and you are in the same game.</li></ol></div>
+<div><h2>Play with friends</h2><ol><li>Everyone opens this site and presses Play. Up to 4 can play.</li><li>One of you opens Co-op and hosts a game.</li><li>Send the room code to the others.</li><li>They type it in, and you are all in the same game.</li></ol></div>
 <div><h2>Controls</h2><dl><dt>A and D</dt><dd>Move</dd><dt>Space</dt><dd>Jump</dd><dt>Mouse</dt><dd>Aim and shoot</dd><dt>R</dt><dd>Reload</dd><dt>E</dt><dd>Use and pick up</dd><dt>F</dt><dd>Melee</dd></dl><p>You can change every key in Settings.</p></div>
 </section>
 </main>
 <footer>A free game made by one person, not for sale. Contains cartoon violence and blood. Some voices by <a href="https://elevenlabs.io">elevenlabs.io</a>. Your progress is saved in this browser.</footer>
 <script>
-const b = document.getElementById('play'), bar = b.querySelector('i'), t = b.querySelector('b'), SIZE = 29115716/*SIZE*/;
+const b = document.getElementById('play'), bar = b.querySelector('i'), t = b.querySelector('b'), SIZE = 29124486/*SIZE*/;
 b.onclick = async () => {
   b.disabled = true; t.textContent = 'Loading…';
   try { const r = (await fetch('play.html')).body.getReader(); let n = 0; for (;;) { const c = await r.read(); if (c.done) break; n += c.value.length; const p = Math.min(1, n / SIZE); bar.style.transform = 'scaleX(' + p + ')'; t.textContent = 'Loading ' + Math.round(p * 100) + '%'; } } catch (e) { }
