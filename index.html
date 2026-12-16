@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deadline: Operation 1801 | Free zombie shooter in your browser</title>
+<meta name="description" content="A free pixel-art zombie shooter you play in your browser. Missions, endless waves, bosses and online co-op with a friend. Nothing to install.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Deadline: Operation 1801">
+<meta property="og:description" content="A free pixel-art zombie shooter with online co-op. Plays in your browser.">
+<meta property="og:image" content="https://deadline1801.github.io/city.jpg">
+<meta property="og:url" content="https://deadline1801.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://deadline1801.github.io/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='%23161a12' d='M0 0h8v8H0z'/><path fill='%23ffb030' d='M2 1h4v1h1v3H6v2H2V5H1V2h1z'/><path d='M2 3h1v1H2zM5 3h1v1H5zM3 5h2v1H3z'/></svg>">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d100c;color:#e6e8dc;font:17px/1.55 system-ui,"Segoe UI",sans-serif}
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 clamp(20px,6vw,90px) 9vh;background:linear-gradient(to top,#0d100c 4%,rgba(13,16,12,.72) 38%,rgba(13,16,12,.05) 75%),url(city.jpg) center/cover no-repeat}
+h1{margin:0;font-size:clamp(44px,9vw,112px);line-height:.92;font-weight:900;letter-spacing:-.02em;text-wrap:balance}h1 small{display:block;font-size:.36em;letter-spacing:0;color:#ffb030;margin-top:.35em}
+.hero p{max-width:34em;margin:18px 0 26px;font-size:19px}
+.play{align-self:flex-start;position:relative;overflow:hidden;border:0;cursor:pointer;background:#ffb030;color:#171205;font:800 22px system-ui,"Segoe UI",sans-serif;padding:16px 46px;border-radius:4px;min-width:250px}.play:hover{background:#ffc460}.play:focus-visible{outline:3px solid #fff;outline-offset:3px}.play[disabled]{cursor:default;background:#8a6a30;color:#fff}.play i{position:absolute;inset:0;background:#c47f14;transform-origin:left;transform:scaleX(0)}.play b{position:relative}
+.note{margin-top:12px;font-size:15px;color:#b9bea9}
+main{max-width:1080px;margin:0 auto;padding:60px 24px 30px}h2{font-size:30px;line-height:1.15;margin:0 0 14px}section{margin-bottom:60px}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pics img{width:100%;display:block;border-radius:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:50px}ol{padding-left:1.2em;margin:0}li{margin:6px 0}dl{display:grid;grid-template-columns:auto 1fr;gap:6px 20px;margin:0}dt{font-weight:700;color:#ffb030}dd{margin:0}
+footer{max-width:1080px;margin:0 auto;padding:22px 24px 46px;border-top:1px solid #2c3226;color:#a3a994;font-size:14.5px}footer a{color:inherit}
+@media(max-width:720px){.pics,.two{grid-template-columns:1fr}.two{gap:40px}}
+</style>
+</head>
+<body>
+<header class="hero">
+<h1>Deadline<small>Operation 1801</small></h1>
+<p>The infected are coming, and you have a gun. Fight through missions, hold out against endless waves, and bring a friend.</p>
+<button class="play" id="play"><i></i><b>Play free</b></button>
+<div class="note" id="note">Runs in your browser. Needs a computer with a keyboard and mouse. The first load is about 29 MB.</div>
+</header>
+<main>
+<section class="pics"><img src="forest.jpg" alt="A soldier fighting infected in a dark forest" loading="lazy"><img src="snow.jpg" alt="A soldier fighting infected in the snow" loading="lazy"></section>
+<section class="two">
+<div><h2>Play with a friend</h2><ol><li>You both open this site and press Play.</li><li>One of you opens Co-op and hosts a game.</li><li>Send the room code to the other person.</li><li>They type it in, and you are in the same game.</li></ol></div>
+<div><h2>Controls</h2><dl><dt>A and D</dt><dd>Move</dd><dt>Space</dt><dd>Jump</dd><dt>Mouse</dt><dd>Aim and shoot</dd><dt>R</dt><dd>Reload</dd><dt>E</dt><dd>Use and pick up</dd><dt>F</dt><dd>Melee</dd></dl><p>You can change every key in Settings.</p></div>
+</section>
+</main>
+<footer>A free game made by one person, not for sale. Contains cartoon violence and blood. Some voices by <a href="https://elevenlabs.io">elevenlabs.io</a>. Your progress is saved in this browser.</footer>
+<script>
+const b = document.getElementById('play'), bar = b.querySelector('i'), t = b.querySelector('b'), SIZE = 29115716/*SIZE*/;
+b.onclick = async () => {
+  b.disabled = true; t.textContent = 'Loading…';
+  try { const r = (await fetch('play.html')).body.getReader(); let n = 0; for (;;) { const c = await r.read(); if (c.done) break; n += c.value.length; const p = Math.min(1, n / SIZE); bar.style.transform = 'scaleX(' + p + ')'; t.textContent = 'Loading ' + Math.round(p * 100) + '%'; } } catch (e) { }
+  location.href = 'play.html';
+};
+addEventListener('pageshow', () => { b.disabled = false; t.textContent = 'Play free'; bar.style.transform = ''; });
+</script>
+</body>
+</html>
