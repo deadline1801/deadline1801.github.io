@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- Deadline-Operation-1801 v25.0 - single-file build 2026-12-17 -->
-<meta name="ironbolt-build" content="e3212dbeef6a19d93ca7a85cff0bcd9d67ed39f40255414d3149a13ef9479b7f">
+<!-- Deadline-Operation-1801 v26.0 - single-file build 2026-12-17 -->
+<meta name="ironbolt-build" content="e1e691f9d97597f5b64788d9654c8698e12ef4b9032405c5601fe669ba84c454">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadline: Operation 1801</title>
@@ -2165,6 +2165,7 @@ Art.operator = function (ctx, p) {
     case 'cowboy': P.r(hx - 5, hy - 1, 12, 1, helm); P.r(hx - 2, hy - 4, 6, 3, helm); P.r(hx - 2, hy - 2, 6, 1, acc); P.r(hx + 1, hy + 4, 3, 1, '#5a3a20'); break;
     case 'titanhelm': P.r(hx - 4, hy - 3, 10, 9, helm); P.r(hx, hy, 6, 2, acc); P.r(hx - 4, hy + 6, 10, 2, shade(helm, -20)); P.r(hx - 5, hy - 1, 2, 5, shade(helm, 15)); break;
     case 'beret': P.r(hx - 3, hy - 2, 7, 2, helm); P.r(hx + 2, hy - 3, 3, 1, helm); P.r(hx + 1, hy + 2, 4, 1, '#111'); P.r(hx - 2, hy - 1, 1, 1, acc); break;
+    case 'astro': P.r(hx - 4, hy - 3, 10, 9, helm); P.r(hx - 5, hy - 1, 1, 5, helm); P.r(hx, hy - 1, 5, 5, acc); P.r(hx + 3, hy - 1, 1, 1, '#fff'); P.r(hx - 6, hy + 5, 3, 7, shade(helm, -20)); break;
     case 'balaclava': P.r(hx - 2, hy - 1, 6, 7, helm); P.r(hx + 1, hy + 2, 3, 1, skin); P.r(hx + 2, hy + 2, 1, 1, acc); P.r(hx + 1, hy - 3, 1, 2, '#333'); break;
   }
   if (p.gear && /^#[0-9a-f]{3,6}$/i.test(helm)) { const hL = shade(helm, 28), hD = shade(helm, -26);
@@ -7159,7 +7160,7 @@ UI.toggleMut = function (k) { const a = this.modeCfg.mutators = this.modeCfg.mut
 // POLISH: What's New newsletter, smoother camera & movement, sharper scaling,
 // lighting / shadows / vignette / color grading, and a few secrets.
 // =====================================================================================
-const GAME_VERSION = '25.0';
+const GAME_VERSION = '26.0';
 
 // ---------------- WHAT'S NEW (newsletter) ----------------
 const NEWS = [
@@ -16513,6 +16514,7 @@ NEWS.unshift({ v: '22.0', date: 'December 2026', title: 'Squad up', tag: 'LATEST
 NEWS.unshift({ v: '23.0', date: 'December 2026', title: 'Protected by Ironbolt', tag: 'LATEST', items: [['⚡', 'A new anti-cheat', 'Ironbolt checks your save, the game files and every run. A run with cheats in it does not pay out.'], ['👥', 'See who is verified', 'In an online room, a mark next to each name shows whether that player is verified.'], ['💾', 'Your progress stays yours', 'A save changed outside the game is never deleted. You can keep it or go back to your last verified one.']] });
 NEWS.unshift({ v: '24.0', date: 'December 2026', title: 'Learn it for real', tag: 'LATEST', items: [['📚', 'A new Study Hub', 'One button starts a 5-minute session built around what you need most. Nine topics show how far you are.'], ['💡', 'Questions that teach', 'Ask for a hint, see why an answer was wrong, and have another go. Every problem can show its steps.'], ['🔢', 'New numbers every time', '27 kinds of Chapter 6 problems now make a fresh question each time, and get harder as you improve.'], ['⚡', 'Good for you in a fight', 'A wrong answer costs you nothing, and a similar question can still win the reward. Right answers in a row earn armor, ammo, damage and an airstrike.'], ['📝', 'Practice test', '15 questions over the whole chapter, with your score by topic at the end.']] });
 NEWS.unshift({ v: '25.0', date: 'December 2026', title: 'Deep Dark', tag: 'LATEST', items: [['🔦', 'Dark, deep and space modes', 'Lights Out and Night Terror with only a flashlight, Deep Dive on the sea floor with oxygen to watch, and Orbital in low gravity with hull breaches.'], ['🗺', 'Three new maps, any size', 'Kepler Station, Nereid Trench Lab and Blackwater Mine. Every arena can now be played small, normal or large, and Match Rules let you change zombie count, speed, health, gravity, your health and the light.'], ['🌧', 'Better weather and light', 'Heavier rain with splashes, real snow and blizzards, sandstorms, ash, fog and lightning. Flashlights stop at walls and zombie eyes glow in the dark.'], ['🩸', 'Gore and zombie voices', 'Blood now stains walls, floors, ceilings and your operator, and every zombie type groans, screeches and snarls.'], ['🔫', 'Better gun handling', 'Pistols are held in one hand, and shotguns, pistols and bolt guns each have their own reload.'], ['🎯', 'No free rewards', 'With no study pack on, rewards give a quick aim, timing or reflex challenge instead of a question.'], ['☣', 'Season Two: Deep Dark', 'A new 40-tier pass with new skins, blueprints and a lunar rover.']] });
+NEWS.unshift({ v: '26.0', date: 'December 2026', title: 'Suit Up', tag: 'LATEST', items: [['🤿', 'Underwater guns', 'Normal guns barely work underwater now. Deep Dive gives you a Riptide dart rifle and a Barracuda speargun, and treasure can hold a torpedo launcher or a sonic cannon.'], ['🚀', 'Space guns', 'Nova plasma rifle, Pulsar plasma pistol and Ion scattergun. Normal guns push you back when you fire in zero gravity; space guns do not.'], ['👩‍🚀', 'New operator: Astronaut', 'A jetpack in every mode (hold jump in the air), stronger space guns, longer oxygen, and Zero-G Pulse, which floats nearby zombies away and drops them hard.'], ['💎', 'Things to chase', 'Sunken treasure and sinking salvage crates in Deep Dive, supply pods crashing into Orbital, generators that bring the lights back in the dark modes, and a credit bonus every 5 waves.']] });
 NEWS.forEach((n, i) => { if (i > 0 && n.tag === 'LATEST') n.tag = ''; });
 
 </script>
@@ -19612,6 +19614,7 @@ const Ops11 = (() => {
       case 'titanhelm': box([hc[0] + 0.1, hc[1] + 0.3], 4.6, 4.5, 0, 'helm', g, {}); box([hc[0] + 2.8, hc[1] - 0.2], 2.0, 0.9, 0, 'accg', g, {}); break;
       case 'beret': ell([hc[0] - 0.6, hc[1] - 2.3], 3.4, 1.5, -0.25, 'helm', g, {}); break;
       case 'balaclava': break;
+      case 'astro': box(T(5.3, -4.4), 2.5, 4.2, lean, 'pack', 2, { tx: (u, v) => Math.abs(v - 0.2) < 0.35 ? { m: 'acc' } : null }); ell([hc[0] - 0.1, hc[1] - 0.4], 4.5, 4.5, 0, 'helm', g, {}); ell([hc[0] + 1.6, hc[1] + 0.1], 2.7, 2.6, 0, 'accg', 9, {}); break;
       default: if (gear) shell(3.4, 3.1, 0.5);
     }
     return { hc, R, lean };
@@ -19631,12 +19634,13 @@ const Ops11 = (() => {
       for (const pt of K.parts) { if (pt.k === 'cap') { pt.a = R(pt.a); pt.b = R(pt.b); } else if (pt.k === 'tri') pt.p = pt.p.map(R); else { pt.c = R(pt.c); pt.ang = (pt.ang || 0) + rot; } } }
     if (texOn()) m.__noOutline = 1;
     const deco = (put) => { if (rot) return; const hc = B.hc; const ex = hc[0] + 1.2, ey = hc[1] - 0.1;
-      if (p.gear !== 'gasmask' && p.gear !== 'titanhelm' && p.gear !== 'bomb') { put(ex, ey, '#1a1a1a'); put(ex + 1, ey, '#e8e4da'); put(ex, ey - 1, '#3a2a22'); put(ex + 1, ey - 1, '#3a2a22'); }
+      if (p.gear !== 'gasmask' && p.gear !== 'titanhelm' && p.gear !== 'bomb' && p.gear !== 'astro') { put(ex, ey, '#1a1a1a'); put(ex + 1, ey, '#e8e4da'); put(ex, ey - 1, '#3a2a22'); put(ex + 1, ey - 1, '#3a2a22'); }
       if (p.gear === 'gasmask') { put(ex, ey - 0.4, m.acc); put(ex + 1, ey - 0.4, m.acc); }
       if (p.gear === 'medic') { const cx = hc[0] - 0.4, cy = hc[1] - 2.6; put(cx, cy, '#e03030'); put(cx - 1, cy, '#e03030'); put(cx + 1, cy, '#e03030'); put(cx, cy - 1, '#e03030'); }
       if (p.gear === 'helmet') { put(hc[0] + 0.6, hc[1] - 3.2, m.acc); }
       if (p.gear === 'beret') put(hc[0] - 2.2, hc[1] - 2.6, m.acc);
       if (p.gear === 'cap') put(hc[0] + 1.2, hc[1] - 2.8, m.acc);
+      if (p.gear === 'astro') { put(hc[0] + 2.4, hc[1] - 1.4, '#ffffff'); put(hc[0] + 1.6, hc[1] - 1.8, '#fff6d0'); }
       // vest patch + mouth
       const tp = add([0, -10 - 4 + (st.crouch ? 4 : 0)], [0, 0]);
     };
@@ -22482,7 +22486,7 @@ const Env25 = {
       for (const b of g.bat25) { b.t += dt; if (Math.abs(b.x - (pl.x + pl.w / 2)) < 16 && Math.abs(b.y - (pl.y + pl.h)) < 24 && !pl.dead) { b.got = true; f.bat = Math.min(1, f.bat + 0.45); Audio.play('pickup', 0.6); Floaters.add(b.x, b.y - 16, '+BATTERY', '#ffe070', 10, 0.8); } } g.bat25 = g.bat25.filter(b => !b.got && b.t < 40); }
     if (g.flares25) { for (const f of g.flares25) { f.t -= dt; if (Math.random() < 0.6) Particles.spawn(f.x + rand(-2, 2), f.y - 4, rand(-30, 30), rand(-90, -40), 0.5, 1, Math.random() < 0.5 ? '#ff6a3a' : '#ffd070', 'spark', 0); } g.flares25 = g.flares25.filter(f => f.t > 0); }
     if (g.under25) {
-      if (!pl.dead) { const near = g.vents25.some(v => Math.abs(v.x - (pl.x + pl.w / 2)) < 26 && Math.abs(v.y - (pl.y + pl.h)) < 60); g.o2 = clamp(g.o2 + (near ? 0.5 : -1 / 70) * dt, 0, 1); if (near && g.o2 < 0.99 && Math.random() < 0.3) Audio.play('pickup', 0.08);
+      if (!pl.dead) { const near = g.vents25.some(v => Math.abs(v.x - (pl.x + pl.w / 2)) < 26 && Math.abs(v.y - (pl.y + pl.h)) < 60); g.o2 = clamp(g.o2 + (near ? 0.5 : -1 / (pl.op === 'astro' ? 140 : 70)) * dt, 0, 1); if (near && g.o2 < 0.99 && Math.random() < 0.3) Audio.play('pickup', 0.08);
         if (g.o2 < 0.25 && !g.o2warn) { g.o2warn = true; g.popup('OXYGEN LOW — GET TO AN AIR VENT', '#7ff0ff', 2.5, true); Audio.play('beep', 0.6); } if (g.o2 > 0.4) g.o2warn = false;
         if (g.o2 <= 0) { g.o2T = (g.o2T || 0) + dt; if (g.o2T > 0.6) { g.o2T = 0; pl.hurt(6, 'drown'); } } }
       g.bubT = (g.bubT || 0) - dt; if (g.bubT <= 0) { g.bubT = 0.25; if (!pl.dead && Math.random() < 0.5) g.bub25.push({ x: pl.x + pl.w / 2 + pl.facing * 3, y: pl.y + 4, r: 1 + Math.random() * 1.5, t: 0 }); for (const v of g.vents25) for (let i = 0; i < 2; i++) g.bub25.push({ x: v.x + rand(-6, 6), y: v.y - 2, r: 1 + Math.random() * 2.5, t: 0 }); for (const e of g.enemies) if (!e.dead && Math.random() < 0.04 && Math.abs(e.x - pl.x) < W) g.bub25.push({ x: e.x + e.w / 2, y: e.y + 3, r: 1 + Math.random(), t: 0 }); }
@@ -22528,9 +22532,8 @@ Session.prototype.overlay25 = function (ctx) { Env25.overlay(this, ctx); };
 // slow fall in water, a swim stroke for every jump, and an extra jump in low gravity
 { const _mb = moveBody; moveBody = function (b, dt) { if (G && G.under25 && b.maxFall === undefined) b.maxFall = 140; return _mb(b, dt); }; }
 { const _pu = Player.prototype.update; Player.prototype.update = function (dt) { if (G && G.under25 && !this.onGround && this.jumps >= this.maxJumps) this.jumps = this.maxJumps - 1; return _pu.apply(this, arguments); }; }
-{ const _pa = Proj.add; Proj.add = function (p) { if (G && G.under25 && p && p.owner !== 'enemy' && (p.type === 'bullet' || !p.type)) { p.vx *= 0.72; p.vy *= 0.72; if (p.life) p.life *= 1.25; if (G.bub25 && Math.random() < 0.5) G.bub25.push({ x: p.x, y: p.y, r: 1, t: 0 }); } return _pa.apply(this, arguments); }; }
 // Night Terror: what your light touches cannot move; what it does not touch moves faster
-{ const _zu = Zombie.prototype.update; Zombie.prototype.update = function (dt) { if (G && G.terror25 && !this.boss) { if (this.lit25) { this.vx = 0; return _zu.call(this, dt * 0.02); } return _zu.call(this, dt * 1.3); } return _zu.apply(this, arguments); }; }
+{ const _zu = Zombie.prototype.update; Zombie.prototype.update = function (dt) { if (G && G.terror25 && !G.power26 && !this.boss) { if (this.lit25) { this.vx = 0; return _zu.call(this, dt * 0.02); } return _zu.call(this, dt * 1.3); } return _zu.apply(this, arguments); }; }
 // dark modes: batteries from the dead, a flare every wave and every 15 kills
 { const _ok = Session.prototype.onKill; Session.prototype.onKill = function (e, o) { const r = _ok.apply(this, arguments); try { if (this.bat25 && e && !e.bot && Math.random() < (this.fl25 && this.fl25.bat < 0.35 ? 0.22 : 0.12)) this.bat25.push({ x: e.x + e.w / 2, y: e.y + e.h, t: 0 }); if (this.flares25 && e && !e.bot) { this.k25 = (this.k25 || 0) + 1; if (this.k25 % 15 === 0) { this.flares25.push({ x: e.x + e.w / 2, y: (groundBelow(e.x + e.w / 2, e.y) || e.y + e.h), t: 22 }); this.popup('FLARE', '#ff7a4a', 1.2); } } } catch (er) { } return r; }; }
 { const _sw = Session.prototype.startWave; Session.prototype.startWave = function (n) { const r = _sw.apply(this, arguments); try { if (this.flares25) { const p = this.player; this.flares25.push({ x: p.x + p.w / 2 + p.facing * 30, y: groundBelow(p.x + p.w / 2 + p.facing * 30, p.y) || p.y + p.h, t: 25 }); Audio.play('unlock', 0.4); } } catch (e) { } return r; }; }
@@ -22597,6 +22600,135 @@ const Chal25 = {
   { const _ms = UI.mainScreen; UI.mainScreen = function () { return fix(_ms.apply(this, arguments)); }; }
   if (UI.seasonScreen) { const _ss = UI.seasonScreen; UI.seasonScreen = function () { return fix(_ss.apply(this, arguments)).replace('SEASON PASS · FREE FOR EVERYONE', 'SEASON PASS · FREE FOR EVERYONE · NEW SEASON'); }; }
 }
+
+</script>
+<script>/* ib:js/fun26.js */
+// =====================================================================================
+// 26.0 GEAR FOR THE DEEP AND THE DARK
+//   underwater guns (normal guns barely work in water), space guns, the Astronaut operator
+//   with a jetpack, and something to chase in every Dark/Deep/Space mode:
+//   sunken treasure and salvage crates, orbital supply pods, generators that bring the lights back.
+// =====================================================================================
+Object.assign(WEAPONS, {
+  spear:   { name: 'Barracuda Speargun', cls: 'Pistol', mode: 'semi', dmg: 78, rate: 0.5, mag: 3, reserve: 45, reload: 1.25, spread: 0.006, speed: 900, proj: 'bullet', pierce: 2, recoil: 0.06, knock: 240, stagger: 0.45, range: 720, lvl: 4, price: 1800, snd: 'bow', aqua: true, art: { len: 14, body: '#35505e', acc: '#e0c050', kind: 'xbow' }, desc: 'Built for water. Spears punch through two zombies. Full power underwater.' },
+  riptide: { name: 'Riptide Dart Rifle', cls: 'Assault Rifle', mode: 'auto', dmg: 17, rate: 0.095, mag: 26, reserve: 260, reload: 1.6, spread: 0.035, speed: 1000, proj: 'bullet', recoil: 0.02, knock: 30, range: 620, lvl: 6, price: 3200, snd: 'rifle', aqua: true, art: { len: 18, body: '#2c4450', acc: '#40e0d0', kind: 'rifle', mag: 'curve' }, desc: 'Fires steel darts that keep their speed underwater.' },
+  sonic:   { name: 'Tidebreaker Sonic Cannon', cls: 'Special', mode: 'semi', dmg: 60, rate: 0.6, mag: 6, reserve: 48, reload: 2.0, spread: 0, speed: 700, proj: 'energy', pierce: 99, recoil: 0.1, push: 120, knock: 520, stagger: 0.9, range: 520, lvl: 10, price: 6000, snd: 'energy', aqua: true, art: { len: 20, body: '#3a4a58', acc: '#7affe8', kind: 'tesla' }, desc: 'A pressure wave that hits everything in a line and hurls it back.' },
+  torpedo: { name: 'Mako Torpedo Launcher', cls: 'Heavy', mode: 'semi', dmg: 170, rate: 0.85, mag: 2, reserve: 16, reload: 2.3, spread: 0.01, speed: 430, proj: 'rocket', blast: 72, recoil: 0.15, push: 120, range: 1200, lvl: 12, price: 7500, snd: 'rocket', aqua: true, art: { len: 23, body: '#4a5a50', acc: '#ffb040', kind: 'tube' }, desc: 'Mini torpedoes with a big blast. Made to fire underwater.' },
+  pulsar:  { name: 'Pulsar Plasma Pistol', cls: 'Pistol', mode: 'semi', dmg: 25, rate: 0.15, mag: 14, reserve: 210, reload: 1.0, spread: 0.02, speed: 1300, proj: 'energy', pierce: 1, recoil: 0.03, knock: 50, range: 760, lvl: 5, price: 2200, snd: 'energy', space: true, art: { len: 10, body: '#e0e4ea', acc: '#5ab0ff', kind: 'pistol' }, desc: 'No recoil, no kick: made for zero gravity. Bolts go through one zombie.' },
+  nova:    { name: 'Nova Plasma Rifle', cls: 'Assault Rifle', mode: 'auto', dmg: 19, rate: 0.085, mag: 36, reserve: 300, reload: 1.7, spread: 0.03, speed: 1400, proj: 'energy', pierce: 2, recoil: 0.01, knock: 40, range: 820, lvl: 8, price: 4500, snd: 'energy', space: true, art: { len: 18, body: '#e8ecf0', acc: '#ff7a3a', kind: 'energy' }, desc: 'Fast plasma that pierces two targets. Recoilless in space.' },
+  ion:     { name: 'Ion Scattergun', cls: 'Shotgun', mode: 'pump', dmg: 12, pellets: 7, rate: 0.55, mag: 6, reserve: 48, reload: 0.45, shellReload: true, spread: 0.16, speed: 1000, proj: 'energy', pierce: 1, recoil: 0.06, push: 60, knock: 200, stagger: 0.3, range: 300, lvl: 9, price: 5200, snd: 'energy', space: true, art: { len: 17, body: '#dfe3ea', acc: '#b070ff', kind: 'shotgun', pump: true }, desc: 'A spray of ion bolts. Each one pierces.' },
+});
+for (const k of ['spear', 'riptide', 'sonic', 'torpedo', 'pulsar', 'nova', 'ion']) if (!WEAPON_ORDER.includes(k)) WEAPON_ORDER.push(k);
+
+OPERATORS.astro = { name: 'Astronaut "Nova"', role: 'Zero-G', hp: 100, armor: 75, spd: 1.02, lvl: 6, price: 4000, chal: null,
+  pal: { uni: '#e4e7ec', vest: '#c4cad3', skin: '#c99a74', helm: '#f2f4f7', acc: '#e8b030' }, gear: 'astro',
+  ability: { name: 'Zero-G Pulse', cd: 30, desc: 'Every zombie near you floats helplessly into the air for 4 seconds, then crashes down hurt.' },
+  perks: ['Jetpack in every mode: hold jump in the air', 'Space guns +20% damage', 'Suit oxygen lasts twice as long', 'Ability: Zero-G Pulse'] };
+
+const Fun26 = {
+  spots(g, n, gap) { try { if (typeof LT !== 'undefined' && LT.spots) return LT.spots(n, gap); } catch (e) { } const a = g.lv.arena; return Array.from({ length: n }, () => { const x = a ? rand(a.x0 + 60, a.x1 - 60) : g.player.x; return { x, y: groundBelow(x, (a ? a.gy : g.player.y) - 300) || g.player.y + g.player.h }; }); },
+  give(pl, a, b) { if (!pl) return; const old = pl.slots[0] || pl.slots[1]; pl.slots[0] = a; pl.slots[1] = b; pl.slots[2] = old && old !== a && old !== b ? old : null; for (const w of pl.slots) if (w) pl.giveAmmoFull(w); pl.cur = 0; pl.reloadT = 0; },
+  setup(g) {
+    if (g.pvp || !g.player) return; const id = g.cfg.x3, F = g.f26 = { chests: [], crates: [], pods: [], gen: null, found: 0, podT: 30, hint: 0 };
+    if (g.under25) { this.give(g.player, 'riptide', 'spear'); if (g.p2) this.give(g.p2, 'riptide', 'spear'); F.chests = this.spots(g, 3, 220).map(s => ({ x: s.x, y: s.y, t: Math.random() * 6 })); g.popup('DIVE KIT: RIPTIDE + SPEARGUN — FIND THE SUNKEN TREASURE', '#7ff0ff', 3.2, true); }
+    if (g.space25) { this.give(g.player, 'nova', 'pulsar'); if (g.p2) this.give(g.p2, 'nova', 'pulsar'); F.podT = 8; g.popup('SPACE KIT: NOVA + PULSAR — HOLD JUMP TO USE YOUR JETPACK', '#c8e0ff', 3.2, true); }
+    if (id === 'lightsout' || id === 'nightterror') F.genEvery = 2;
+    const pl = g.player; pl.jet25 = 1;
+  },
+  jetOn(g, pl) { return !!(pl && !pl.vehicle && !g.pvp && (g.space25 || pl.op === 'astro')); },
+  // ---- per frame
+  update(g, dt) {
+    const F = g.f26; if (!F) return; const pl = g.player;
+    // jetpack: hold jump while airborne and falling or near the top of a jump
+    if (this.jetOn(g, pl) && !pl.dead) { if (pl.onGround) pl.jet25 = Math.min(1, (pl.jet25 || 0) + dt * 0.7); else if (Input.held('jump') && pl.vy > -170 && pl.jet25 > 0) { const gr = GRAV * (g.gravMul || 1); pl.vy = Math.max(-230, pl.vy - (gr + 650) * dt); pl.jet25 = Math.max(0, pl.jet25 - dt * 0.42); pl.jetFx = 0.08; if (Math.random() < 0.9) Particles.spawn(pl.x + pl.w / 2 - pl.facing * 4, pl.y + pl.h - 6, rand(-20, 20), rand(120, 200), 0.25, 2, Math.random() < 0.5 ? '#ffb040' : '#fff0c0', 'spark', 0); if (Math.random() < 0.08) Audio.play('jump', 0.15); } }
+    // sunken treasure
+    for (const c of F.chests) { c.t += dt; if (!c.got && !pl.dead && Math.abs(c.x - (pl.x + pl.w / 2)) < 16 && Math.abs(c.y - (pl.y + pl.h)) < 26) this.openChest(g, c); }
+    F.chests = F.chests.filter(c => !c.got || c.t < c.gotT + 1);
+    // salvage crates sink from above
+    for (const c of F.crates) { if (c.landed) continue; c.vy = Math.min(c.vy + 60 * dt, 90); c.y += c.vy * dt; c.x += Math.sin(c.y * 0.03) * 10 * dt; if (solidAt(c.x, c.y + 2)) { c.landed = true; g.dropPickup('weapon', c.x, c.y - 10, { wid: c.wid, life: 60, vx: 0 }); g.dropPickup('ammo', c.x + 10, c.y - 10, { life: 40 }); Particles.burst(c.x, c.y, 18, 90, '#9ad8d0', 'dust', 0.6); Audio.play('pickup', 0.5); } }
+    F.crates = F.crates.filter(c => !c.landed);
+    // orbital supply pods
+    if (g.space25 && g.state === 'play') { F.podT -= dt; if (F.podT <= 0) { F.podT = 38 + Math.random() * 14; this.pod(g); } }
+    for (const p of F.pods) { p.t += dt; if (p.t < p.warn) continue; p.y += 620 * dt; if (Math.random() < 0.9) Particles.spawn(p.x + rand(-3, 3), p.y - 10, rand(-20, 20), rand(-60, -20), 0.5, 2, Math.random() < 0.5 ? '#ff7a3a' : '#ffd070', 'spark', 0); if (p.y >= p.gy) { p.done = true; explode(p.x, p.gy - 6, 64, 120, { src: 'player' }); g.shake && g.shake(8); const loot = choice(['ion', 'nova', 'pulsar', 'ion', 'rail', 'laser', 'energy']); g.dropPickup('weapon', p.x, p.gy - 14, { wid: loot, life: 60, vx: 0 }); g.dropPickup('health', p.x - 12, p.gy - 14, { life: 40 }); g.dropPickup('ammo', p.x + 12, p.gy - 14, { life: 40 }); g.popup('SUPPLY POD: ' + WEAPONS[loot].name.toUpperCase(), '#c8e0ff', 2); } }
+    F.pods = F.pods.filter(p => !p.done);
+    // generators in the dark modes
+    const G0 = F.gen; if (G0 && !G0.used && !pl.dead && Math.abs(G0.x - (pl.x + pl.w / 2)) < 20 && Math.abs(G0.y - (pl.y + pl.h)) < 30) { G0.used = true; g.power26 = 22; g.dark0 = g.dark25; g.lamp0 = g.lamps25; g.dark25 = false; g.lamps25 = 1; g.popup('⚡ POWER RESTORED', '#ffe070', 2.5); Audio.play('unlock', 0.8); g.run.credits += 150; Floaters.add(G0.x, G0.y - 20, '+150 CR', '#ffd23f', 10); }
+    if (g.power26 > 0) { g.power26 -= dt; if (g.power26 < 3) g.dark25 = Math.sin(g.time * 30) > 0.3 ? g.dark0 : false; if (g.power26 <= 0) { g.power26 = 0; g.dark25 = g.dark0; g.lamps25 = g.lamp0; g.popup('THE POWER FAILED', '#ff8a5a', 2); Audio.play('alarm', 0.4); F.gen = null; } }
+    // zombies floating from the Zero-G Pulse
+    // (handled in the Zombie.update wrapper below)
+  },
+  openChest(g, c) {
+    const F = g.f26, pl = g.player, n = g.wave ? g.wave.n || 1 : 1; c.got = true; c.gotT = c.t; F.found++; const cr = 60 + n * 15; g.run.credits += cr; Floaters.add(c.x, c.y - 18, '+' + cr + ' CR', '#ffd23f', 11, 1.2); Audio.play('coin', 0.8); Particles.burst(c.x, c.y - 4, 20, 110, '#ffd860', 'glow', 0.7);
+    const r = Math.random(); if (r < 0.3) { const w = choice(['torpedo', 'sonic']); g.dropPickup('weapon', c.x, c.y - 12, { wid: w, life: 60, vx: 0 }); g.popup('TREASURE: ' + WEAPONS[w].name.toUpperCase(), '#ffd860', 2); } else if (r < 0.6) { g.o2 = 1; g.popup('TREASURE: AIR TANK', '#7ff0ff', 1.6); } else { g.refillAmmo(0.6); g.popup('TREASURE: AMMO CACHE', '#ffd860', 1.6); }
+    if (F.found % 5 === 0) { g.run.credits += 500; g.popup(`${F.found} TREASURES FOUND: +500 CR`, '#ffd23f', 2.5, true); }
+  },
+  pod(g) { const a = g.lv.arena; if (!a) return; const x = rand(a.x0 + 80, a.x1 - 80), gy = groundBelow(x, a.gy - 260) || a.gy; g.f26.pods.push({ x, gy, y: g.cam.y - 60, t: 0, warn: 1.8 }); g.popup('INCOMING SUPPLY POD', '#c8e0ff', 1.6); Audio.play('beep', 0.5); },
+  wave(g, n) {
+    const F = g.f26; if (!F) return;
+    if (n > 1 && (n - 1) % 5 === 0) { const b = 250 * ((n - 1) / 5); g.run.credits += b; g.popup(`WAVE ${n - 1} SURVIVED: +${b} CR`, '#ffd23f', 2.5, true); }
+    if (g.under25) { const left = F.chests.filter(c => !c.got).length; if (left < 5) F.chests.push(...this.spots(g, Math.min(2, 5 - left), 220).map(s => ({ x: s.x, y: s.y, t: 0 }))); if (n >= 2) { const a = g.lv.arena; if (a) F.crates.push({ x: rand(a.x0 + 80, a.x1 - 80), y: g.cam.y - 20, vy: 20, wid: n % 2 ? 'torpedo' : 'sonic' }); g.popup('A SALVAGE CRATE IS SINKING', '#9ad8d0', 2); } }
+    if (g.space25 && n >= 2) this.pod(g);
+    if (F.genEvery && n >= 2 && n % F.genEvery === 0 && !g.power26) { const s = this.spots(g, 1, 420)[0]; F.gen = { x: s.x, y: s.y, used: false, t: 0 }; g.popup('A GENERATOR IS NEARBY — REACH IT TO GET THE LIGHTS BACK', '#ffe070', 3, true); }
+  },
+  // ---- drawing
+  arrow(ctx, x, y, col, label) { const m = 14; if (x > m && x < W - m && y > m && y < H - m) return; const cx = clamp(x, m, W - m), cy = clamp(y, m + 30, H - m), a = Math.atan2(y - cy, x - cx); ctx.save(); ctx.translate(cx, cy); ctx.rotate(a); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(7, 0); ctx.lineTo(-4, -5); ctx.lineTo(-4, 5); ctx.closePath(); ctx.fill(); ctx.restore(); if (label) { ctx.fillStyle = col; ctx.font = '7px monospace'; ctx.textBaseline = 'top'; ctx.fillText(label, clamp(cx - 12, 2, W - 40), cy + (cy > H / 2 ? -12 : 8)); } },
+  draw(g, ctx) {
+    const F = g.f26; if (!F) return; const cx = g.cam.x, cy = g.cam.y, t = g.time;
+    for (const c of F.chests) { const x = Math.round(c.x - cx), y = Math.round(c.y - cy); if (c.got) { ctx.globalAlpha = Math.max(0, 1 - (c.t - c.gotT)); } ctx.fillStyle = '#4a3220'; ctx.fillRect(x - 7, y - 8, 15, 8); ctx.fillStyle = '#6a4a2c'; ctx.fillRect(x - 7, y - 11, 15, 4); ctx.fillStyle = '#d8b040'; ctx.fillRect(x - 7, y - 8, 15, 1); ctx.fillRect(x, y - 9, 2, 3); if (c.got) { ctx.fillStyle = '#ffe080'; ctx.fillRect(x - 5, y - 12, 11, 2); }
+      else { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.28 + 0.14 * Math.sin(t * 3 + c.x); ctx.drawImage(Wx25.blobC('#ffd860'), x - 16, y - 24, 32, 32); ctx.globalCompositeOperation = 'source-over'; } ctx.globalAlpha = 1; if (!c.got) this.arrow(ctx, x, y - 6, '#ffd860'); }
+    for (const c of F.crates) { const x = Math.round(c.x - cx), y = Math.round(c.y - cy); ctx.fillStyle = '#5a6a50'; ctx.fillRect(x - 8, y - 12, 17, 12); ctx.fillStyle = '#ffb040'; ctx.fillRect(x - 8, y - 7, 17, 2); ctx.fillStyle = 'rgba(210,250,255,0.6)'; for (let i = 0; i < 3; i++) ctx.fillRect(x - 4 + i * 4, y - 16 - ((t * 20 + i * 7) % 14), 1, 1); this.arrow(ctx, x, y, '#9ad8d0'); }
+    for (const p of F.pods) { const x = Math.round(p.x - cx), gy = Math.round(p.gy - cy); if (p.t < p.warn || p.y < p.gy) { ctx.strokeStyle = Math.sin(t * 16) > 0 ? 'rgba(255,90,60,0.9)' : 'rgba(255,200,80,0.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(x, gy - 1, 12, 3, 0, 0, 6.283); ctx.stroke(); this.arrow(ctx, x, gy - 4, '#ff7a5a'); }
+      if (p.t >= p.warn) { const y = Math.round(p.y - cy); ctx.fillStyle = '#c8ccd2'; ctx.fillRect(x - 5, y - 14, 11, 14); ctx.fillStyle = '#5a6068'; ctx.fillRect(x - 5, y - 4, 11, 4); ctx.fillStyle = '#ff7a3a'; ctx.fillRect(x - 3, y, 7, 2); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6; ctx.drawImage(Wx25.blobC('#ff9a40'), x - 14, y - 6, 28, 22); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } }
+    const G0 = F.gen; if (G0 && !G0.used) { const x = Math.round(G0.x - cx), y = Math.round(G0.y - cy); ctx.fillStyle = '#5a5a40'; ctx.fillRect(x - 9, y - 12, 19, 12); ctx.fillStyle = '#2a2a20'; ctx.fillRect(x - 6, y - 9, 6, 6); ctx.fillStyle = Math.sin(t * 6) > 0 ? '#ff4030' : '#601810'; ctx.fillRect(x + 3, y - 15, 3, 3); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 + 0.25 * Math.max(0, Math.sin(t * 6)); ctx.drawImage(Wx25.blobC('#ff5030'), x - 20, y - 34, 40, 40); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; this.arrow(ctx, x, y - 6, '#ffe070', 'POWER'); }
+    if (g.power26 > 0) Env25.meter(ctx, '⚡', g.power26 / 22, '#ffe070', 2);
+    const pl = g.player; if (this.jetOn(g, pl)) { const row = g.under25 ? 1 : g.fl25 ? 1 : 0; if (pl.jet25 < 1 || !pl.onGround) Env25.meter(ctx, 'JET', pl.jet25 || 0, pl.jet25 < 0.2 ? '#ff8a5a' : '#ffd070', row); }
+    if (g.under25 && F.found) { ctx.fillStyle = '#ffd860'; ctx.font = '8px monospace'; ctx.textBaseline = 'top'; ctx.fillText('TREASURE ' + F.found, W / 2 - 24, 56); }
+  },
+};
+
+// ---- guns in water and in space
+{ const _pa = Proj.add; Proj.add = function (o) {
+  const g = G, w = o && o.wid && WEAPONS[o.wid];
+  if (g && w && o.owner !== 'enemy' && o.src !== 'enemy') {
+    if (g.under25) {
+      if (w.aqua) { o.dmg = (o.dmg || 0) * 1.15; o.bub26 = 1; }
+      else if (o.type === 'fire' || o.type === 'incin') { o.life = (o.life || 1) * 0.12; }
+      else if (!o.type || ['bullet', 'pellet', 'energy', 'bolt'].includes(o.type)) { o.vx *= 0.4; o.vy *= 0.4; o.life = (o.life || 1) * 0.6; o.dmg = (o.dmg || 0) * 0.5; o.knock = (o.knock || 0) * 0.4; if (!g.f26hint) { g.f26hint = 1; g.popup('NORMAL GUNS BARELY WORK UNDERWATER — USE YOUR DIVE GUNS', '#7ff0ff', 2.8, true); } }
+      if (g.bub25 && Math.random() < 0.6) g.bub25.push({ x: o.x, y: o.y, r: 1, t: 0 });
+    }
+    if (w.space && g.player && g.player.op === 'astro') o.dmg = (o.dmg || 0) * 1.2;
+  }
+  const p = _pa.apply(this, arguments); return p;
+}; }
+// in zero gravity every normal gun pushes you back; space guns are recoilless
+{ const _fw = Player.prototype.fireWeapon; Player.prototype.fireWeapon = function (wid, w) {
+  const r = _fw.apply(this, arguments);
+  try { if (G && G.space25 && !this.onGround && w && !w.space && !this.vehicle) { const k = (60 + (w.recoil || 0) * 1400) * Math.min(1, (w.rate || 0.1) * 4) * (w.pellets ? 1.3 : 1); this.vx = clamp(this.vx - Math.cos(this.aim) * k, -420, 420); this.vy = clamp(this.vy - Math.sin(this.aim) * k, -420, 420); } } catch (e) { }
+  return r;
+}; }
+// astronaut ability: Zero-G Pulse
+{ const _ua = Player.prototype.useAbility; Player.prototype.useAbility = function () {
+  const r = _ua.apply(this, arguments);
+  if (this.op === 'astro' && G) { const cx = this.x + this.w / 2, cy = this.y + this.h / 2; let n = 0; for (const e of G.enemies) { if (e.dead || e.boss || e.bot) continue; if (Math.hypot(e.x + e.w / 2 - cx, e.y + e.h / 2 - cy) < 170) { e.float26 = 4; e.fy26 = e.y - 34 - Math.random() * 20; n++; } }
+    this.jet25 = 1; Particles.spawn(cx, cy, 0, 0, 0.5, 60, '#9fd0ff', 'ring'); Particles.spawn(cx, cy, 0, 0, 0.7, 110, '#c8e0ff', 'ring'); G.popup(n ? `${n} ZOMBIES ADRIFT` : 'ZERO-G PULSE', '#9fd0ff', 1.5); }
+  return r;
+}; }
+{ const _zu = Zombie.prototype.update; Zombie.prototype.update = function (dt) {
+  if (this.float26 > 0 && !this.dead) { this.float26 -= dt; this.vx = 0; this.vy = 0; this.y += (this.fy26 - this.y) * Math.min(1, dt * 3); this.x += Math.sin((G ? G.time : 0) * 2 + this.x) * 6 * dt; this.flip26 = (this.flip26 || 0) + dt;
+    if (this.float26 <= 0) { this.vy = 260; this.slam26 = true; } return; }
+  const r = _zu.apply(this, arguments);
+  if (this.slam26 && this.onGround && !this.dead) { this.slam26 = false; damageEnemy(this, 30 + (this.maxHp || this.hp) * 0.25, { kind: 'explosive', dir: 0, src: 'player', stagger: 0.6 }); Particles.burst(this.x + this.w / 2, this.y + this.h, 10, 80, '#8a8a8a', 'dust', 0.5); }
+  return r;
+}; }
+// hook in
+{ const _su = Session.prototype.setupUpdate2; Session.prototype.setupUpdate2 = function () { const r = _su.apply(this, arguments); try { Fun26.setup(this); } catch (e) { console.warn('fun26', e); } return r; }; }
+{ const _up = Session.prototype.update; Session.prototype.update = function (rdt) { const r = _up.call(this, rdt); try { if (this.state === 'play') Fun26.update(this, Math.min(0.05, rdt || 0)); } catch (e) { console.warn('fun26', e); } return r; }; }
+{ const _sw = Session.prototype.startWave; Session.prototype.startWave = function (n) { const r = _sw.apply(this, arguments); try { Fun26.wave(this, n); } catch (e) { console.warn('fun26', e); } return r; }; }
+{ const _ov = Session.prototype.overlay25; Session.prototype.overlay25 = function (ctx) { _ov.call(this, ctx); try { Fun26.draw(this, ctx); } catch (e) { console.warn('fun26', e); } }; }
+// spear and dart trails: a line of bubbles behind each shot
+{ const _pu = Proj.update; Proj.update = function (dt) { if (G && G.under25 && G.bub25) for (const p of this.list) if (p.bub26 && Math.random() < 0.5) G.bub25.push({ x: p.x, y: p.y, r: 1 + Math.random(), t: 0 }); return _pu.apply(this, arguments); }; }
+// mode cards: tell players what is new
+for (const [k, d] of [['deepdive', ' Comes with a Riptide dart rifle and a speargun. Hunt sunken treasure and salvage crates.'], ['zerog', ' Comes with Nova and Pulsar plasma guns and a jetpack (hold jump). Supply pods crash in with loot.'], ['lightsout', ' Find generators to bring the lights back for a while.'], ['nightterror', ' Find generators to bring the lights back for a while.']]) if (MODES3[k] && !MODES3[k].desc.includes(d.trim())) MODES3[k].desc += d;
 
 </script>
 <script>/* ib:js/guard23.js */
