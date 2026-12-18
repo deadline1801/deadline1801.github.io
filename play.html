@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- Deadline-Operation-1801 v26.0 - single-file build 2026-12-17 -->
-<meta name="ironbolt-build" content="e1e691f9d97597f5b64788d9654c8698e12ef4b9032405c5601fe669ba84c454">
+<!-- Deadline-Operation-1801 v26.1 - single-file build 2026-12-18 -->
+<meta name="ironbolt-build" content="055f852eca1c23111a4793ed8d63ef7c84e8a073caf18c0ee166f47a981cc98c">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadline: Operation 1801</title>
@@ -7160,7 +7160,7 @@ UI.toggleMut = function (k) { const a = this.modeCfg.mutators = this.modeCfg.mut
 // POLISH: What's New newsletter, smoother camera & movement, sharper scaling,
 // lighting / shadows / vignette / color grading, and a few secrets.
 // =====================================================================================
-const GAME_VERSION = '26.0';
+const GAME_VERSION = '26.1';
 
 // ---------------- WHAT'S NEW (newsletter) ----------------
 const NEWS = [
@@ -16515,6 +16515,7 @@ NEWS.unshift({ v: '23.0', date: 'December 2026', title: 'Protected by Ironbolt',
 NEWS.unshift({ v: '24.0', date: 'December 2026', title: 'Learn it for real', tag: 'LATEST', items: [['📚', 'A new Study Hub', 'One button starts a 5-minute session built around what you need most. Nine topics show how far you are.'], ['💡', 'Questions that teach', 'Ask for a hint, see why an answer was wrong, and have another go. Every problem can show its steps.'], ['🔢', 'New numbers every time', '27 kinds of Chapter 6 problems now make a fresh question each time, and get harder as you improve.'], ['⚡', 'Good for you in a fight', 'A wrong answer costs you nothing, and a similar question can still win the reward. Right answers in a row earn armor, ammo, damage and an airstrike.'], ['📝', 'Practice test', '15 questions over the whole chapter, with your score by topic at the end.']] });
 NEWS.unshift({ v: '25.0', date: 'December 2026', title: 'Deep Dark', tag: 'LATEST', items: [['🔦', 'Dark, deep and space modes', 'Lights Out and Night Terror with only a flashlight, Deep Dive on the sea floor with oxygen to watch, and Orbital in low gravity with hull breaches.'], ['🗺', 'Three new maps, any size', 'Kepler Station, Nereid Trench Lab and Blackwater Mine. Every arena can now be played small, normal or large, and Match Rules let you change zombie count, speed, health, gravity, your health and the light.'], ['🌧', 'Better weather and light', 'Heavier rain with splashes, real snow and blizzards, sandstorms, ash, fog and lightning. Flashlights stop at walls and zombie eyes glow in the dark.'], ['🩸', 'Gore and zombie voices', 'Blood now stains walls, floors, ceilings and your operator, and every zombie type groans, screeches and snarls.'], ['🔫', 'Better gun handling', 'Pistols are held in one hand, and shotguns, pistols and bolt guns each have their own reload.'], ['🎯', 'No free rewards', 'With no study pack on, rewards give a quick aim, timing or reflex challenge instead of a question.'], ['☣', 'Season Two: Deep Dark', 'A new 40-tier pass with new skins, blueprints and a lunar rover.']] });
 NEWS.unshift({ v: '26.0', date: 'December 2026', title: 'Suit Up', tag: 'LATEST', items: [['🤿', 'Underwater guns', 'Normal guns barely work underwater now. Deep Dive gives you a Riptide dart rifle and a Barracuda speargun, and treasure can hold a torpedo launcher or a sonic cannon.'], ['🚀', 'Space guns', 'Nova plasma rifle, Pulsar plasma pistol and Ion scattergun. Normal guns push you back when you fire in zero gravity; space guns do not.'], ['👩‍🚀', 'New operator: Astronaut', 'A jetpack in every mode (hold jump in the air), stronger space guns, longer oxygen, and Zero-G Pulse, which floats nearby zombies away and drops them hard.'], ['💎', 'Things to chase', 'Sunken treasure and sinking salvage crates in Deep Dive, supply pods crashing into Orbital, generators that bring the lights back in the dark modes, and a credit bonus every 5 waves.']] });
+NEWS.unshift({ v: '26.1', date: 'December 2026', title: 'Astronaut fix', tag: 'LATEST', items: [['👩‍🚀', 'The Astronaut is on the Operators screen', 'He was missing from the list. You can now unlock him at Level 6 with credits, or with the Dossier Challenge from Level 4.']] });
 NEWS.forEach((n, i) => { if (i > 0 && n.tag === 'LATEST') n.tag = ''; });
 
 </script>
@@ -22620,11 +22621,12 @@ Object.assign(WEAPONS, {
 });
 for (const k of ['spear', 'riptide', 'sonic', 'torpedo', 'pulsar', 'nova', 'ion']) if (!WEAPON_ORDER.includes(k)) WEAPON_ORDER.push(k);
 
-OPERATORS.astro = { name: 'Astronaut "Nova"', role: 'Zero-G', hp: 100, armor: 75, spd: 1.02, lvl: 6, price: 4000, chal: null,
+OPERATORS.astro = { name: 'Astronaut "Nova"', role: 'Zero-G', hp: 100, armor: 75, spd: 1.02, lvl: 6, price: 4000, chal: [6, 8],
   pal: { uni: '#e4e7ec', vest: '#c4cad3', skin: '#c99a74', helm: '#f2f4f7', acc: '#e8b030' }, gear: 'astro',
   ability: { name: 'Zero-G Pulse', cd: 30, desc: 'Every zombie near you floats helplessly into the air for 4 seconds, then crashes down hurt.' },
   perks: ['Jetpack in every mode: hold jump in the air', 'Space guns +20% damage', 'Suit oxygen lasts twice as long', 'Ability: Zero-G Pulse'] };
 
+if (!OPERATOR_ORDER.includes('astro')) OPERATOR_ORDER.push('astro'); // the Operators screen lists OPERATOR_ORDER
 const Fun26 = {
   spots(g, n, gap) { try { if (typeof LT !== 'undefined' && LT.spots) return LT.spots(n, gap); } catch (e) { } const a = g.lv.arena; return Array.from({ length: n }, () => { const x = a ? rand(a.x0 + 60, a.x1 - 60) : g.player.x; return { x, y: groundBelow(x, (a ? a.gy : g.player.y) - 300) || g.player.y + g.player.h }; }); },
   give(pl, a, b) { if (!pl) return; const old = pl.slots[0] || pl.slots[1]; pl.slots[0] = a; pl.slots[1] = b; pl.slots[2] = old && old !== a && old !== b ? old : null; for (const w of pl.slots) if (w) pl.giveAmmoFull(w); pl.cur = 0; pl.reloadT = 0; },
