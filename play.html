@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- Deadline-Operation-1801 v32.0 - single-file build 2026-12-19 -->
-<meta name="ironbolt-build" content="1ae5ebc83312102b1d5d0ede3fc90acd557f659bc3354368bd4aff40439c3301">
+<!-- Deadline-Operation-1801 v33.0 - single-file build 2026-12-19 -->
+<meta name="ironbolt-build" content="492c14695159e4488a516349e6b4614a41c4afad01153018f82a42646e505fc3">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadline: Operation 1801</title>
@@ -1279,6 +1279,7 @@ h3[id^="msec"]{scroll-margin-top:150px}
 .z32-it,.z32-it2{display:flex;align-items:center;gap:8px;width:100%;background:#151c16;border:1px solid #263226;border-radius:6px;padding:6px 8px;margin:3px 0;color:#e0e8dc;font:inherit;font-size:13px;text-align:left}
 .z32-it{cursor:pointer}.z32-it:hover{border-color:#7affe8;background:#1a261d}
 .z32-it i,.z32-it2 i{width:10px;height:10px;border-radius:2px;flex:none}.z32-it span,.z32-it2 span{flex:1}.z32-it em{font-style:normal;color:#7a8a7a;font-size:11px}.z32-it small,.z32-it2 small{color:#8a9a8a}
+.z33-st{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.z33-st span{background:#151c16;border:1px solid #263226;border-radius:5px;padding:3px 7px;font-size:12px}.z33-st span.bad{border-color:#7a2a2a;color:#ff9a8a}
 
 </style>
 </head>
@@ -7171,7 +7172,7 @@ UI.toggleMut = function (k) { const a = this.modeCfg.mutators = this.modeCfg.mut
 // POLISH: What's New newsletter, smoother camera & movement, sharper scaling,
 // lighting / shadows / vignette / color grading, and a few secrets.
 // =====================================================================================
-const GAME_VERSION = '32.0';
+const GAME_VERSION = '33.0';
 
 // ---------------- WHAT'S NEW (newsletter) ----------------
 const NEWS = [
@@ -16536,6 +16537,7 @@ NEWS.unshift({ v: '30.0', date: 'December 2026', title: 'New guns, new look', ta
 NEWS.unshift({ v: '31.0', date: 'December 2026', title: 'Real gun parts', tag: 'LATEST', items: [['🔧', 'Upgrades look real', 'Gun upgrades now look like real parts in steel and black polymer: flash hiders, ported compensators and muzzle brakes, fluted and heavy barrels, a framed holo sight, a laser module, stippled grips and clamped spare mags.'], ['🚫', 'No more goofy bits', 'The gold bands, racing stripes, bright pull tabs and hazard paint are gone. Pistols keep a short barrel and a small compensator.'], ['🏷', 'New part names', 'Upgrade parts have real names, like Fluted Barrel, Flash Hider and Stippled Grip.']] });
 NEWS.unshift({ v: '31.1', date: 'December 2026', title: 'Smaller muzzle devices', tag: 'LATEST', items: [['🔧', 'Muzzle parts shrunk', 'Flash hiders, compensators and muzzle brakes are now small and slim, just a little thicker than the barrel, like the real thing.']] });
 NEWS.unshift({ v: '32.0', date: 'December 2026', title: 'Quarantine Zone', tag: 'LATEST', items: [['🏚', 'New mode: Quarantine Zone', 'A top-down survival town (Game Modes, Zombie Modes). Search houses, fridges, closets, sheds and car trunks for gear, food, medicine and guns.'], ['💾', 'A town that remembers', 'What you loot, the doors you open, the doors zombies break and the zombies you kill all stay that way, even after you close the game.'], ['👂', 'Noise and sight', 'Gunshots pull in zombies from far away. Running is loud, sneaking is quiet. Zombies only see what is in front of them, and you only see what your survivor can see.'], ['🪦', 'Death', 'When you die the town stays. Your body keeps your gear, and a new survivor can go and get it back.'], ['🧭', 'Coming next', 'Step 2 adds hunger, thirst, wounds and barricades. Step 3 adds skills you level up by studying.']] });
+NEWS.unshift({ v: '33.0', date: 'December 2026', title: 'Quarantine Zone: staying alive', tag: 'LATEST', items: [['🍖', 'Hunger and thirst', 'They drain over time, faster when you run. Eat and drink from your bag (Tab) or start losing health.'], ['🩸', 'Wounds', 'Zombie hits leave scratches, deep cuts or bites that bleed until you bandage them (H). Rip bedsheets into bandages.'], ['🦠', 'Infection', 'Bites can get infected. Find antibiotics before the fever takes you, or your survivor gets back up as one of them.'], ['🪟', 'Windows and barricades', 'Zombies now smash windows and climb in. Board up windows and doors with a hammer, planks and nails (B). Hit the boards to pry them off.'], ['🏠', 'Your base', 'Claim a house from your bag. Resting there heals you when you are fed, nothing spawns inside, and new survivors start there.']] });
 NEWS.forEach((n, i) => { if (i > 0 && n.tag === 'LATEST') n.tag = ''; });
 
 </script>
@@ -23514,7 +23516,7 @@ const Zone = {
   bag() {
     this.panel = 'bag'; const esc = escapeHtml; const render = () => {
       const h = this.pl.inv[this.pl.hand];
-      this.ui.innerHTML = `<div class="z32-box z32-loot"><h3>YOUR BAG <small>${this.weight()} / ${this.cap}</small></h3>${this.pl.inv.map((s, i) => { const I = this.IT[s.k]; const act = I.heal ? (I.food ? 'EAT' : 'USE') : (I.gun || I.melee) ? (s === h ? 'IN HAND' : 'HOLD') : ''; return `<div class="z32-it2"><i style="background:${I.c}"></i><span>${esc(I.n)}${s.n > 1 ? ' ×' + s.n : ''}${I.gun ? ` <small>${s.m}/${I.gun.mag}</small>` : ''}${s.k === 'book' ? ' <small>(read it in step 3)</small>' : s.k === 'planks' || s.k === 'nails' ? ' <small>(for barricades, step 2)</small>' : ''}</span>${act ? `<button class="btn small" data-u="${i}"${s === h ? ' disabled' : ''}>${act}</button>` : ''}<button class="btn small" data-d="${i}">DROP</button></div>`; }).join('') || '<p class="z32-dim">Empty.</p>'}<button class="btn primary" data-a="x">CLOSE (Tab)</button></div>`;
+      this.ui.innerHTML = `<div class="z32-box z32-loot"><h3>YOUR BAG <small>${this.weight()} / ${this.cap}</small></h3>${this.pl.inv.map((s, i) => { const I = this.IT[s.k]; const act = (Zone.FOOD && Zone.FOOD[s.k]) ? (Zone.FOOD[s.k][1] > Zone.FOOD[s.k][0] ? 'DRINK' : 'EAT') : I.cure || s.k === 'sheet' ? (s.k === 'sheet' ? 'RIP' : 'TAKE') : I.heal ? 'USE' : (I.gun || I.melee) ? (s === h ? 'IN HAND' : 'HOLD') : ''; return `<div class="z32-it2"><i style="background:${I.c}"></i><span>${esc(I.n)}${s.n > 1 ? ' ×' + s.n : ''}${I.gun ? ` <small>${s.m}/${I.gun.mag}</small>` : ''}${s.k === 'book' ? ' <small>(read it in step 3)</small>' : s.k === 'planks' || s.k === 'nails' ? ' <small>(B: board up)</small>' : ''}</span>${act ? `<button class="btn small" data-u="${i}"${s === h ? ' disabled' : ''}>${act}</button>` : ''}<button class="btn small" data-d="${i}">DROP</button></div>`; }).join('') || '<p class="z32-dim">Empty.</p>'}<button class="btn primary" data-a="x">CLOSE (Tab)</button></div>`;
       this.ui.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { this.use(this.pl.inv[+b.dataset.u]); render(); });
       this.ui.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const s = this.pl.inv[+b.dataset.d]; this.remove(s); let d = this.drops(); if (!d) { d = { x: this.pl.x, y: this.pl.y, items: [] }; this.Sv.drops.push(d); } d.items.push(s); render(); });
       this.ui.querySelector('[data-a="x"]').onclick = () => this.closePanel();
@@ -23649,6 +23651,133 @@ const Zone = {
 MODES3.zone32 = { cat: 'zombie', icon: '🏚', title: 'QUARANTINE ZONE', desc: 'A top-down survival town that remembers everything. Search houses for gear, stay quiet and out of sight. What you loot, the doors you open and the zombies you kill stay that way. If you die, your body keeps your gear for the next survivor.', base: { mode: 'survival' }, metric: 'wave' };
 { const _sm = UI.startMode; UI.startMode = function (id) { if (id === 'x3:zone32') { Zone.open(); return; } return _sm.apply(this, arguments); }; }
 window.addEventListener('beforeunload', () => { if (Zone.on) Zone.save(); });
+
+</script>
+<script>/* ib:js/zone33.js */
+// =====================================================================================
+// 33.0 QUARANTINE ZONE step 2: staying alive takes more than a gun.
+//   Hunger and thirst drain over time. Eat and drink or start losing health.
+//   Zombie hits leave scratches, cuts or bites. Wounds bleed until you bandage them.
+//   Bites can infect you. Antibiotics cure it if you find them in time.
+//   Zombies smash windows and climb through. Board up windows and doors with a hammer, planks and nails.
+//   Claim a house as your base: safe rest that heals, a stash, and new survivors start there.
+// =====================================================================================
+Object.assign(Zone.IT, {
+  antibiotics: { n: 'Antibiotics', w: 0.1, c: '#e8e0a0', cure: 1 },
+  sheet: { n: 'Bedsheet', w: 0.6, c: '#d8d0c8' },
+  soda: { n: 'Soda', w: 0.4, food: 1, c: '#c03030' },
+});
+Zone.FOOD = { can: [38, 0], chips: [14, -4], water: [0, 45], soda: [6, 25] }; // hunger, thirst
+Zone.LOOT.cabinet.push(['antibiotics', 0.12], ['soda', 1]); Zone.LOOT.desk.push(['antibiotics', 0.2]); Zone.LOOT.wardrobe.push(['sheet', 1.4]); Zone.LOOT.fridge.push(['soda', 1.5]);
+Zone.LOOT.shed.push(['planks', 2], ['nails', 1.5]); Zone.LOOT.car.push(['soda', 1]);
+Zone.Z33 = {
+  needs(pl) { if (pl.hunger === undefined) pl.hunger = 85; if (pl.thirst === undefined) pl.thirst = 85; if (!pl.wounds) pl.wounds = []; if (pl.inf === undefined) pl.inf = 0; },
+  WN: { scratch: ['Scratch', 0.25], cut: ['Deep cut', 0.6], bite: ['Bite', 0.8] },
+};
+// tiles: 12 broken window (you and zombies can climb through)
+{ const _st = Zone.solidT; Zone.solidT = function (k) { return k === 12 ? false : _st.call(this, k); }; }
+{ const _sa = Zone.solidAt; Zone.solidAt = function (px, py) { const i = Math.floor(py / this.T) * this.MW + Math.floor(px / this.T); if (this.Sv && this.Sv.barr && this.Sv.barr[i] > 0) return true; return _sa.call(this, px, py); }; }
+{ const _pt = Zone.paintTile; Zone.paintTile = function (tx, ty, r) { _pt.call(this, tx, ty, r); if (this.tile(tx, ty) !== 12) return; const x = this.gx, T = this.T, X = tx * T, Y = ty * T; x.fillStyle = '#4a3f36'; x.fillRect(X, Y, T, T); x.fillStyle = '#3a2f28'; x.fillRect(X + 2, Y + 2, T - 4, T - 4); const fl = [this.tile(tx, ty + 1), this.tile(tx, ty - 1), this.tile(tx + 1, ty), this.tile(tx - 1, ty)].find(q => q === 3 || q === 9 || q === 11) || 3; x.fillStyle = fl === 9 ? '#b8b8b0' : fl === 11 ? '#58585a' : '#6a4a30'; x.fillRect(X + 3, Y + 3, T - 6, T - 6); x.fillStyle = '#a8d0e8'; x.fillRect(X + 3, Y + 3, 2, 3); x.fillRect(X + T - 5, Y + T - 6, 2, 3); x.fillRect(X + 4, Y + T - 4, 3, 1); }; }
+{ const _bg = Zone.buildGround; Zone.buildGround = function () { const S = this.Sv; S.win = S.win || {}; S.barr = S.barr || {}; for (const i in S.win) this.W.t[i] = 12; return _bg.call(this); }; }
+// ---------------- needs, wounds and infection ----------------
+{ const _s = Zone.step; Zone.step = function (dt) {
+  const pl = this.pl; Zone.Z33.needs(pl); const r = _s.call(this, dt); if (!this.run || this.panel) return r;
+  const running = this.keys.ShiftLeft || this.keys.ShiftRight;
+  pl.hunger = Math.max(0, pl.hunger - dt / 22 * (running ? 1.4 : 1)); pl.thirst = Math.max(0, pl.thirst - dt / 14 * (running ? 1.6 : 1));
+  let drain = 0; if (pl.hunger <= 0) drain += 1 / 5; if (pl.thirst <= 0) drain += 1 / 3;
+  for (const w of pl.wounds) if (!w.band) { drain += Zone.Z33.WN[w.k][1]; if (Math.random() < dt * 3) { this.fx.push({ k: 'blood', x: pl.x + (Math.random() - 0.5) * 4, y: pl.y + (Math.random() - 0.5) * 4, vx: 0, vy: 0, t: 0, life: 0.05 }); } }
+  for (const w of pl.wounds) { w.t = (w.t || 0) + dt; } pl.wounds = pl.wounds.filter(w => w.t < (w.k === 'scratch' ? 240 : w.k === 'cut' ? 420 : 600));
+  if (pl.inf > 0) { pl.inf += dt; if (pl.inf > 300) drain += 0.25 + (pl.inf - 300) / 600; if (pl.inf > 300 && !pl.infSaid) { pl.infSaid = 1; this.say('You feel feverish. The bite is infected.', '#ff8060'); } }
+  // resting in your base heals, if you are fed
+  const base = this.inBase(); if (base && !this.mouse.down && pl.hunger > 25 && pl.thirst > 25 && !pl.wounds.some(w => !w.band) && pl.inf < 300 && pl.hp < 100 && !this.zs.some(z => z.hp > 0 && z.st === 'chase' && Math.hypot(z.x - pl.x, z.y - pl.y) < 200)) pl.hp = Math.min(100, pl.hp + dt * 0.6);
+  if (drain) { pl.hp -= drain * dt; if (pl.hp <= 0) this.die(); }
+  if (pl.hunger < 20 && !pl.hSaid) { pl.hSaid = 1; this.say('You are starving. Find food.', '#ffb060'); } if (pl.hunger > 30) pl.hSaid = 0;
+  if (pl.thirst < 20 && !pl.tSaid) { pl.tSaid = 1; this.say('You are very thirsty. Find water.', '#8cf'); } if (pl.thirst > 30) pl.tSaid = 0;
+  // a job in progress (boarding up, bandaging)
+  if (this.job) { const moving = this.keys.KeyW || this.keys.KeyA || this.keys.KeyS || this.keys.KeyD; if (moving || this.mouse.down) { this.job = null; this.say('Stopped.', '#aaa'); } else { this.job.t += dt; if (this.job.hammer && (this.job.nt = (this.job.nt || 0) - dt) <= 0) { this.job.nt = 0.45; Audio.play('hit', 0.55); this.makeNoise(pl.x, pl.y, 95, true); } if (this.job.t >= this.job.need) { const j = this.job; this.job = null; j.done(); } } }
+  return r;
+}; }
+// food and drink now fill you up; bandages also stop bleeding
+Zone.use = function (s) {
+  const I = this.IT[s.k], pl = this.pl; Zone.Z33.needs(pl); const F = this.FOOD[s.k];
+  if (F) { if (pl.hunger > 95 && F[0] && !F[1] || pl.thirst > 95 && F[1] && !F[0]) { this.say('You are full.', '#aaa'); return; } pl.hunger = Math.min(100, Math.max(0, pl.hunger + F[0])); pl.thirst = Math.min(100, Math.max(0, pl.thirst + F[1])); s.n--; if (s.n <= 0) this.remove(s); Audio.play('pickup', 0.5); this.say(F[1] > F[0] ? `You drank the ${I.n.toLowerCase()}.` : `You ate the ${I.n.toLowerCase()}.`, '#8f8'); return; }
+  if (I.cure) { if (pl.inf <= 0) { this.say('You are not infected. Save them.', '#aaa'); return; } pl.inf = 0; pl.infSaid = 0; s.n--; if (s.n <= 0) this.remove(s); Audio.play('levelup', 0.4); this.say('The antibiotics killed the infection.', '#8f8'); return; }
+  if (s.k === 'sheet') { this.add(pl.inv, 'bandage', 2); s.n--; if (s.n <= 0) this.remove(s); Audio.play('slash', 0.4); this.say('You ripped the sheet into 2 bandages.', '#8f8'); return; }
+  if (I.heal) { const w = pl.wounds.find(q => !q.band); if (!w && pl.hp >= 100) { this.say('You are not hurt.', '#aaa'); return; } if (s.k === 'bandage' && w) { w.band = 1; this.say(`You bandaged the ${Zone.Z33.WN[w.k][0].toLowerCase()}.`, '#8f8'); } else this.say(`Used ${I.n.toLowerCase()}.`, '#8f8'); pl.hp = Math.min(100, pl.hp + I.heal); s.n--; if (s.n <= 0) this.remove(s); Audio.play('pickup', 0.5); return; }
+  if (I.gun || I.melee) pl.hand = pl.inv.indexOf(s);
+};
+// zombie hits leave wounds
+Zone.bite = function (z) {
+  const pl = this.pl; Zone.Z33.needs(pl); const dmg = z.run ? 10 : 7; pl.hp -= dmg; this.hurt = 0.35; this.shake = Math.min(8, this.shake + 4); Audio.play('hurt', 0.7); this.splat(pl.x, pl.y, 4);
+  const r = Math.random(), k = r < 0.5 ? 'scratch' : r < 0.8 ? 'cut' : 'bite'; pl.wounds.push({ k, t: 0 }); if (pl.wounds.length > 6) pl.wounds.shift();
+  this.say(k === 'bite' ? 'You were BITTEN!' : k === 'cut' ? 'A deep cut. It is bleeding.' : 'A scratch. It is bleeding a little.', k === 'bite' ? '#ff4040' : '#ff9a80');
+  if (k === 'bite' && pl.inf <= 0 && Math.random() < 0.5) pl.inf = 0.01;
+  if (pl.hp <= 0) this.die();
+};
+// dying of infection: you get back up as one of them
+{ const _d = Zone.die; Zone.die = function () { const pl = this.pl, turned = pl.inf > 300; const r = _d.call(this); if (turned) { this.zs.push({ x: pl.x, y: pl.y, run: 0, hp: 140, st: 'idle', tx: pl.x, ty: pl.y, ang: 0, cd: 0, wt: 2, stuck: 0, hit: 0, vx: 0, vy: 0, groan: 3, shirt: '#4b5a35' }); this.save(); const p = this.ui.querySelector('.z32-box p'); if (p) p.insertAdjacentHTML('afterend', '<p style="color:#ff8060">The infection took you. Your survivor got back up as one of them, and is wandering near your body.</p>'); } return r; }; }
+// new survivors start at your base, if you have one
+{ const _n = Zone.newSurvivor; Zone.newSurvivor = function (W0) { const p = _n.call(this, W0); const S = this.Sv || Save.data.zone32; if (S && S.base) { p.x = S.base.sx; p.y = S.base.sy; } p.hunger = 85; p.thirst = 85; p.wounds = []; p.inf = 0; return p; }; }
+// ---------------- windows break, barricades hold ----------------
+Zone.bash = function (z, a, dt) {
+  const T = this.T, tx = Math.floor((z.x + Math.cos(a) * 9) / T), ty = Math.floor((z.y + Math.sin(a) * 9) / T), i = ty * this.MW + tx, k = this.W.t[i], S = this.Sv, B = S.barr[i] > 0;
+  if (!(k === 5 || k === 7 || B) || z.st === 'idle') return; z.bash = (z.bash || 0) + dt; if (z.bash < 0.9) return; z.bash = 0; const near = Math.hypot(z.x - this.pl.x, z.y - this.pl.y) < 140;
+  this.makeNoise(z.x, z.y, 110, true); if (near) this.shake = Math.min(3, this.shake + 1);
+  if (B) { S.barr[i] -= 1; Audio.play('hit', 0.5); if (S.barr[i] <= 0) { delete S.barr[i]; Audio.play('shatter', 0.5); this.say('A barricade was torn down!', '#f96'); this.vis = null; } return; }
+  this.dhp = this.dhp || {}; this.dhp[i] = (this.dhp[i] === undefined ? (k === 7 ? 3 : 6) : this.dhp[i]) - 1; Audio.play(k === 7 ? 'glass' : 'hit', 0.5);
+  if (this.dhp[i] > 0) return; delete this.dhp[i];
+  if (k === 5) { this.W.t[i] = 6; S.doors[i] = 2; this.say('A door was broken down!', '#f96'); } else { this.W.t[i] = 12; S.win[i] = 1; this.say('A window was smashed!', '#f96'); Audio.play('shatter', 0.6); }
+  this.paintTile(tx, ty); this.vis = null;
+};
+Zone.barrTarget = function () { const pl = this.pl, T = this.T; let best = -1, bd = 22; for (let ty = Math.floor(pl.y / T) - 2; ty <= Math.floor(pl.y / T) + 2; ty++) for (let tx = Math.floor(pl.x / T) - 2; tx <= Math.floor(pl.x / T) + 2; tx++) { const k = this.tile(tx, ty); if (k !== 5 && k !== 7 && k !== 12 && k !== 6) continue; const i = ty * this.MW + tx; if (k === 6 && this.Sv.doors[i] !== 2 && false) continue; const d = Math.hypot(tx * T + 8 - pl.x, ty * T + 8 - pl.y); if (d < bd && (this.Sv.barr[i] || 0) < 12) { if (k === 6 && Math.floor(pl.x / T) === tx && Math.floor(pl.y / T) === ty) continue; bd = d; best = i; } } return best; };
+Zone.barricade = function () {
+  const i = this.barrTarget(); if (i < 0) { this.say('Stand next to a window or door to board it up.', '#aaa'); return; }
+  const inv = this.pl.inv; if (!inv.some(s => s.k === 'hammer')) { this.say('You need a hammer.', '#fc8'); return; } if (this.ammoOf('planks') < 1) { this.say('You need planks.', '#fc8'); return; } if (this.ammoOf('nails') < 2) { this.say('You need 2 nails.', '#fc8'); return; }
+  const k = this.W.t[i]; if (k === 6) { const zIn = this.zs.some(z => z.hp > 0 && Math.hypot(z.x - ((i % this.MW) * 16 + 8), z.y - (Math.floor(i / this.MW) * 16 + 8)) < 10); if (zIn) return; }
+  this.job = { t: 0, need: 2.2, hammer: 1, label: 'Boarding up', done: () => { this.take('planks', 1); this.take('nails', 2); this.Sv.barr[i] = (this.Sv.barr[i] || 0) + 4; this.say(`Boarded up (${Math.ceil(this.Sv.barr[i] / 4)} plank${this.Sv.barr[i] > 4 ? 's' : ''}).`, '#8f8'); this.vis = null; this.save(); } };
+};
+// you can't open a door that is boarded up
+{ const _in = Zone.interact; Zone.interact = function (tap) { const i = this.nearDoor(); if (tap && i >= 0 && this.Sv.barr[i] > 0 && !this.nearCont() && !this.drops()) { this.say('It is boarded up. Hit the boards with a melee weapon to pry them off.', '#aaa'); return; } return _in.call(this, tap); }; }
+// hitting your own barricade with a melee weapon takes it down
+{ const _sw = Zone.swing; Zone.swing = function (s) { const r = _sw.call(this, s); const pl = this.pl, T = this.T, x = pl.x + Math.cos(pl.aim) * 14, y = pl.y + Math.sin(pl.aim) * 14, i = Math.floor(y / T) * this.MW + Math.floor(x / T); if (this.Sv.barr[i] > 0) { this.Sv.barr[i] -= 2; Audio.play('hit', 0.5); if (this.Sv.barr[i] <= 0) { delete this.Sv.barr[i]; this.add(pl.inv, 'planks', 1); this.say('You pried off a plank.', '#aaa'); } this.vis = null; } return r; }; }
+// ---------------- your base ----------------
+Zone.houseAt = function (px, py) { // flood the floor of the room/house you stand in
+  const T = this.T, sx = Math.floor(px / T), sy = Math.floor(py / T), f = k => k === 3 || k === 9 || k === 11; if (!f(this.tile(sx, sy))) return null;
+  const seen = new Set([sy * this.MW + sx]), q = [[sx, sy]]; while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, k = this.tile(nx, ny), id = ny * this.MW + nx; if (seen.has(id)) continue; if (f(k) || ((k === 5 || k === 6) && [this.tile(nx + dx, ny + dy)].some(f) && !(this.W.doors.includes(id) && this.isOuter(nx, ny)))) { seen.add(id); q.push([nx, ny]); } if (seen.size > 400) return null; } }
+  return seen;
+};
+Zone.isOuter = function (x, y) { return [this.tile(x + 1, y), this.tile(x - 1, y), this.tile(x, y + 1), this.tile(x, y - 1)].some(k => k === 0 || k === 1 || k === 2 || k === 8 || k === 10); };
+Zone.inBase = function () { const S = this.Sv; if (!S.base) return false; const i = Math.floor(this.pl.y / this.T) * this.MW + Math.floor(this.pl.x / this.T); if (!this.baseSet || this.baseSet.k !== S.base.k) { this.baseSet = { k: S.base.k, s: new Set(S.base.tiles) }; } return this.baseSet.s.has(i); };
+Zone.claim = function () { const h = this.houseAt(this.pl.x, this.pl.y); if (!h) { this.say('Stand inside a house to make it your base.', '#aaa'); return; } this.Sv.base = { k: Date.now(), tiles: [...h], sx: this.pl.x, sy: this.pl.y }; this.baseSet = null; Audio.play('unlock', 0.5); this.say('This house is now your base. Rest here to heal. New survivors start here.', '#7affe8'); this.save(); };
+// zombies that wander in from outside never spawn inside your base
+{ const _m = Zone.migrate; Zone.migrate = function () { const n = this.zs.length; _m.call(this); if (this.Sv.base) { const s = new Set(this.Sv.base.tiles); this.zs = this.zs.filter((z, j) => j < n || !s.has(Math.floor(z.y / this.T) * this.MW + Math.floor(z.x / this.T))); } }; }
+// ---------------- keys ----------------
+{ const _p = Zone.press; Zone.press = function (code) { if (!this.panel && this.run && !this.job) { if (code === 'KeyB') { this.barricade(); return; } } return _p.call(this, code); }; }
+// bag: a button to claim the house, and a list of your wounds
+{ const _b = Zone.bag; Zone.bag = function () { _b.call(this); const box = this.ui.querySelector('.z32-box'); if (!box) return; const pl = this.pl; Zone.Z33.needs(pl);
+  const st = `<div class="z33-st"><span>🍖 Hunger ${Math.round(pl.hunger)}%</span><span>💧 Thirst ${Math.round(pl.thirst)}%</span>${pl.wounds.map(w => `<span class="${w.band ? '' : 'bad'}">🩸 ${Zone.Z33.WN[w.k][0]}${w.band ? ' (bandaged)' : ' (bleeding)'}</span>`).join('')}${pl.inf > 300 ? '<span class="bad">🦠 Infected</span>' : ''}</div>`;
+  box.insertAdjacentHTML('afterbegin', st); const btn = document.createElement('button'); btn.className = 'btn small'; btn.textContent = this.inBase() ? '🏠 THIS IS YOUR BASE' : '🏠 MAKE THIS HOUSE MY BASE'; btn.disabled = this.inBase(); btn.style.marginRight = '8px'; btn.onclick = () => { this.claim(); this.closePanel(); }; box.querySelector('[data-a="x"]').before(btn); }; }
+// ---------------- drawing ----------------
+{ const _dr = Zone.draw; Zone.draw = function () {
+  _dr.call(this); if (!this.W || !this.pl || !this.Sv) return; const c = this.ctx, T = this.T, cx = Math.round(this.cam.x), cy = Math.round(this.cam.y), S = this.Sv;
+  // boards over windows and doors (drawn under the darkness would be nicer, but they must read at a glance)
+  for (const i in S.barr) { const n = Math.ceil(S.barr[i] / 4), tx = i % this.MW, ty = Math.floor(i / this.MW), X = tx * T - cx, Y = ty * T - cy; if (X < -T || Y < -T || X > this.VW || Y > this.VH) continue; for (let p = 0; p < Math.min(3, n); p++) { c.save(); c.translate(X + 8, Y + 8); c.rotate(p === 1 ? -0.5 : p === 2 ? 0 : 0.5); c.fillStyle = '#7a5530'; c.fillRect(-9, -2, 18, 4); c.fillStyle = '#94683c'; c.fillRect(-9, -2, 18, 1); c.fillStyle = '#c8c8c8'; c.fillRect(-7, 0, 1, 1); c.fillRect(6, 0, 1, 1); c.restore(); } }
+  const pl = this.pl; Zone.Z33.needs(pl); const VH = this.VH;
+  // hunger and thirst under health
+  c.fillStyle = 'rgba(0,0,0,0.55)'; c.fillRect(6, VH - 34, 104, 12); c.fillStyle = '#3a2a10'; c.fillRect(8, VH - 32, 48, 3); c.fillStyle = pl.hunger < 20 ? '#ff8030' : '#d8a040'; c.fillRect(8, VH - 32, 48 * pl.hunger / 100, 3); c.fillStyle = '#10283a'; c.fillRect(60, VH - 32, 48, 3); c.fillStyle = pl.thirst < 20 ? '#40a0ff' : '#5ab8ff'; c.fillRect(60, VH - 32, 48 * pl.thirst / 100, 3);
+  c.font = '6px monospace'; c.textBaseline = 'top'; c.fillStyle = '#c8b080'; c.fillText('FOOD', 8, VH - 28); c.fillStyle = '#8cc8f0'; c.fillText('WATER', 60, VH - 28);
+  // status
+  const tags = []; const bl = pl.wounds.filter(w => !w.band).length; if (bl) tags.push(['BLEEDING' + (bl > 1 ? ' x' + bl : '') + ' (H)', '#ff5050']); if (pl.inf > 300) tags.push(['INFECTED', '#ff8060']); if (pl.hunger < 20) tags.push(['STARVING', '#ffb060']); if (pl.thirst < 20) tags.push(['THIRSTY', '#8cf']); if (this.inBase()) tags.push(['AT BASE', '#7affe8']);
+  tags.forEach(([t, col], k) => { c.fillStyle = 'rgba(0,0,0,0.6)'; const w = c.measureText(t).width + 6; c.fillRect(114, VH - 34 + k * 0, 0, 0); c.fillRect(6 + k * 0, VH - 46 - k * 9, w, 8); c.fillStyle = col; c.fillText(t, 9, VH - 45 - k * 9); });
+  // job bar
+  if (this.job) { const X = Math.round(pl.x - cx), Y = Math.round(pl.y - cy) - 16; c.fillStyle = 'rgba(0,0,0,0.7)'; c.fillRect(X - 16, Y, 32, 4); c.fillStyle = '#ffd860'; c.fillRect(X - 16, Y, 32 * this.job.t / this.job.need, 4); c.font = '6px monospace'; c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(this.job.label, X, Y - 7); c.textAlign = 'left'; }
+  // a hint when you can board something up
+  if (!this.panel && !this.job && this.barrTarget() >= 0 && this.pl.inv.some(s => s.k === 'hammer')) { const t = 'B: board it up (hammer, plank, 2 nails)'; c.font = '7px monospace'; const tw = c.measureText(t).width; c.fillStyle = 'rgba(0,0,0,0.6)'; c.fillRect(this.VW / 2 - tw / 2 - 4, VH - 60, tw + 8, 11); c.fillStyle = '#ffd860'; c.fillText(t, this.VW / 2 - tw / 2, VH - 58); }
+  // base on the little map
+  if (S.base) { const mm = 54, mx0 = this.VW - mm - 6, my0 = 6, sc = mm / 360, bx = (S.base.sx - pl.x) * sc, by = (S.base.sy - pl.y) * sc; const X = Math.max(mx0 + 2, Math.min(mx0 + mm - 4, mx0 + mm / 2 + bx)), Y = Math.max(my0 + 2, Math.min(my0 + mm - 4, my0 + mm / 2 + by)); c.fillStyle = '#7affe8'; c.fillRect(X - 1, Y - 2, 3, 1); c.fillRect(X - 2, Y - 1, 5, 3); }
+}; }
+// the menu lists the new keys
+{ const _mn = Zone.menu; Zone.menu = function () { _mn.call(this); const k = this.ui.querySelector('.z32-keys'); if (k) k.insertAdjacentHTML('beforeend', ' · <b>B</b> board up · <b>Tab</b> bag: eat, drink, bandage, claim a base'); const h = this.ui.querySelector('.z32-menu h4'); if (h) h.textContent = 'A TOP-DOWN SURVIVAL TOWN · STEP 2'; }; }
 
 </script>
 <script>/* ib:js/guard23.js */
