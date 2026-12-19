@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="ironbolt-build" content="81196ac471870eb99c8a139ca401f241a715f479c1867e79f1f1bdf163f9341c">
+<meta name="ironbolt-build" content="ae71afab0ee5195d670f79c7c0fbe84d1f13cc5b197708692d332cb63ca763f4">
 <!-- Deadline-Operation-1801 v37.0 - STUDY EDITION single-file build 2026-12-19 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24361,6 +24361,129 @@ setInterval(() => {
 #sted .se-focus{position:relative;height:6px;background:#222c22;border-radius:3px;margin-top:4px;overflow:hidden}#sted .se-focus i{display:block;height:100%;background:linear-gradient(90deg,#3a8ad0,#6cf);transition:width .3s}#sted .se-focus b{display:none}
 #stedb{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:50;background:rgba(10,14,10,.8);border:1px solid #3c5a36;border-radius:20px;padding:4px 14px;font-size:13px;color:#cfe8b0;pointer-events:none}
 @media(max-width:700px){#sted .se-a{grid-template-columns:1fr 1fr}}`; document.head.appendChild(st); }
+
+</script>
+<script>/* ib:js/sted2.js */
+// =====================================================================
+// DEADLINE: STUDY EDITION, part 2 (Study build only):
+//  BRAIN   - a smarter picker for Live Intel: spaced repetition with ease and intervals, answer speed,
+//            adaptive difficulty that aims for about 80% right, weak-topic focus and "twin" follow-ups
+//            from the same topic after a miss.
+//  HINT    - press 5 for a 50/50 (removes two wrong answers, half reward, no streak).
+//  MODES   - Exam Day, Cram Session, Weak Spot Hunt and Review Raid.
+//  STUDY HQ- mastery for every topic, reviews due, 7-day chart and weak spots (click the top badge).
+// =====================================================================
+const Brain = {
+  D() { const S = Save.data; return S.brain || (S.brain = {}); },
+  m(q) { const b = this.D(); return b[q.id] || (b[q.id] = { e: 2.5, i: 0, due: 0, n: 0, ok: 0, rt: 0 }); },
+  recent: [], twins: [], mode: null,
+  pool() {
+    let qs = QUESTIONS.filter(q => q && q.a && (typeof Topics36 === 'undefined' || Topics36.ok(q)));
+    if (G && G.quizChs && G.quizChs.length) { const f = qs.filter(q => G.quizChs.includes(q.ch)); if (f.length) qs = f; }
+    return qs.length ? qs : QUESTIONS;
+  },
+  topicAcc(ch) { let n = 0, ok = 0; for (const q of QUESTIONS) if (q.ch == ch) { const m = this.D()[q.id]; if (m) { n += m.n; ok += m.ok; } } return n ? ok / n : 0.5; },
+  rolling() { const r = this.hist || []; return r.length < 4 ? 0.75 : r.reduce((a, b) => a + b, 0) / r.length; },
+  mastery(q) { const m = this.D()[q.id]; if (!m || !m.n) return 0; return Math.min(1, (m.ok / m.n) * Math.min(1, m.i / 7)); },
+  weakTopics(k) { const chs = [...new Set(this.pool().map(q => q.ch))]; return chs.sort((a, b) => this.topicAcc(a) - this.topicAcc(b)).slice(0, k); },
+  due() { const now = Date.now(); return this.pool().filter(q => { const m = this.D()[q.id]; return m && m.n && m.due <= now; }); },
+  pick() {
+    const now = Date.now(), acc = this.rolling(), target = acc > 0.88 ? 3 : acc > 0.7 ? 2 : 1; let qs = this.pool();
+    const md = this.mode; if (md === 'weak') { const w = this.weakTopics(2); const f = qs.filter(q => w.includes(q.ch)); if (f.length) qs = f; }
+    if (md === 'raid') { const d = this.due(); if (d.length) qs = d; else if (!this.raidDone) { this.raidDone = 1; G && G.popup && G.popup('ALL REVIEWS CLEAR · NOW HUNTING WEAK SPOTS', '#9fe870', 3); } }
+    for (const t of this.twins) t.after--; const tw = this.twins.find(t => t.after <= 0);
+    if (tw) { this.twins = this.twins.filter(t => t !== tw); const f = qs.filter(q => q.ch == tw.ch && q.id !== tw.id && !this.recent.includes(q.id)); if (f.length) return this.take(f[Math.random() * f.length | 0], true); }
+    let best = null, bs = -1e9;
+    for (const q of qs) {
+      if (this.recent.includes(q.id) && qs.length > 10) continue; const m = this.D()[q.id]; let s = Math.random() * 2;
+      if (!m || !m.n) s += 3; else if (m.due <= now) s += 9 + Math.min(6, (now - m.due) / 864e5); else s -= 4 + m.i;
+      s += (1 - this.topicAcc(q.ch)) * 5 - Math.abs((q.d || 2) - target) * 1.5;
+      if (s > bs) { bs = s; best = q; }
+    }
+    return this.take(best || qs[0], false);
+  },
+  take(q, twin) { this.recent.push(q.id); if (this.recent.length > 10) this.recent.shift(); this.lastTwin = twin; return q; },
+  update(q, ok, rt, hinted) {
+    const m = this.m(q); m.n++; if (ok) m.ok++; m.rt = m.rt ? m.rt * 0.7 + rt * 0.3 : rt;
+    if (ok && !hinted) { const g = rt < 5 ? 5 : rt < 10 ? 4 : 3; m.e = Math.max(1.3, m.e + (0.1 - (5 - g) * (0.08 + (5 - g) * 0.02))); m.i = m.i < 1 ? (g === 5 ? 1 : 0.25) : m.i < 2 ? 3 : Math.round(m.i * m.e * 10) / 10; }
+    else { m.e = Math.max(1.3, m.e - 0.2); m.i = 0; this.twins.push({ ch: q.ch, id: q.id, after: 2 }); }
+    m.due = Date.now() + (m.i ? m.i * 864e5 : 3 * 6e4);
+    (this.hist = this.hist || []).push(ok ? 1 : 0); if (this.hist.length > 12) this.hist.shift();
+  },
+};
+
+// ---------- plug the Brain into Live Intel ----------
+{ const _n = StudyEd.next;
+  StudyEd.next = function () {
+    if (!QUESTIONS.length) return _n.call(this); let q = Brain.pick(); if (!q) return _n.call(this);
+    if (q.gen && typeof Deck !== 'undefined' && Deck.materialize) try { q = Deck.materialize(q); } catch (e) { }
+    const pq = Quiz.pick; Quiz.pick = () => q; try { _n.call(this); } finally { Quiz.pick = pq; }
+    this.t0 = performance.now(); this.hinted = false;
+    const tag = this.el.querySelector('.se-tag'), m = Brain.D()[q.id];
+    tag.textContent = Brain.lastTwin ? 'LIVE INTEL · TRY ONE LIKE IT' : !m || !m.n ? 'LIVE INTEL · NEW' : m.due <= Date.now() ? 'LIVE INTEL · REVIEW' : 'LIVE INTEL';
+    this.el.querySelector('.se-fb').textContent = Brain.mode === 'cram' ? '' : 'Press 5 for a 50/50';
+  };
+  const _a = StudyEd.answer;
+  StudyEd.answer = function (i) {
+    if (this.state !== 'ask' || !this.active()) return; const ai = this.order[i]; if (ai === undefined) return;
+    const b = this.el.querySelectorAll('.se-a button')[i]; if (b && b.disabled) return;
+    const q = this.q, rt = (performance.now() - (this.t0 || performance.now())) / 1000, hinted = this.hinted, st = this.streak;
+    _a.call(this, i); const ok = ai === 0; Brain.update(q, ok, rt, hinted);
+    if (ok && hinted) { this.streak = st; this.hud(); }
+    if (ok && rt < 4 && !hinted) { const f = this.el.querySelector('.se-fb'); f.textContent += ' · ⚡ QUICK'; try { G.run.credits += 10; } catch (e) { } }
+    const md = Brain.mode;
+    if (md === 'cram' && !ok) { try { G.player.hp = Math.max(1, G.player.hp - G.player.maxHp * 0.1); } catch (e) { } }
+    if (md === 'exam' && ok) { try { const p = G.player; p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.12); } catch (e) { } }
+    if (ok) (G.run.sted = G.run.sted || { ok: 0, n: 0 }).ok++; if (G && G.run) (G.run.sted = G.run.sted || { ok: 0, n: 0 }).n++;
+    Save.write();
+  };
+  StudyEd.hint = function () {
+    if (this.state !== 'ask' || this.hinted || !this.active()) return; this.hinted = true;
+    const bs = this.el.querySelectorAll('.se-a button'); let k = 0;
+    shuffle(this.order.map((x, j) => j).filter(j => this.order[j] !== 0)).forEach(j => { if (k < 2) { bs[j].disabled = true; bs[j].style.opacity = 0.25; k++; } });
+    this.el.querySelector('.se-fb').textContent = '50/50 used · half reward, streak paused';
+  };
+  const _tk = StudyEd.tick;
+  StudyEd.tick = function (dt) {
+    const md = Brain.mode = (typeof G !== 'undefined' && G && G.cfg && G.cfg.x3 && STMODES[G.cfg.x3]) ? STMODES[G.cfg.x3].k : null;
+    if (this.state === 'fb' && md === 'cram') this.t += dt * 1.8;
+    _tk.call(this, dt);
+    if (md === 'exam' && this.active()) { const p = G.player; p.hp -= p.maxHp * 0.012 * dt; if (p.hp <= 1) { p.hp = 1; try { p.hurt(999, p.x, 'study'); } catch (e) { } } }
+  };
+}
+window.addEventListener('keydown', e => { if ((e.code === 'Digit5' || e.code === 'Numpad5') && StudyEd.active()) { e.preventDefault(); e.stopPropagation(); StudyEd.hint(); } }, true);
+
+// ---------- study modes ----------
+const STMODES = {
+  stexam:  { k: 'exam', icon: '🩺', title: 'EXAM DAY', desc: 'Your health drains all the time. Right answers are your medkits: each one heals 12% on top of the usual reward.' },
+  stcram:  { k: 'cram', icon: '☕', title: 'CRAM SESSION', desc: 'Questions come nearly twice as fast. Every right answer pays, but every miss costs 10% health. Fast answers earn a bonus.' },
+  stweak:  { k: 'weak', icon: '🎯', title: 'WEAK SPOT HUNT', desc: 'Live Intel only asks about your 2 weakest topics. Survive while you fix the stuff you keep getting wrong.' },
+  straid:  { k: 'raid', icon: '🗂', title: 'REVIEW RAID', desc: 'Every question that is due for review, back to back, while the horde comes. When the pile is clear it moves on to your weak spots.' },
+};
+for (const [id, M] of Object.entries(STMODES)) MODES3[id] = { cat: 'study', icon: M.icon, title: M.title, desc: M.desc, base: { mode: 'survival' }, metric: 'wave' };
+{ const _ms = UI.modesScreen; UI.modesScreen = function () { return _ms.call(this).replace(/(<h1>GAME MODES<\/h1>)/, `$1<div class="dim modecount">📚 Study Edition: Live Intel runs in every mode. Press 1-4 to answer, 5 for a 50/50. <a href="#" onclick="StudyHQ.open();return false">Open Study HQ</a></div>`); }; }
+
+// ---------- Study HQ ----------
+const StudyHQ = {
+  open() {
+    const S = Save.data, qs = Brain.pool(), chs = [...new Set(QUESTIONS.map(q => q.ch))].sort((a, b) => a - b), due = Brain.due().length;
+    const rows = chs.map(ch => { const t = QUESTIONS.filter(q => q.ch == ch), m = t.reduce((a, q) => a + Brain.mastery(q), 0) / (t.length || 1), acc = Brain.topicAcc(ch), stars = Math.round(m * 5);
+      return `<tr><td>${escapeHtml(CHAPTERS[ch] || 'Topic ' + ch)}</td><td style="color:#ffd23f">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</td><td><div style="width:120px;height:8px;background:#222c22;border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(m * 100)}%;background:linear-gradient(90deg,#c8a23a,#7fc25a)"></i></div></td><td>${t.some(q => Brain.D()[q.id] && Brain.D()[q.id].n) ? Math.round(acc * 100) + '%' : '—'}</td></tr>`; }).join('');
+    const days = []; for (let i = 6; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10), v = (S.sted || {})[d] || { n: 0, ok: 0 }; days.push(v); }
+    const mx = Math.max(10, ...days.map(d => d.n));
+    const chart = `<div style="display:flex;gap:6px;align-items:flex-end;height:70px">${days.map((d, i) => `<div title="${d.n} answered" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%"><div style="height:${d.n / mx * 100}%;background:#3c5a36;position:relative"><div style="position:absolute;bottom:0;left:0;right:0;height:${d.n ? d.ok / d.n * 100 : 0}%;background:#7fc25a"></div></div><small class="dim" style="text-align:center">${['S', 'M', 'T', 'W', 'T', 'F', 'S'][new Date(Date.now() - (6 - i) * 864e5).getDay()]}</small></div>`).join('')}</div>`;
+    const weak = Brain.weakTopics(2).map(c => escapeHtml(CHAPTERS[c] || c)).join(' and ');
+    const seen = qs.filter(q => Brain.D()[q.id] && Brain.D()[q.id].n).length;
+    UI.modal8(`<h2>📚 STUDY HQ</h2><p class="dim">${seen}/${qs.length} questions seen · <b>${due}</b> due for review · recent accuracy <b>${Math.round(Brain.rolling() * 100)}%</b> (difficulty adjusts to keep you near 80%)</p>
+      <h3>LAST 7 DAYS</h3>${chart}<h3>TOPIC MASTERY</h3><table style="width:100%;font-size:14px">${rows}</table>
+      <p>Weakest right now: <b>${weak}</b></p>
+      <div class="btnrow"><button class="btn primary" onclick="UI.modal8();UI.startMode('x3:${due ? 'straid' : 'stweak'}')">${due ? `REVIEW RAID (${due} due)` : 'WEAK SPOT HUNT'}</button><button class="btn" onclick="UI.modal8();UI.startMode('x3:stexam')">EXAM DAY</button><button class="btn" onclick="UI.modal8();UI.startMode('x3:stcram')">CRAM SESSION</button><button class="btn" onclick="UI.modal8()">CLOSE</button></div>`);
+  },
+};
+// the top badge opens Study HQ
+setInterval(() => { const b = document.getElementById('stedb'); if (b && !b.dataset.hq) { b.dataset.hq = 1; b.style.pointerEvents = 'auto'; b.style.cursor = 'pointer'; b.title = 'Open Study HQ'; b.onclick = () => StudyHQ.open(); } if (b && !b.innerHTML.includes('HQ')) b.innerHTML += ' · <u>STUDY HQ ›</u>'; }, 500);
+// end-of-run study report
+{ const _sr = UI.showResults; UI.showResults = function (o) { try { const s = o && o.r && o.r.sted; if (s && s.n) UI.toast(`📚 Live Intel this run: ${s.ok}/${s.n} right (${Math.round(s.ok / s.n * 100)}%)`, '#9fe870'); } catch (e) { } return _sr.apply(this, arguments); }; }
 
 </script>
 </body>
