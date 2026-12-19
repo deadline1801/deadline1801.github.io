@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="ironbolt-build" content="0a0704342451894a01041693dcb53af9778a0fae12f790abeff41a41037f6b0f">
+<meta name="ironbolt-build" content="46e680826f4dbe088cf86b2294b4a8cf966f1ad9a9d229dfece6075ef3d6b2af">
 <!-- Deadline-Operation-1801 v37.0 - STUDY EDITION single-file build 2026-12-19 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24498,6 +24498,66 @@ setInterval(() => { const b = document.getElementById('stedb'); if (b && !b.data
 #ui main .card{box-shadow:inset 3px 0 0 rgba(255,210,63,.35)}
 #sted{border-radius:12px;background:rgba(6,10,20,.9);border-color:#2f5d8a}#sted .se-tag{color:#5ee0ff}#sted .se-a button{background:#111d2e;border-color:#2c4a6e}#sted .se-a button .k{background:#5ee0ff}#sted .se-focus i{background:linear-gradient(90deg,#7a5cff,#5ee0ff)}
 #sted.good{border-color:#5ee0ff}`; document.head.appendChild(st); }
+
+</script>
+<script>/* ib:js/sted3.js */
+// =====================================================================
+// DEADLINE: STUDY EDITION, part 3: the STUDY RULES. They apply in EVERY mode (Study build only).
+//  KNOWLEDGE AMMO - you start each run with one magazine per gun. Pickups, crates and the shop
+//                   can't give you more: spare ammo only comes from right answers.
+//                   (The basic pistol keeps its endless reserve, so you are never stuck.)
+//  THE CLOCK      - every question has a timer. Let it run out and it counts as a miss: you take
+//                   damage and the answer is shown. Streaks make the clock shorter but the pay bigger.
+//  BRAIN SURGE    - every 5 in a row: a big shockwave of rewards (full ammo, heal, power-up).
+// =====================================================================
+const StudyRules = {
+  g: null, last: {}, allow: 0,
+  limit() { const md = Brain.mode, s = StudyEd.streak; const base = md === 'cram' ? 8 : md === 'exam' ? 11 : 14; return Math.max(md === 'cram' ? 5 : 7, base - Math.min(5, s * 0.4)); },
+  inZone() { return typeof Zone !== 'undefined' && Zone.on; },
+  newRun() {
+    this.g = G; this.last = {}; const pl = G.player; if (!pl || !pl.ammo) return;
+    for (const w of Object.keys(pl.ammo)) { const a = pl.ammo[w]; if (a && a.res !== Infinity && pl.ws && pl.ws[w]) a.res = Math.min(a.res, pl.ws[w].mag || a.res); }
+    this.snap(); setTimeout(() => { try { G.popup('STUDY RULES: AMMO COMES FROM ANSWERS · BEAT THE CLOCK', '#5ee0ff', 4); } catch (e) { } }, 1500);
+  },
+  snap() { const pl = G.player; for (const w of Object.keys(pl.ammo || {})) { const a = pl.ammo[w]; if (a) this.last[w] = a.res; } },
+  guard() {
+    const pl = G.player; if (!pl || !pl.ammo) return;
+    if (this.allow > 0) { this.snap(); return; }
+    for (const w of Object.keys(pl.ammo)) { const a = pl.ammo[w]; if (!a || a.res === Infinity) continue; if (this.last[w] === undefined) { a.res = Math.min(a.res, (pl.ws && pl.ws[w] && pl.ws[w].mag) || a.res); } else if (a.res > this.last[w]) a.res = this.last[w]; this.last[w] = a.res; }
+  },
+  give(frac) { this.allow = 2; try { G.refillAmmo(frac); } catch (e) { } this.snap(); },
+};
+// study pay: every right answer also pays ammo; streaks of 5 set off a Brain Surge
+{ const _a = StudyEd.answer;
+  StudyEd.answer = function (i) {
+    const was = this.state, st = this.streak; _a.call(this, i); if (was !== 'ask' || this.state !== 'fb' || StudyRules.inZone()) return;
+    if (this.streak > st) {
+      StudyRules.give(this.hinted ? 0.12 : 0.25 + Math.min(0.25, this.streak * 0.03));
+      if (this.streak % 5 === 0) { StudyRules.give(1); try { const p = G.player; p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.3); G.applyPowerup(['dmg', 'speed', 'invuln'][this.streak / 5 % 3 | 0]); G.popup(`🧠 BRAIN SURGE x${this.streak}`, '#5ee0ff', 2.5); G.shake && (G.shake = Math.max(G.shake || 0, 8)); } catch (e) { } }
+    }
+  };
+  StudyEd.expire = function () {
+    if (this.state !== 'ask') return; const q = this.q; try { Quiz.record(q, false); Brain.update(q, false, 99, false); } catch (e) { }
+    this.streak = 0; this.focus = Math.max(0, this.focus - 0.15); this.state = 'fb'; this.t = 0; this.el.className = 'bad';
+    this.order.forEach((x, j) => { if (x === 0) this.el.querySelectorAll('.se-a button')[j].classList.add('ok'); });
+    this.el.querySelector('.se-fb').innerHTML = `⏰ TOO SLOW · Answer: <b>${escapeHtml(q.a[0])}</b>. ${escapeHtml(q.x || '')}`;
+    if (StudyRules.inZone()) Zone.pl.hp = Math.max(1, Zone.pl.hp - 6); else try { const p = G.player; p.hp = Math.max(1, p.hp - p.maxHp * 0.08); G.popup('TOO SLOW', '#ff6a5a', 1); } catch (e) { }
+    Audio.play('wrong'); this.hud();
+  };
+  const _tk = StudyEd.tick;
+  StudyEd.tick = function (dt) {
+    _tk.call(this, dt); if (!this.el) return;
+    let bar = this.el.querySelector('.se-clock'); if (!bar) { bar = document.createElement('div'); bar.className = 'se-clock'; bar.innerHTML = '<i></i>'; this.el.insertBefore(bar, this.el.querySelector('.se-q')); }
+    if (!this.active()) return;
+    if (!StudyRules.inZone() && G && G.player) { if (StudyRules.g !== G) StudyRules.newRun(); StudyRules.allow = Math.max(0, StudyRules.allow - 1); StudyRules.guard(); }
+    if (this.state === 'ask') { const lim = StudyRules.limit(), el = (performance.now() - (this.t0 || performance.now())) / 1000, f = Math.max(0, 1 - el / lim);
+      bar.firstChild.style.width = (f * 100) + '%'; bar.className = 'se-clock' + (f < 0.3 ? ' low' : ''); if (el >= lim) this.expire(); }
+    else bar.firstChild.style.width = '0%';
+  };
+}
+// mode cards and the menu explain the rules
+{ const _ms = UI.modesScreen; UI.modesScreen = function () { return _ms.call(this).replace(/(<h1>GAME MODES<\/h1>)/, `$1<div class="card" style="margin:6px 0 10px;border-color:#5ee0ff"><b>📐 STUDY RULES · ON IN EVERY MODE</b><br>🔫 Spare ammo only comes from right answers. 🩸 You start with one magazine per gun. ⏰ Every question has a clock: run out and it hurts. 🧠 Every 5 in a row sets off a BRAIN SURGE.</div>`); }; }
+{ const st = document.createElement('style'); st.textContent = `#sted .se-clock{height:4px;background:#1a2433;border-radius:2px;margin:4px 0 2px;overflow:hidden}#sted .se-clock i{display:block;height:100%;width:100%;background:#5ee0ff;transition:width .1s linear}#sted .se-clock.low i{background:#ff5a4a}`; document.head.appendChild(st); }
 
 </script>
 </body>
