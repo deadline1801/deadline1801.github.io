@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- Deadline-Operation-1801 v27.0 - single-file build 2026-12-19 -->
-<meta name="ironbolt-build" content="cd4c7f8fdd7b3488dbab9a2bf711597958a5019d09c4cf4e73710cf75e94865e">
+<!-- Deadline-Operation-1801 v28.0 - single-file build 2026-12-19 -->
+<meta name="ironbolt-build" content="bc18aff92ee76db13b1907915d1b61fbdd65eb76fdd4e18f551b6acf695ac6ff">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadline: Operation 1801</title>
@@ -1261,6 +1261,10 @@ h3[id^="msec"]{scroll-margin-top:150px}
 .br27-tip{color:#ffd860;font-size:13px}.br27-n{color:#8fa0ae;font-size:12px}
 .pg27{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)}.pg27 span{flex:1}.pg27 b{font-variant-numeric:tabular-nums}.pg27 em{font-style:normal;font-weight:800;min-width:38px;text-align:right}
 .pg27.up em{color:#5af07a}.pg27.down em{color:#f08a5a}.pg27-mh{color:#ffd860}
+/* 28.0 deck preview */
+.dp28-box{margin-top:10px;border-top:1px solid rgba(255,255,255,.08);padding-top:8px}.dp28-box h4{margin:8px 0 4px;font-size:11px;letter-spacing:.14em;color:#7affe8}
+.dp28{display:flex;flex-direction:column;gap:2px;padding:6px 8px;margin:4px 0;background:rgba(255,255,255,.03);border-radius:6px;font-size:12px}.dp28 span{color:#b8c4ce}.dp28 em{color:#8899a6;font-style:normal}
+.dp28-tip{font-size:12px;color:#ffd890;margin:4px 0;line-height:1.35}.dp28-ok{color:#5af07a;font-size:12px}
 
 </style>
 </head>
@@ -7166,7 +7170,7 @@ UI.toggleMut = function (k) { const a = this.modeCfg.mutators = this.modeCfg.mut
 // POLISH: What's New newsletter, smoother camera & movement, sharper scaling,
 // lighting / shadows / vignette / color grading, and a few secrets.
 // =====================================================================================
-const GAME_VERSION = '27.0';
+const GAME_VERSION = '28.0';
 
 // ---------------- WHAT'S NEW (newsletter) ----------------
 const NEWS = [
@@ -16523,6 +16527,7 @@ NEWS.unshift({ v: '25.0', date: 'December 2026', title: 'Deep Dark', tag: 'LATES
 NEWS.unshift({ v: '26.0', date: 'December 2026', title: 'Suit Up', tag: 'LATEST', items: [['🤿', 'Underwater guns', 'Normal guns barely work underwater now. Deep Dive gives you a Riptide dart rifle and a Barracuda speargun, and treasure can hold a torpedo launcher or a sonic cannon.'], ['🚀', 'Space guns', 'Nova plasma rifle, Pulsar plasma pistol and Ion scattergun. Normal guns push you back when you fire in zero gravity; space guns do not.'], ['👩‍🚀', 'New operator: Astronaut', 'A jetpack in every mode (hold jump in the air), stronger space guns, longer oxygen, and Zero-G Pulse, which floats nearby zombies away and drops them hard.'], ['💎', 'Things to chase', 'Sunken treasure and sinking salvage crates in Deep Dive, supply pods crashing into Orbital, generators that bring the lights back in the dark modes, and a credit bonus every 5 waves.']] });
 NEWS.unshift({ v: '26.1', date: 'December 2026', title: 'Astronaut fix', tag: 'LATEST', items: [['👩‍🚀', 'The Astronaut is on the Operators screen', 'He was missing from the list. You can now unlock him at Level 6 with credits, or with the Dossier Challenge from Level 4.']] });
 NEWS.unshift({ v: '27.0', date: 'December 2026', title: 'Study smarter', tag: 'LATEST', items: [['📓', 'New study mode: Mistake Hunt', 'Glowing zombies carry the questions you got wrong before. Kill one and answer it to fix the mistake and get double damage. Miss it and it comes back later.'], ['📋', 'Briefings', 'Every study mode opens with a short refresher on your weakest topic: the idea, an example and the steps. You can turn these off.'], ['📈', 'See your progress', 'The results screen now shows how much each topic went up or down during the run.'], ['🛸', 'Turn off killstreak helpers', 'In Settings you can switch off the gun drone, auto sentry, airstrike or supply drop.']] });
+NEWS.unshift({ v: '28.0', date: 'December 2026', title: 'Decks that teach', tag: 'LATEST', items: [['💡', 'Hints and steps in your decks', 'Add H: for a hint, S: for each step of the work and D: for difficulty (1, 2 or 3). Long names like Hint: and Step: work too.'], ['📘', 'Topic lessons', 'Under a # Topic line, add Idea:, Example:, steps and Tip:. Your lesson shows before study modes and as the second hint.'], ['🤖', 'Hints made for you', 'Questions with no hint get a simple one made from the answer, so hints always work.'], ['✎', 'Make it teach better', 'The deck preview shows what players will get and tips to improve your deck. Spreadsheet (CSV) decks get hint, steps and difficulty columns.']] });
 NEWS.forEach((n, i) => { if (i > 0 && n.tag === 'LATEST') n.tag = ''; });
 
 </script>
@@ -22808,6 +22813,106 @@ const Helpers27 = {
 };
 { const _cs = Session.prototype.checkStreak; Session.prototype.checkStreak = function (pl) { const o = Helpers27.off(), A = pl && pl.streakAwards; if (A) for (const [n, k] of Helpers27.LIST) if (o[k]) A[n] = true; const ns = this.sentries.length; const r = _cs.apply(this, arguments); for (let i = ns; i < this.sentries.length; i++) this.sentries[i].streak27 = true; return r; }; }
 { const _st = UI.settingsScreen; UI.settingsScreen = function () { const h = _st.apply(this, arguments), i = h.indexOf('<div class="setting"><label>Weather Effects'); return i < 0 ? h + Helpers27.html() : h.slice(0, i) + Helpers27.html() + h.slice(i); }; }
+
+</script>
+<script>/* ib:js/deck28.js */
+// =====================================================================================
+// 28.0 BETTER DECK RULES
+//   Per question:  H: hint   S: step (one per line)   D: 1-3 difficulty
+//   Per topic (right after "# Topic"):  Idea:  Example:  S: steps  Tip:   -> a lesson for briefings and hint #2
+//   Long names work too: Question:, Answer:, Wrong:, Hint:, Step:, Explain:/Why:, Level:/Difficulty:
+//   CSV: question,answer,wrong1,wrong2,wrong3,topic,explanation,hint,steps (split with |),difficulty
+//   Missing hints are made for you from the answer. The preview lists tips to make the deck teach better.
+// =====================================================================================
+const Deck28 = {
+  ALIAS: [[/^question\s*[:.)]/i, 'Q:'], [/^(answer|correct)\s*[:.)]/i, 'A:'], [/^wrong\s*[:.)]/i, 'W:'], [/^(explain|explanation|why)\s*[:.)]/i, 'X:'], [/^hint\s*[:.)]/i, 'H:'], [/^steps?\s*[:.)]/i, 'S:'], [/^(level|difficulty|diff)\s*[:.)]/i, 'D:'], [/^(idea|lesson)\s*[:.)]/i, 'I:'], [/^example\s*[:.)]/i, 'E:'], [/^tip\s*[:.)]/i, 'P:']],
+  lvl(v) { const s = String(v || '').trim().toLowerCase(); if (!s) return 0; if (/^(1|easy|e)$/.test(s)) return 1; if (/^(2|medium|med|m|normal)$/.test(s)) return 2; if (/^(3|hard|h)$/.test(s)) return 3; return 0; },
+  // split the text into what the old reader understands plus the extras for each question and topic
+  pre(text) {
+    const lines = String(text || '').replace(/\r/g, '').split('\n'), keep = [], extra = [], lessons = {}, isCsv = !lines.some(l => /^\s*(Q|A|W|X|question|answer)\s*[:.)]/i.test(l)) && lines.filter(l => l.includes(',')).length >= 2;
+    if (isCsv) { lines.forEach((l, n) => { if (!l.trim()) { keep.push(l); return; } const c = DeckParse.csvLine(l); if (n === 0 && /question/i.test(c[0]) && /answer|correct/i.test(c[1] || '')) { keep.push(l); return; } if (c.length >= 2 && c[0] && c[1]) extra.push({ h: (c[7] || '').trim(), s: (c[8] || '').split('|').map(x => x.trim()).filter(Boolean), d: this.lvl(c[9]) }); keep.push(l); }); return { text: lines.join('\n'), extra, lessons, csv: true }; }
+    let topic = 'General', cur = null, inTopic = false;
+    const L = () => lessons[topic] || (lessons[topic] = { idea: '', ex: '', steps: [], tip: '' });
+    const flush = () => { if (cur) { if (cur.hasA) extra.push(cur.x); cur = null; } };
+    for (const raw of lines) {
+      let s = raw.trim(); for (const [re, to] of this.ALIAS) if (re.test(s)) { s = s.replace(re, to); break; }
+      let m;
+      if ((m = s.match(/^#+\s*(?:topic\s*:)?\s*(.+)$/i)) || (m = s.match(/^T\s*:\s*(.+)$/i))) { flush(); topic = m[1].trim().slice(0, 40); inTopic = true; keep.push(s); continue; }
+      if (/^Q\s*[:.)]/i.test(s)) { flush(); inTopic = false; cur = { hasA: false, x: { h: '', s: [], d: 0 } }; keep.push(s); continue; }
+      if ((m = s.match(/^([HSDIEP])\s*[:.)]\s*(.*)$/i))) { const k = m[1].toUpperCase(), v = m[2].trim();
+        if (inTopic || !cur) { const l = L(); if (k === 'I' || k === 'H') l.idea = (l.idea ? l.idea + ' ' : '') + v; else if (k === 'E') l.ex = v; else if (k === 'S') { if (v) l.steps.push(v); } else if (k === 'P') l.tip = v; continue; }
+        if (k === 'H') cur.x.h = v; else if (k === 'S') { if (v) cur.x.s.push(v); } else if (k === 'D') cur.x.d = this.lvl(v); else if (k === 'P') cur.x.h = cur.x.h || v; continue; }
+      if (cur && /^A\s*[:.)]/i.test(s)) cur.hasA = true; keep.push(s);
+    }
+    flush(); return { text: keep.join('\n'), extra, lessons, csv: false };
+  },
+  // a hint made from the answer when the deck has none: never gives the whole thing away
+  autoHint(a) {
+    a = String(a || '').trim(); if (!a) return ''; if (/^-?[\d.,]+%?$/.test(a)) { const n = parseFloat(a.replace(/,/g, '')); if (!isFinite(n)) return ''; const lo = Math.floor(n / 10) * 10; return n >= 10 ? `The answer is between ${lo} and ${lo + 10}${/%$/.test(a) ? ' percent' : ''}.` : 'The answer is a small number, less than 10.'; }
+    const w = a.split(/\s+/); if (w.length > 4) return `The answer has ${w.length} words and starts with "${w[0]}".`; return `It starts with "${a[0].toUpperCase()}" and has ${w.length > 1 ? w.length + ' words' : a.length + ' letters'}.`;
+  },
+  // things that would make the deck teach better (not errors: the deck still saves)
+  tips(p) {
+    const t = [], Q = p.questions; if (!Q.length) return t; const noHint = Q.filter(q => !q.hint0).length, noX = Q.filter(q => !q.x || /^Answer: /.test(q.x)).length, noSteps = Q.filter(q => !(q.steps && q.steps.length)).length;
+    if (noHint) t.push(`${noHint} question${noHint > 1 ? 's have' : ' has'} no H: hint. The game will make a simple one from the answer, but your own hint teaches better.`);
+    if (noX) t.push(`${noX} question${noX > 1 ? 's have' : ' has'} no X: explanation. That is what players read after a wrong answer.`);
+    if (noSteps === Q.length && Q.length >= 4) t.push('No question has S: steps. For anything you solve in parts (math, science, grammar), add one S: line per step.');
+    const seen = {}; for (const q of Q) { const k = q.q.toLowerCase().replace(/\W+/g, ' ').trim(); if (seen[k]) { t.push(`This question is in the deck twice: "${q.q.slice(0, 50)}"`); break; } seen[k] = 1; }
+    for (const q of Q) if (q.a[0].length > 3 && q.q.toLowerCase().includes(q.a[0].toLowerCase())) { t.push(`The answer is written inside the question: "${q.q.slice(0, 50)}"`); break; }
+    for (const q of Q) if (q.wn === 0 && Q.length < 8) { t.push('Questions without W: wrong answers borrow answers from other questions. With a small deck these are easy to guess, so add 2 or 3 W: lines.'); break; }
+    const tl = Object.keys(p.topics).filter(c => !(p.lessons && p.lessons[p.topics[c]] && p.lessons[p.topics[c]].idea)); if (tl.length) t.push(`${tl.length === Object.keys(p.topics).length ? 'No topic has' : tl.length + ' topic' + (tl.length > 1 ? 's have' : ' has') + ' no'} lesson. Under a "# Topic" line, add Idea:, Example:, S: steps and Tip:. It is shown before study modes and as the second hint.`);
+    return t;
+  },
+};
+{ const _p = DeckParse.parse; DeckParse.parse = function (text, name) {
+  const P = Deck28.pre(text), r = _p.call(this, P.text, name);
+  r.questions.forEach((q, i) => { const x = P.extra[i] || { h: '', s: [], d: 0 }; q.hint0 = x.h; q.hint = x.h || Deck28.autoHint(q.a[0]); if (x.s.length) q.steps = x.s.slice(0, 8).map(s => s.slice(0, 200)); if (x.d) q.d = x.d; });
+  r.lessons = {}; const byName = {}; for (const c in r.topics) byName[r.topics[c]] = +c;
+  for (const n in P.lessons) { const l = P.lessons[n], c = byName[n]; if (!c || !(l.idea || l.ex || l.steps.length)) continue; r.lessons[c] = { idea: l.idea.slice(0, 400) || 'Here is how to think about it.', ex: l.ex.slice(0, 200), steps: l.steps.slice(0, 8), tip: l.tip.slice(0, 200), hint: l.tip.slice(0, 200) }; }
+  r.lessonsByName = P.lessons; r.tips = Deck28.tips(Object.assign({}, r, { lessons: P.lessons })); return r;
+}; }
+{ const _b = DeckParse.build; DeckParse.build = function (parsed, id) {
+  const d = _b.call(this, parsed, id); d.questions.forEach((q, i) => { const s = parsed.questions[i]; if (!s) return; if (s.hint) q.hint = s.hint; if (s.hint0) q.hint0 = s.hint0; if (s.steps) q.steps = s.steps; }); if (parsed.lessons && Object.keys(parsed.lessons).length) d.lessons = parsed.lessons; return d;
+}; }
+// write the extras back out when a deck is opened for editing or exported
+DeckParse.toText = function (d) {
+  let out = '', t = null; const L = d.lessons || {};
+  for (const q of d.questions) { const tn = d.topics[q.ch] || 'General'; if (tn !== t) { out += `${t === null ? '' : '\n'}# ${tn}\n`; t = tn; const l = L[q.ch]; if (l) { if (l.idea && l.idea !== 'Here is how to think about it.') out += `Idea: ${l.idea}\n`; if (l.ex) out += `Example: ${l.ex}\n`; for (const s of l.steps || []) out += `S: ${s}\n`; if (l.tip) out += `Tip: ${l.tip}\n`; out += '\n'; } }
+    out += `Q: ${q.q}\nA: ${q.a[0]}\n${q.a.slice(1, 1 + (q.wn === undefined ? 3 : q.wn)).map(w => 'W: ' + w + '\n').join('')}`; const h = q.hint0 !== undefined ? q.hint0 : q.hint; if (h) out += `H: ${h}\n`; for (const s of q.steps || []) out += `S: ${s}\n`; if (q.d && q.d !== 2) out += `D: ${q.d}\n`; if (q.x && q.x !== 'Answer: ' + q.a[0]) out += `X: ${q.x}\n`; out += '\n'; }
+  return out.trim() + '\n';
+};
+// the editor: new example, new rules, tips in the preview
+{ const _ed = UI.deckEditScreen; if (_ed) UI.deckEditScreen = function () {
+  let h = _ed.apply(this, arguments);
+  const sample = `# Cell Biology\nIdea: Every part of a cell has one main job. Match the part to its job.\nExample: Which part makes energy?\nS: Think: energy = power plant\nS: The power plant of the cell is the mitochondria\nTip: Mitochondria = Mighty power.\n\nQ: What part of the cell makes energy?\nA: Mitochondria\nW: Nucleus\nW: Ribosome\nW: Cell wall\nH: It is called the power plant of the cell.\nX: The mitochondria is where cellular respiration happens.\nD: 1\n\nQ: A cell has 46 chromosomes and splits by mitosis. How many does each new cell have?\nA: 46\nH: Mitosis makes copies that are exactly the same.\nS: Mitosis makes 2 identical cells\nS: Identical means the same number of chromosomes\nS: So each one has 46\nD: 2\n\n# Vocabulary\nQ: A word that means the opposite of another word\nA: Antonym\nH: Anti- means against.`;
+  h = h.replace(/(<textarea id="deText"[^>]*placeholder=")[^"]*"/, (m, a) => a + escapeHtml(sample) + '"').replace(/onclick="UI\.deckDraft\.text=document\.getElementById\('deText'\)\.value=[^"]*"/, `onclick="UI.deckDraft.text=document.getElementById('deText').value=Deck28.SAMPLE;UI.deckPreview()"`);
+  Deck28.SAMPLE = sample;
+  const help = `<div class="panel de-help"><h3>HOW TO WRITE A DECK</h3>
+    <p><b>Each question</b> (only Q: and A: are required):</p><pre>Q: the question
+A: the right answer
+W: a wrong answer        (0 to 3)
+H: a hint                (shown when they ask for help)
+S: one step of the work  (one S: per step)
+X: why the answer is right (shown after a wrong answer)
+D: 1, 2 or 3             (easy, medium, hard)</pre>
+    <p><b>Each topic</b>: start it with <b># Topic name</b>. Right under it you can add a short lesson. It is shown before study modes and as the second hint:</p><pre># Topic name
+Idea: the main idea in one or two sentences
+Example: a worked example
+S: step one of the example
+Tip: a trick to remember it</pre>
+    <p>Long names work too: Question:, Answer:, Wrong:, Hint:, Step:, Explain:, Difficulty:.</p>
+    <p><b>Good hints</b> point the way without giving the answer away. "Anti- means against" is better than "It starts with A". If you leave H: out, the game makes a simple one from the answer.</p>
+    <p><b>CSV</b> (spreadsheet) columns:</p><pre>question,answer,wrong1,wrong2,wrong3,topic,explanation,hint,steps,difficulty</pre><p>Split steps with | inside the steps column.</p>
+    <p>Up to 12 topics. Number answers can also be typed in the "type the answer" format.</p>
+    <h3>PREVIEW</h3><div id="dePrev"></div></div>`;
+  const i = h.indexOf('<div class="panel de-help">'); return i < 0 ? h : h.slice(0, i) + help + '</div>';
+}; }
+{ const _pv = UI.deckPreview; UI.deckPreview = function () {
+  _pv.apply(this, arguments); const el = document.getElementById('dePrev'); if (!el || !this.deckDraft) return; const p = DeckParse.parse(this.deckDraft.text, this.deckDraft.name), esc = escapeHtml;
+  const ex = p.questions.slice(0, 3).map(q => `<div class="dp28"><b>${esc(q.q.slice(0, 80))}</b><span>💡 ${esc(q.hint || '—')}${q.hint0 ? '' : ' <em>(made for you)</em>'}</span>${q.steps ? `<span>🪜 ${q.steps.length} step${q.steps.length > 1 ? 's' : ''}</span>` : ''}<span>${['', 'Easy', 'Medium', 'Hard'][q.d] || 'Medium'}</span></div>`).join('');
+  const ls = Object.keys(p.lessons).length;
+  el.insertAdjacentHTML('beforeend', `<div class="dp28-box"><h4>What players will get</h4>${ex}<p>📘 ${ls} topic lesson${ls === 1 ? '' : 's'}</p>${p.tips.length ? `<h4>Make it teach better</h4>${p.tips.map(t => `<div class="dp28-tip">✎ ${esc(t)}</div>`).join('')}` : '<p class="dp28-ok">✓ This deck has hints, steps and lessons. Nice work.</p>'}</div>`);
+}; }
 
 </script>
 <script>/* ib:js/guard23.js */
