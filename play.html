@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- Deadline-Operation-1801 v35.0 - single-file build 2026-12-19 -->
-<meta name="ironbolt-build" content="fcc703c511459b3372c74bcd42a94ac40cad5e051bab77cc67d814b337dd91d7">
+<!-- Deadline-Operation-1801 v36.0 - single-file build 2026-12-19 -->
+<meta name="ironbolt-build" content="455a71b2448fd9d79218ed27d97c1763c0250c0bf64985e114846f606abf1839">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadline: Operation 1801</title>
@@ -7177,7 +7177,7 @@ UI.toggleMut = function (k) { const a = this.modeCfg.mutators = this.modeCfg.mut
 // POLISH: What's New newsletter, smoother camera & movement, sharper scaling,
 // lighting / shadows / vignette / color grading, and a few secrets.
 // =====================================================================================
-const GAME_VERSION = '35.0';
+const GAME_VERSION = '36.0';
 
 // ---------------- WHAT'S NEW (newsletter) ----------------
 const NEWS = [
@@ -16545,6 +16545,7 @@ NEWS.unshift({ v: '32.0', date: 'December 2026', title: 'Quarantine Zone', tag: 
 NEWS.unshift({ v: '33.0', date: 'December 2026', title: 'Quarantine Zone: staying alive', tag: 'LATEST', items: [['🍖', 'Hunger and thirst', 'They drain over time, faster when you run. Eat and drink from your bag (Tab) or start losing health.'], ['🩸', 'Wounds', 'Zombie hits leave scratches, deep cuts or bites that bleed until you bandage them (H). Rip bedsheets into bandages.'], ['🦠', 'Infection', 'Bites can get infected. Find antibiotics before the fever takes you, or your survivor gets back up as one of them.'], ['🪟', 'Windows and barricades', 'Zombies now smash windows and climb in. Board up windows and doors with a hammer, planks and nails (B). Hit the boards to pry them off.'], ['🏠', 'Your base', 'Claim a house from your bag. Resting there heals you when you are fed, nothing spawns inside, and new survivors start there.']] });
 NEWS.unshift({ v: '34.0', date: 'December 2026', title: 'Quarantine Zone: study to survive', tag: 'LATEST', items: [['📈', 'Six skills', 'Aiming, Strength, First Aid, Carpentry, Sneaking and Scavenging, each up to level 5. They make your shots tighter, hits harder, bandages better, boards stronger, steps quieter and searches richer.'], ['📖', 'Skill books', 'Each book teaches one skill. Read it for 3 questions from your study pack. Right answers give experience, hard ones give double.'], ['🖥', 'Study desk', 'Search a desk in your base, then press E at it (or use the bag) to study any skill you want, 5 questions at a time.'], ['📝', 'Crumpled notes', 'Questions you got wrong before turn up as notes in drawers, closets and cars. Solve one for a boost to your weakest skill.'], ['🧠', 'Skills stay', 'Skills belong to the town, so a new survivor keeps everything you learned.']] });
 NEWS.unshift({ v: '35.0', date: 'December 2026', title: 'Quarantine Zone: cars, night and a fair start', tag: 'LATEST', items: [['🛡', 'A fair start', 'You now spawn somewhere quiet with no zombies nearby, and get 10 safe seconds to find cover. There are fewer zombies overall.'], ['🗺', 'A bigger town', 'New towns are more than twice as big, with more houses, roads and cars. Old saved towns keep their size.'], ['🌙', 'Day and night', 'A day lasts 20 minutes. At night you only see what your flashlight hits, zombies move faster and more of them wander in.'], ['🚗', 'Cars you can drive', 'Search a car, then press G: if the keys are there, drive it. W and S for gas and reverse, A and D to steer, Shift to brake. Run zombies over, but cars are loud, burn gas and break.'], ['⛽', 'Gas cans', 'Found in sheds and car trunks. Use one next to your car to fill it up.']] });
+NEWS.unshift({ v: '36.0', date: 'December 2026', title: 'Your topic picks count everywhere', tag: 'LATEST', items: [['🎯', 'Topics you turn off stay off', 'The Quiz Topics picker on the Game Modes screen now counts in every mode, not just Quiz Combat. Mistake Hunt, briefings, focus topics and Quarantine Zone all skip the topics you turned off.'], ['💾', 'Saved picks', 'Your topic picks are remembered the next time you open the game.']] });
 NEWS.forEach((n, i) => { if (i > 0 && n.tag === 'LATEST') n.tag = ''; });
 
 </script>
@@ -24013,6 +24014,35 @@ Zone.safeFar = function (x, y, r) { for (let k = 0; k < 40; k++) { const a = Mat
 { const _sz = Zone.stepZ; Zone.stepZ = function (dt) { const r = _sz.call(this, dt); if (this.grace > 0) { this.grace -= dt; for (const z of this.zs) if (z.st === 'chase') { z.st = 'idle'; z.wt = 2; } } return r; }; }
 { const _b = Zone.bite; Zone.bite = function (z) { if (this.grace > 0) return; return _b.call(this, z); }; }
 { const _dr = Zone.draw; Zone.draw = function () { _dr.call(this); if (this.grace > 0 && this.run && !this.panel) { const c = this.ctx, t = `SAFE FOR ${Math.ceil(this.grace)}s · FIND COVER`; c.font = 'bold 8px monospace'; const w = c.measureText(t).width; c.fillStyle = 'rgba(0,30,26,0.75)'; c.fillRect(this.VW / 2 - w / 2 - 6, 30, w + 12, 13); c.fillStyle = '#7affe8'; c.fillText(t, this.VW / 2 - w / 2, 33); } }; }
+
+</script>
+<script>/* ib:js/topics36.js */
+// =====================================================================================
+// 36.0 The quiz topic picker on the Game Modes screen now counts everywhere you play:
+// every mode, Mistake Hunt, briefings, focus topics, and Quarantine Zone. Your picks are saved.
+// Questions asked outside a game (Study hub, drills, unlocks) still use their own topics.
+// =====================================================================================
+const Topics36 = {
+  // the topics you picked, or null when everything is on
+  on() { const ids = topicIds(), c = (UI.modeCfg.chs || []).filter(n => ids.includes(n)); return c.length && c.length < ids.length ? c : null; },
+  playing() { return document.body.classList.contains('ingame') || (typeof Zone !== 'undefined' && Zone.on); },
+  limit() { return this.playing() ? this.on() : null; },
+  ok(q) { const L = this.limit(); return !L || !q || L.includes(q.ch); },
+};
+// remember your picks between visits
+{ const s = Save.data.settings || {}; if (Array.isArray(s.chs36) && s.chs36.length) UI.modeCfg.chs = s.chs36.slice(); }
+{ const _t = UI.toggleCh; UI.toggleCh = function (n) { const r = _t.call(this, n); Save.data.settings.chs36 = this.modeCfg.chs.slice(); Save.write(); return r; }; }
+// any question picked during a game stays inside your topics
+{ const _p = Quiz.pick; Quiz.pick = function (chs, diff) { const L = Topics36.limit(); if (L) { const k = chs ? chs.filter(c => L.includes(c)) : L; chs = k.length ? k : chs || L; } return _p.call(this, chs, diff); }; }
+{ const _w = Learn.wrong; Learn.wrong = function () { return _w.apply(this, arguments).filter(q => Topics36.ok(q)); }; }
+{ const _f = Learn.focus; Learn.focus = function () { const L = Topics36.limit(); if (!L) return _f.apply(this, arguments); return L.find(c => this.rate(c) < 55) || L.slice().sort((a, b) => this.rate(a) - this.rate(b))[0]; }; }
+{ const _wk = weakTopics; weakTopics = function (n = 2) { const L = Topics36.limit(); if (!L) return _wk(n); return topicScores().filter(t => L.includes(t.ch)).slice(0, n).map(t => t.ch).sort((a, b) => a - b); }; }
+// a question handed in directly (Mistake Hunt, notes) that is outside your topics gets swapped
+{ const _a = Quiz.ask; Quiz.ask = function (opts = {}) { if (opts.q && !Topics36.ok(opts.q)) { const L = Topics36.limit(); opts.q = Quiz.pick(L, opts.diff); } return _a.apply(this, arguments); }; }
+// the label now says it counts for every mode
+{ const _m = UI.modesScreen; UI.modesScreen = function () { return _m.call(this).replace('QUIZ TOPICS (Quiz Combat &amp; Bonus Round)', 'QUIZ TOPICS (every mode, Mistake Hunt and Quarantine Zone)').replace('QUIZ TOPICS (Quiz Combat & Bonus Round)', 'QUIZ TOPICS (every mode, Mistake Hunt and Quarantine Zone)'); }; }
+// Mistake Hunt builds its list as the game starts, so trim it to your topics right after
+{ const _s = UI.startMode; UI.startMode = function () { const r = _s.apply(this, arguments); const g = G; if (g && g.mh) { const L = Topics36.on(); if (L) { g.mh.queue = g.mh.queue.filter(id => { const q = QUESTIONS.find(x => x.id === id); return q && L.includes(q.ch); }); g.mh.total = g.mh.queue.length; } } return r; }; }
 
 </script>
 <script>/* ib:js/guard23.js */
