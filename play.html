@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- Deadline-Operation-1801 v31.0 - single-file build 2026-12-19 -->
-<meta name="ironbolt-build" content="56741688a44772b0eb508bb00384aceaa13583f2015b671338592a603f8e6fce">
+<!-- Deadline-Operation-1801 v31.1 - single-file build 2026-12-19 -->
+<meta name="ironbolt-build" content="ffb1defb20d7ea254b75554eb5450b5d431a4e958f6dfa80176d91b662b68766">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadline: Operation 1801</title>
@@ -7157,7 +7157,7 @@ UI.toggleMut = function (k) { const a = this.modeCfg.mutators = this.modeCfg.mut
 // POLISH: What's New newsletter, smoother camera & movement, sharper scaling,
 // lighting / shadows / vignette / color grading, and a few secrets.
 // =====================================================================================
-const GAME_VERSION = '31.0';
+const GAME_VERSION = '31.1';
 
 // ---------------- WHAT'S NEW (newsletter) ----------------
 const NEWS = [
@@ -16520,6 +16520,7 @@ NEWS.unshift({ v: '28.0', date: 'December 2026', title: 'Decks that teach', tag:
 NEWS.unshift({ v: '29.0', date: 'December 2026', title: 'Rip and tear', tag: 'LATEST', items: [['🔥', 'Glory kills', 'Badly hurt zombies glow orange and show F. Melee one to tear it apart, slow time for a moment and get a burst of health orbs.'], ['🔁', 'The kill loop', 'Glory kills drop health, chainsaw kills spray ammo, and burning kills drop armor. Orbs fly straight to you.'], ['🩸', 'Bloodier', 'Blood mist, pools under bodies, chunks that bleed as they fly and headless bodies that keep spurting.'], ['💥', 'Punchier guns', 'Hit markers on every hit (red on kills), shotguns shove you back, and heavy shots kick the camera harder.'], ['🪓', 'New melee animations', 'Every swing has a wind-up, a fast strike with a swoosh and a follow-through. Knives stab, axes chop and sledgehammers slam overhead.'], ['🔫', 'Pistols held right', 'Pistols are smaller and held out at the end of one straight arm, and the wrist flips up when you fire.'], ['🛸', 'Drone switch fixed', 'Turning off Drones in Settings now also stops the Wingman power and the Long Night Buddy Drone.']] });
 NEWS.unshift({ v: '30.0', date: 'December 2026', title: 'New guns, new look', tag: 'LATEST', items: [['🔱', 'Underwater guns redrawn', 'The Speargun, Riptide, Sonic Blaster and Mako Torpedo Launcher now have the same detailed, shaded art as every other gun: real grips, triggers, glowing parts and a spear you can see.'], ['🚀', 'Space guns redrawn', 'The Pulsar, Nova and Ion guns get white shells, glowing cores and emitter tips to match the rest of the armory.']] });
 NEWS.unshift({ v: '31.0', date: 'December 2026', title: 'Real gun parts', tag: 'LATEST', items: [['🔧', 'Upgrades look real', 'Gun upgrades now look like real parts in steel and black polymer: flash hiders, ported compensators and muzzle brakes, fluted and heavy barrels, a framed holo sight, a laser module, stippled grips and clamped spare mags.'], ['🚫', 'No more goofy bits', 'The gold bands, racing stripes, bright pull tabs and hazard paint are gone. Pistols keep a short barrel and a small compensator.'], ['🏷', 'New part names', 'Upgrade parts have real names, like Fluted Barrel, Flash Hider and Stippled Grip.']] });
+NEWS.unshift({ v: '31.1', date: 'December 2026', title: 'Smaller muzzle devices', tag: 'LATEST', items: [['🔧', 'Muzzle parts shrunk', 'Flash hiders, compensators and muzzle brakes are now small and slim, just a little thicker than the barrel, like the real thing.']] });
 NEWS.forEach((n, i) => { if (i > 0 && n.tag === 'LATEST') n.tag = ''; });
 
 </script>
@@ -23162,10 +23163,10 @@ buildUpgradedSprite = function(wid, t, hideMag) {
     if (noMuzzle) { const gh = 2 + Math.ceil(t.rec / 2); for (let j2 = 0; j2 < gh; j2++) R(mx - 7, my + 3 + j2, 2, 1, j2 % 2 ? '#1c1d1f' : '#28292c'); R(mx - 7, my + 3, 2, 1, '#4e5054'); }
     else if (hasDevice) { R(mx - 2, my - 1, 1, 3, '#363a40'); R(mx - 2, my - 1, 1, 1, '#78808a'); if (t.rec >= 3) { R(mx - 4, my - 1, 1, 3, '#363a40'); R(mx - 4, my - 1, 1, 1, '#78808a'); } }
     else {
-      const cw = kind === 'pistol' ? [0, 2, 2, 3, 3, 3][t.rec] : [0, 2, 3, 3, 4, 5][t.rec], ch = t.rec >= 5 && kind !== 'pistol' ? 5 : 3, cy = my - Math.floor((ch - 1) / 2);
-      R(end + 1, cy, cw, ch, '#25282d'); R(end + 1, cy, cw, 1, '#50565e'); R(end + 1, cy + ch - 1, cw, 1, '#16181b'); if (t.rec <= 2) for (let i = 1; i < cw; i += 2) R(end + 1 + i, cy + 1, 1, 1, '#0a0a0a');
-      if (t.rec >= 3) for (let i = 1; i < cw; i += 2) { R(end + 1 + i, cy, 1, 1, '#0a0a0a'); R(end + 1 + i, cy + ch - 1, 1, 1, '#0a0a0a'); }
-      if (t.rec >= 4) { R(end + 1 + Math.floor(cw / 2), cy - 1, 1, ch + 2, '#363a40'); R(end + 1 + Math.floor(cw / 2), cy - 1, 1, 1, '#78808a'); } if (t.rec >= 5) R(end + cw, cy + 1, 1, ch - 2, '#0a0a0a');
+      const cw = kind === 'pistol' ? [0, 1, 1, 2, 2, 2][t.rec] : [0, 2, 2, 3, 3, 3][t.rec], ch = kind === 'pistol' || t.rec < 3 ? 1 : 2, cy = my - Math.floor((ch - 1) / 2);
+      R(end + 1, cy, cw, ch, '#25282d'); R(end + 1, cy, cw, 1, '#50565e'); if (ch > 1) R(end + 1, cy + ch - 1, cw, 1, '#25282d'); else R(end + cw, cy, 1, 1, '#363a40');
+      if (t.rec >= 3 && cw > 1) R(end + 2, cy, 1, 1, '#0a0a0a');
+      
       end += cw;
     }
   }
