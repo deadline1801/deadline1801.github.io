@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="ironbolt-build" content="46e680826f4dbe088cf86b2294b4a8cf966f1ad9a9d229dfece6075ef3d6b2af">
+<meta name="ironbolt-build" content="4f4678e53ec550b68caf8ca1227d2e04e0763e981357237f967582a169bbda62">
 <!-- Deadline-Operation-1801 v37.0 - STUDY EDITION single-file build 2026-12-19 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24558,6 +24558,49 @@ const StudyRules = {
 // mode cards and the menu explain the rules
 { const _ms = UI.modesScreen; UI.modesScreen = function () { return _ms.call(this).replace(/(<h1>GAME MODES<\/h1>)/, `$1<div class="card" style="margin:6px 0 10px;border-color:#5ee0ff"><b>📐 STUDY RULES · ON IN EVERY MODE</b><br>🔫 Spare ammo only comes from right answers. 🩸 You start with one magazine per gun. ⏰ Every question has a clock: run out and it hurts. 🧠 Every 5 in a row sets off a BRAIN SURGE.</div>`); }; }
 { const st = document.createElement('style'); st.textContent = `#sted .se-clock{height:4px;background:#1a2433;border-radius:2px;margin:4px 0 2px;overflow:hidden}#sted .se-clock i{display:block;height:100%;width:100%;background:#5ee0ff;transition:width .1s linear}#sted .se-clock.low i{background:#ff5a4a}`; document.head.appendChild(st); }
+
+</script>
+<script>/* ib:js/sted4.js */
+// =====================================================================
+// DEADLINE: STUDY EDITION, part 4: its own look (Study build only).
+//  IN GAME  - "Night Ink" color grade: cool ink-blue shadows, cyan highlights, a faint
+//             graph-paper grid over the world and a soft vignette. The canvas HUD is recolored
+//             to the Study palette. Surge pips (5 = BRAIN SURGE) sit in the Live Intel panel.
+//  MENUS    - a lab-notebook style: typewriter body text, a red margin line, highlighter headings.
+// =====================================================================
+{ const _dl = drawLowRes;
+  drawLowRes = function (c) {
+    _dl.apply(this, arguments);
+    try {
+      const W = c.canvas.width, H = c.canvas.height, t = performance.now() / 1000; c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
+      c.globalCompositeOperation = 'soft-light'; c.fillStyle = 'rgba(30,70,170,0.55)'; c.fillRect(0, 0, W, H);
+      c.globalCompositeOperation = 'screen'; c.fillStyle = 'rgba(20,60,80,0.10)'; c.fillRect(0, 0, W, H);
+      c.globalCompositeOperation = 'source-over';
+      const gs = Math.round(H / 22); c.strokeStyle = 'rgba(140,210,255,0.045)'; c.lineWidth = 1; c.beginPath();
+      for (let x = (t * 6) % gs; x < W; x += gs) { c.moveTo(x | 0, 0); c.lineTo(x | 0, H); } for (let y = 0; y < H; y += gs) { c.moveTo(0, y | 0); c.lineTo(W, y | 0); } c.stroke();
+      const rg = c.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.75); rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(1, 'rgba(2,6,18,0.55)'); c.fillStyle = rg; c.fillRect(0, 0, W, H);
+      if (StudyEd.state === 'fb' && StudyEd.t < 0.35) { const a = (0.35 - StudyEd.t) * 0.5; c.fillStyle = StudyEd.el.className === 'bad' ? `rgba(255,60,60,${a})` : `rgba(94,224,255,${a})`; c.fillRect(0, 0, W, H); }
+      c.restore();
+    } catch (e) { }
+  };
+}
+{ const _dh = drawHUD;
+  drawHUD = function (c) { c.save(); c.filter = 'hue-rotate(105deg) saturate(1.1)'; try { _dh.apply(this, arguments); } finally { c.filter = 'none'; c.restore(); } };
+}
+// surge pips in the Live Intel header
+{ const _h = StudyEd.hud; StudyEd.hud = function () { _h.call(this); if (!this.el) return; const n = this.streak % 5, s = this.el.querySelector('.se-streak');
+  s.innerHTML = `<span class="se-pips">${[0, 1, 2, 3, 4].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span> ${this.streak >= 2 ? '🔥 x' + this.streak : 'SURGE'}`; }; }
+{ const st = document.createElement('style'); st.textContent = `
+#sted{font-family:Consolas,'Cascadia Mono','Courier New',monospace;background:linear-gradient(180deg,rgba(8,14,30,.94),rgba(4,8,18,.94));border:1px solid #2f5d8a;border-left:4px solid #ff6a5a;border-radius:4px 12px 12px 4px;box-shadow:0 8px 30px #000c,inset 0 0 0 1px rgba(94,224,255,.08)}
+#sted .se-q{font-family:Oxanium,'Segoe UI',sans-serif;font-size:17px;color:#eaf6ff}
+#sted .se-a button{border-radius:3px;border-style:dashed}
+#sted .se-pips{display:inline-flex;gap:3px;vertical-align:middle}#sted .se-pips i{width:9px;height:9px;border-radius:50%;border:1px solid #5ee0ff;display:inline-block}#sted .se-pips i.on{background:#5ee0ff;box-shadow:0 0 6px #5ee0ff}
+#ui main{font-family:Consolas,'Cascadia Mono','Courier New',monospace;background-image:linear-gradient(90deg,transparent 30px,rgba(255,106,90,.22) 30px,rgba(255,106,90,.22) 32px,transparent 32px);padding-left:46px!important}
+#ui main h1,#ui main h2,#ui main h3,#ui .btn,#ui .navbtn{font-family:Oxanium,'Segoe UI',sans-serif}
+#ui main h1,#ui main h2{display:inline-block;background:linear-gradient(180deg,transparent 58%,rgba(255,210,63,.28) 58%,rgba(255,210,63,.28) 92%,transparent 92%);padding:0 6px}
+#ui main .card{border-style:dashed!important;border-radius:4px 12px 4px 12px!important}
+#ui .navbtn.on{background:linear-gradient(180deg,transparent 55%,rgba(255,210,63,.25) 55%)!important;border-color:transparent!important}
+#overlay .modal8,#overlay > div{border-radius:4px 16px 4px 16px}`; document.head.appendChild(st); }
 
 </script>
 </body>
