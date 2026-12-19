@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- Deadline-Operation-1801 v30.0 - single-file build 2026-12-19 -->
-<meta name="ironbolt-build" content="d01c8e4ef20d0f98c0683f39da2e622072ec62d166adc274cd1efa48651264dc">
+<!-- Deadline-Operation-1801 v31.0 - single-file build 2026-12-19 -->
+<meta name="ironbolt-build" content="56741688a44772b0eb508bb00384aceaa13583f2015b671338592a603f8e6fce">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadline: Operation 1801</title>
@@ -7157,7 +7157,7 @@ UI.toggleMut = function (k) { const a = this.modeCfg.mutators = this.modeCfg.mut
 // POLISH: What's New newsletter, smoother camera & movement, sharper scaling,
 // lighting / shadows / vignette / color grading, and a few secrets.
 // =====================================================================================
-const GAME_VERSION = '30.0';
+const GAME_VERSION = '31.0';
 
 // ---------------- WHAT'S NEW (newsletter) ----------------
 const NEWS = [
@@ -16519,6 +16519,7 @@ NEWS.unshift({ v: '27.0', date: 'December 2026', title: 'Study smarter', tag: 'L
 NEWS.unshift({ v: '28.0', date: 'December 2026', title: 'Decks that teach', tag: 'LATEST', items: [['💡', 'Hints and steps in your decks', 'Add H: for a hint, S: for each step of the work and D: for difficulty (1, 2 or 3). Long names like Hint: and Step: work too.'], ['📘', 'Topic lessons', 'Under a # Topic line, add Idea:, Example:, steps and Tip:. Your lesson shows before study modes and as the second hint.'], ['🤖', 'Hints made for you', 'Questions with no hint get a simple one made from the answer, so hints always work.'], ['✎', 'Make it teach better', 'The deck preview shows what players will get and tips to improve your deck. Spreadsheet (CSV) decks get hint, steps and difficulty columns.']] });
 NEWS.unshift({ v: '29.0', date: 'December 2026', title: 'Rip and tear', tag: 'LATEST', items: [['🔥', 'Glory kills', 'Badly hurt zombies glow orange and show F. Melee one to tear it apart, slow time for a moment and get a burst of health orbs.'], ['🔁', 'The kill loop', 'Glory kills drop health, chainsaw kills spray ammo, and burning kills drop armor. Orbs fly straight to you.'], ['🩸', 'Bloodier', 'Blood mist, pools under bodies, chunks that bleed as they fly and headless bodies that keep spurting.'], ['💥', 'Punchier guns', 'Hit markers on every hit (red on kills), shotguns shove you back, and heavy shots kick the camera harder.'], ['🪓', 'New melee animations', 'Every swing has a wind-up, a fast strike with a swoosh and a follow-through. Knives stab, axes chop and sledgehammers slam overhead.'], ['🔫', 'Pistols held right', 'Pistols are smaller and held out at the end of one straight arm, and the wrist flips up when you fire.'], ['🛸', 'Drone switch fixed', 'Turning off Drones in Settings now also stops the Wingman power and the Long Night Buddy Drone.']] });
 NEWS.unshift({ v: '30.0', date: 'December 2026', title: 'New guns, new look', tag: 'LATEST', items: [['🔱', 'Underwater guns redrawn', 'The Speargun, Riptide, Sonic Blaster and Mako Torpedo Launcher now have the same detailed, shaded art as every other gun: real grips, triggers, glowing parts and a spear you can see.'], ['🚀', 'Space guns redrawn', 'The Pulsar, Nova and Ion guns get white shells, glowing cores and emitter tips to match the rest of the armory.']] });
+NEWS.unshift({ v: '31.0', date: 'December 2026', title: 'Real gun parts', tag: 'LATEST', items: [['🔧', 'Upgrades look real', 'Gun upgrades now look like real parts in steel and black polymer: flash hiders, ported compensators and muzzle brakes, fluted and heavy barrels, a framed holo sight, a laser module, stippled grips and clamped spare mags.'], ['🚫', 'No more goofy bits', 'The gold bands, racing stripes, bright pull tabs and hazard paint are gone. Pistols keep a short barrel and a small compensator.'], ['🏷', 'New part names', 'Upgrade parts have real names, like Fluted Barrel, Flash Hider and Stippled Grip.']] });
 NEWS.forEach((n, i) => { if (i > 0 && n.tag === 'LATEST') n.tag = ''; });
 
 </script>
@@ -23124,6 +23125,121 @@ const Guns30 = {};
   // the art studio clears the cache; put ours back after it does
   if (typeof window.studioArtSwap === 'function') { const _sw = window.studioArtSwap; window.studioArtSwap = function () { const r = _sw.apply(this, arguments); Guns30.install(); return r; }; }
 }
+
+</script>
+<script>/* ib:js/upg31.js */
+// =====================================================================================
+// 31.0 Upgrades look like real gun parts: steel and polymer tones, real muzzle devices, a framed
+// holo sight, stippled grips. No gold bars, racing stripes or bright pull tabs.
+// =====================================================================================
+buildUpgradedSprite = function(wid, t, hideMag) {
+  const stock = _baseWeaponSprite(wid); const removable = stock.mag && !['grip', 'tube'].includes(stock.mag.t) && !stock.mag.none; const replaceMag = removable && (t.mag > 0 || hideMag);
+  const base = replaceMag ? _baseWeaponSprite(wid, { noMag: true }) : stock; const bc = base.c; const bw = bc.width, bh = bc.height; const MG = stock.mag;
+  const bd = bc.getContext('2d').getImageData(0, 0, bw, bh).data; const op = (x, y) => x >= 0 && y >= 0 && x < bw && y < bh && bd[(y * bw + x) * 4 + 3] > 0;
+  const PL = 4, PT = 6, PR = 16, PB = 10; const c = document.createElement('canvas'); c.width = bw + PL + PR; c.height = bh + PT + PB; const x = c.getContext('2d');
+  x.drawImage(bc, PL, PT);
+  const R = (px, py, pw, ph, col) => { x.fillStyle = col; x.fillRect(PL + px, PT + py, pw, ph); };
+  // ---- geometry from the base sprite
+  let mx = 0; for (let i = bw - 1; i >= 0 && !mx; i--) for (let j = 0; j < bh; j++) if (op(i, j)) { mx = i; break; }
+  let rows = []; for (let j = 0; j < bh; j++) if (op(mx, j)) rows.push(j); const my = rows.length ? rows[Math.floor((rows.length - 1) / 2)] : base.gy;
+  const top = (i) => { for (let j = 0; j < bh; j++) if (op(i, j)) return j; return -1; };
+  const bottom = (i) => { for (let j = bh - 1; j >= 0; j--) if (op(i, j)) return j; return -1; };
+  const hasScope = (() => { for (let i = 0; i < bw; i++) if (op(i, 0) || op(i, 1) || op(i, 2)) return true; return false; })();
+  let oc = base.gx + 1, ot = bh; for (let i = base.gx; i <= Math.min(mx - 4, base.gx + 9); i++) { const tp = top(i); if (tp >= 0 && tp < ot) { ot = tp; oc = i; } }
+  const kind = WEAPONS[wid].art.kind; const explosive = !!WEAPONS[wid].blast;
+
+  const art = WEAPONS[wid].art; const noMuzzle = ['tube', 'launcher', 'flamer', 'xbow', 'minigun'].includes(kind); const hasDevice = !!(art.supp || art.brake);
+  // ---- Match-Grade Barrel
+  const ext = noMuzzle || art.supp ? 0 : kind === 'pistol' ? [0, 1, 1, 2, 2, 2][t.dmg] : [0, 2, 3, 4, 5, 6][t.dmg];
+  if (ext) { R(mx + 1, my, ext, t.dmg >= 4 ? 2 : 1, '#2a2d31'); R(mx + 1, my, ext, 1, '#50565e'); if (t.dmg >= 4) R(mx + 1, my + 1, ext, 1, '#1b1d20'); }
+  if (t.dmg >= 2 && !noMuzzle) { R(mx - 5, my - 1, 6, 1, '#3c3c40'); for (let i = 0; i < 6; i += 2) R(mx - 5 + i, my - 1, 1, 1, '#121214'); }
+  if (noMuzzle && t.dmg) { const rw = 3 + t.dmg * 2, rx = Math.max(base.gx, mx - rw - 6), ry = Math.max(0, top(rx + 2) - 1); R(rx, ry, rw, 1, '#28292c'); for (let k = 0; k < rw; k += 2) R(rx + k, ry, 1, 1, '#4e5054'); }
+  if (t.dmg >= 4 && !noMuzzle) { R(mx - 1, my - 1, 1, 3, '#1b1d20'); R(mx - 1, my - 1, 1, 1, '#50565e'); }
+  if (t.dmg >= 5 && ext) { R(mx + ext, my, 1, 1, '#0a0a0a'); R(mx + 2, my, 1, 1, '#78808a'); }
+  let end = mx + ext;
+  // ---- Compensator (guns with a suppressor/brake get it reinforced instead; launchers get a front grip)
+  if (t.rec) {
+    if (noMuzzle) { const gh = 2 + Math.ceil(t.rec / 2); for (let j2 = 0; j2 < gh; j2++) R(mx - 7, my + 3 + j2, 2, 1, j2 % 2 ? '#1c1d1f' : '#28292c'); R(mx - 7, my + 3, 2, 1, '#4e5054'); }
+    else if (hasDevice) { R(mx - 2, my - 1, 1, 3, '#363a40'); R(mx - 2, my - 1, 1, 1, '#78808a'); if (t.rec >= 3) { R(mx - 4, my - 1, 1, 3, '#363a40'); R(mx - 4, my - 1, 1, 1, '#78808a'); } }
+    else {
+      const cw = kind === 'pistol' ? [0, 2, 2, 3, 3, 3][t.rec] : [0, 2, 3, 3, 4, 5][t.rec], ch = t.rec >= 5 && kind !== 'pistol' ? 5 : 3, cy = my - Math.floor((ch - 1) / 2);
+      R(end + 1, cy, cw, ch, '#25282d'); R(end + 1, cy, cw, 1, '#50565e'); R(end + 1, cy + ch - 1, cw, 1, '#16181b'); if (t.rec <= 2) for (let i = 1; i < cw; i += 2) R(end + 1 + i, cy + 1, 1, 1, '#0a0a0a');
+      if (t.rec >= 3) for (let i = 1; i < cw; i += 2) { R(end + 1 + i, cy, 1, 1, '#0a0a0a'); R(end + 1 + i, cy + ch - 1, 1, 1, '#0a0a0a'); }
+      if (t.rec >= 4) { R(end + 1 + Math.floor(cw / 2), cy - 1, 1, ch + 2, '#363a40'); R(end + 1 + Math.floor(cw / 2), cy - 1, 1, 1, '#78808a'); } if (t.rec >= 5) R(end + cw, cy + 1, 1, ch - 2, '#0a0a0a');
+      end += cw;
+    }
+  }
+  // ---- HE payload
+  if (explosive && t.exp) {
+    const n = 2 + t.exp * 2; const y0 = base.gy - 1;
+    for (let i = 0; i < Math.min(n, 4); i++) { const px = base.gx + 1 + i; if (op(px, y0)) R(px, y0, 1, 1, '#5a6a3a'); } if (t.exp >= 4 && op(base.gx + 6, y0)) R(base.gx + 6, y0, 2, 1, '#c9a23a');
+    if (t.exp >= 3) { R(end + 1, my - 1, 2, 3, '#4a5a30'); R(end + 1, my - 1, 2, 1, '#6a7a48'); R(end + 3, my, 1, 1, t.exp >= 5 ? '#b87333' : '#3a4a22'); end += 3; }
+  }
+  // ---- Extended Magazine: REPLACES the stock mag with a bigger one in the same style
+  const m = MG; const mcol = m.col || '#38383c', mHi = shade(mcol, 22), mLo = shade(mcol, -28); let magBot = m.y + m.h - 1, magX = m.x, magW = m.w;
+  const plate = (px, py, pw) => { if (t.mag >= 2) { R(px, py, pw, 1, mLo); R(px - 1, py, 1, 1, mLo); } };
+  if (t.mag && !(hideMag && removable)) {
+    const e = [0, 2, 3, 4, 5, 6][t.mag];
+    switch (m.t) {
+      case 'box':
+        if (t.mag >= 5) { R(m.x - 1, m.y, m.w + 3, 6, mcol); R(m.x, m.y + 1, m.w + 1, 4, mLo); R(m.x + 1, m.y + 2, 2, 2, mcol); R(m.x + 1, m.y + 2, 1, 1, mHi); R(m.x - 1, m.y, 1, 6, mHi); magBot = m.y + 5; magW = m.w + 3; magX = m.x - 1; }
+        else { R(m.x, m.y, m.w, m.h + e, mcol); R(m.x, m.y, 1, m.h + e, mHi); plate(m.x, m.y + m.h + e - 1, m.w); magBot = m.y + m.h + e - 1; }
+        break;
+      case 'curve':
+        if (t.mag >= 5) { R(m.x - 1, m.y, 6, 6, mcol); R(m.x, m.y + 1, 4, 4, mLo); R(m.x + 2, m.y + 2, 2, 2, mcol); R(m.x + 2, m.y + 2, 1, 1, mHi); magBot = m.y + 5; magW = 6; magX = m.x - 1; }
+        else { const len = m.h + e; for (let i = 0; i < len; i++) R(m.x + Math.floor(i / 3), m.y + i, 2, 1, i === len - 1 && t.mag >= 2 ? mLo : (i % 3 === 0 ? mHi : mcol)); magBot = m.y + len - 1; magW = 2 + Math.floor(len / 3); }
+        break;
+      case 'drum': case 'cyl': {
+        const sz = m.w + Math.ceil(t.mag / 2); const hh = m.t === 'cyl' ? m.h + Math.floor(t.mag / 2) : sz;
+        R(m.x, m.y, sz, hh, mcol); R(m.x + 1, m.y + 1, sz - 2, hh - 2, mLo); R(m.x + 1, m.y + 1, 1, 1, mHi); if (t.mag >= 3) R(m.x + Math.floor(sz / 2), m.y + Math.floor(hh / 2), 1, 1, mHi);
+        magBot = m.y + hh - 1; magW = sz; break; }
+      case 'ammobox': { const w2 = m.w + (t.mag >= 4 ? 2 : 0), h2 = m.h + Math.ceil(e / 2); R(m.x, m.y, w2, h2, mcol); R(m.x, m.y, w2, 1, mHi); for (let i = 0; i < w2; i += 2) R(m.x + i, m.y - 1, 1, 1, '#9a7a3a'); if (t.mag >= 3) R(m.x + 1, m.y + 2, w2 - 2, 1, mLo); magBot = m.y + h2 - 1; magW = w2; break; }
+      case 'tank': { const w2 = m.w + Math.ceil(t.mag / 2), h2 = m.h + Math.floor(t.mag / 2); R(m.x, m.y, w2, h2, mcol); R(m.x + 1, m.y + 1, w2 - 2, h2 - 2, shade(mcol, 30)); R(m.x, m.y, w2, 1, mHi); if (t.mag >= 3) R(m.x + 2, m.y, 1, h2, mLo); magBot = m.y + h2 - 1; magW = w2; break; }
+      case 'cell': { const w2 = m.w + t.mag; R(m.x, m.y, w2, m.h, mcol); R(m.x, m.y, w2, 1, mHi); for (let i = 1; i < w2; i += 2) R(m.x + i, m.y + m.h - 1, 1, 1, mLo); magW = w2; break; }
+      case 'grip': // pistols: the extended mag sticks out of the bottom of the grip
+        R(m.x, m.y + m.h, m.w, e, '#1c1d1f'); R(m.x, m.y + m.h, 1, e, '#38393d'); R(m.x + m.w - 1, m.y + m.h, 1, e, '#121314'); plate(m.x, m.y + m.h + e - 1, m.w); magBot = m.y + m.h + e - 1; break;
+      case 'tube': // tube-fed shotguns: side-saddle shell carrier on the receiver
+        { const n2 = Math.min(4, t.mag); R(5, 4, n2 * 2 + 1, 4, '#1c1d1f'); for (let i = 0; i < n2; i++) { R(6 + i * 2, 5, 1, 2, '#8a2420'); R(6 + i * 2, 7, 1, 1, '#b8903a'); } } break;
+    }
+  }
+  // ---- Speed Loader: pull tab on the mag, then a second mag taped alongside
+  const stickMag = m.t === 'box' || m.t === 'curve';
+  if (t.rel && !(hideMag && removable)) {
+    const col = '#28292c';
+    if (t.rel >= 3 && stickMag && t.mag < 5) { const len = magBot - m.y + 1; const ox = magX + magW; R(ox, m.y + 1, 2, len - 1, mLo); R(ox, m.y + 1, 2, 1, mHi); R(magX, m.y + 2, magW + 2, 1, '#363a40'); if (t.rel >= 4) R(magX, m.y + Math.min(len - 2, 5), magW + 2, 1, '#363a40'); }
+    if (m.t === 'tube') R(14, 8, t.rel >= 2 ? 2 : 1, 2, col);
+    else R(magX + Math.floor(magW / 2), magBot + 1, t.rel >= 2 ? 2 : 1, t.rel >= 2 ? 2 : 1, col);
+  }
+  // ---- Laser sight (+ holo optic)
+  if (t.acc) {
+    const lx = Math.max(base.gx + 3, mx - 8); const ly = my + (kind === 'pistol' ? 1 : 2);
+    R(lx, ly, 4, 2, '#1c1d1f'); R(lx, ly, 4, 1, '#38393d'); R(lx + 1, ly + 1, 1, 1, '#4e5054'); R(lx + 4, ly, 1, 2, '#121314'); R(lx + 4, ly + 1, 1, 1, t.acc >= 5 ? '#3f9' : '#e33');
+    if (t.acc >= 3 && !hasScope) { const y = ot - 3; R(oc, y + 2, 6, 1, '#28292c'); R(oc, y - 1, 1, 3, '#1c1d1f'); R(oc + 1, y - 1, 4, 1, '#38393d'); R(oc + 5, y - 1, 1, 3, '#1c1d1f'); R(oc + 1, y, 4, 2, 'rgba(90,184,255,0.35)'); R(oc + 3, y + 1, 1, 1, t.acc >= 5 ? '#3f9' : '#f33'); }
+  }
+  // ---- Tuned trigger (+ racing stripe)
+  if (t.rof) {
+    R(base.gx + 1, base.gy + 1, 1, 2, '#9aa2aa');
+    if (t.rof >= 3) { for (let j2 = base.gy + 2; j2 < bh; j2 += 2) for (let i = base.gx - 3; i <= base.gx + 2; i += 2) if (op(i, j2) && op(i, j2 - 1)) R(i, j2, 1, 1, '#0c0c0e'); } if (t.rof >= 5) R(base.gx + 2, base.gy + 1, 1, 1, '#9aa2aa');
+  }
+  // ---- Masterwork trim
+  if (t.total >= 20) { for (let i = Math.max(0, base.gx - 2); i <= Math.min(mx - 6, base.gx + 6); i += 3) { const tp = top(i); if (tp >= 0) R(i, tp, 1, 1, '#8a929c'); } }
+
+  // ---- crop to content
+  const d = x.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
+  for (let j = 0; j < c.height; j++) for (let i = 0; i < c.width; i++) if (d[(j * c.width + i) * 4 + 3] > 0) { if (i < x0) x0 = i; if (j < y0) y0 = j; if (i > x1) x1 = i; if (j > y1) y1 = j; }
+  const out = document.createElement('canvas'); out.width = x1 - x0 + 1; out.height = y1 - y0 + 1; out.getContext('2d').drawImage(c, -x0, -y0);
+  return { c: out, gx: base.gx + PL - x0, gy: base.gy + PT - y0, len: base.len + (end - mx), ext: end - mx, laser: t.acc, tiers: t };
+};
+for (const k in upgSpriteCache) delete upgSpriteCache[k];
+Object.assign(GUN_PARTS, {
+  dmg: ['Match-Grade Barrel', 'Fluted Barrel', 'Long Barrel', 'Heavy Barrel', 'Precision Barrel'],
+  mag: ['Mag Extension', 'Extended Baseplate', 'Long Mag', 'Extra-Long Mag', 'Drum Magazine'],
+  rel: ['Pull Tab', 'Ranger Plate', 'Coupled Mags', 'Clamped Mags', 'Competition Mags'],
+  rec: ['Flash Hider', 'Compensator', 'Ported Compensator', 'Heavy Compensator', 'Muzzle Brake'],
+  acc: ['Laser Module', 'Stronger Laser', 'Holo Sight', 'Long-Range Laser', 'Green Laser'],
+  rof: ['Polished Trigger', 'Flat Trigger', 'Stippled Grip', 'Stippled Grip+', 'Competition Trigger'],
+  exp: ['Olive Band', 'Marked Rounds', 'Warhead Tip', 'Stenciled Rounds', 'Copper Warhead'],
+});
 
 </script>
 <script>/* ib:js/guard23.js */
