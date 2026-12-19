@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- Deadline-Operation-1801 v33.0 - single-file build 2026-12-19 -->
-<meta name="ironbolt-build" content="492c14695159e4488a516349e6b4614a41c4afad01153018f82a42646e505fc3">
+<!-- Deadline-Operation-1801 v34.0 - single-file build 2026-12-19 -->
+<meta name="ironbolt-build" content="fc1e6740123684544aa75cd0ba819ca612b053e03340da0d0f4863825e857687">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadline: Operation 1801</title>
@@ -1280,6 +1280,11 @@ h3[id^="msec"]{scroll-margin-top:150px}
 .z32-it{cursor:pointer}.z32-it:hover{border-color:#7affe8;background:#1a261d}
 .z32-it i,.z32-it2 i{width:10px;height:10px;border-radius:2px;flex:none}.z32-it span,.z32-it2 span{flex:1}.z32-it em{font-style:normal;color:#7a8a7a;font-size:11px}.z32-it small,.z32-it2 small{color:#8a9a8a}
 .z33-st{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.z33-st span{background:#151c16;border:1px solid #263226;border-radius:5px;padding:3px 7px;font-size:12px}.z33-st span.bad{border-color:#7a2a2a;color:#ff9a8a}
+body.z34q #quiz,body.z34q .chal25{z-index:9600!important}body.z34q .z32{cursor:default}
+.z34-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.z34-sk{display:flex;flex-direction:column;gap:3px;text-align:left;background:#151c16;border:1px solid #263226;border-radius:8px;padding:9px;color:#e0e8dc;font:inherit;cursor:pointer}.z34-sk:hover{border-color:#7affe8;background:#1a261d}
+.z34-sk span{font-size:12px;color:#9aaa9a}.z34-sk small{font-size:11px;color:#8a9a8a;line-height:1.3}.z34-sk i{display:block;height:4px;background:#0c120d;border-radius:2px;overflow:hidden}.z34-sk u{display:block;height:100%;background:#7affe8}
+.z34-mini{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.z34-mini span{font-size:11px;background:#101a1c;border:1px solid #1f3a3a;border-radius:5px;padding:2px 6px;color:#bfe}.z34-mini b{color:#7affe8}
 
 </style>
 </head>
@@ -7172,7 +7177,7 @@ UI.toggleMut = function (k) { const a = this.modeCfg.mutators = this.modeCfg.mut
 // POLISH: What's New newsletter, smoother camera & movement, sharper scaling,
 // lighting / shadows / vignette / color grading, and a few secrets.
 // =====================================================================================
-const GAME_VERSION = '33.0';
+const GAME_VERSION = '34.0';
 
 // ---------------- WHAT'S NEW (newsletter) ----------------
 const NEWS = [
@@ -16538,6 +16543,7 @@ NEWS.unshift({ v: '31.0', date: 'December 2026', title: 'Real gun parts', tag: '
 NEWS.unshift({ v: '31.1', date: 'December 2026', title: 'Smaller muzzle devices', tag: 'LATEST', items: [['🔧', 'Muzzle parts shrunk', 'Flash hiders, compensators and muzzle brakes are now small and slim, just a little thicker than the barrel, like the real thing.']] });
 NEWS.unshift({ v: '32.0', date: 'December 2026', title: 'Quarantine Zone', tag: 'LATEST', items: [['🏚', 'New mode: Quarantine Zone', 'A top-down survival town (Game Modes, Zombie Modes). Search houses, fridges, closets, sheds and car trunks for gear, food, medicine and guns.'], ['💾', 'A town that remembers', 'What you loot, the doors you open, the doors zombies break and the zombies you kill all stay that way, even after you close the game.'], ['👂', 'Noise and sight', 'Gunshots pull in zombies from far away. Running is loud, sneaking is quiet. Zombies only see what is in front of them, and you only see what your survivor can see.'], ['🪦', 'Death', 'When you die the town stays. Your body keeps your gear, and a new survivor can go and get it back.'], ['🧭', 'Coming next', 'Step 2 adds hunger, thirst, wounds and barricades. Step 3 adds skills you level up by studying.']] });
 NEWS.unshift({ v: '33.0', date: 'December 2026', title: 'Quarantine Zone: staying alive', tag: 'LATEST', items: [['🍖', 'Hunger and thirst', 'They drain over time, faster when you run. Eat and drink from your bag (Tab) or start losing health.'], ['🩸', 'Wounds', 'Zombie hits leave scratches, deep cuts or bites that bleed until you bandage them (H). Rip bedsheets into bandages.'], ['🦠', 'Infection', 'Bites can get infected. Find antibiotics before the fever takes you, or your survivor gets back up as one of them.'], ['🪟', 'Windows and barricades', 'Zombies now smash windows and climb in. Board up windows and doors with a hammer, planks and nails (B). Hit the boards to pry them off.'], ['🏠', 'Your base', 'Claim a house from your bag. Resting there heals you when you are fed, nothing spawns inside, and new survivors start there.']] });
+NEWS.unshift({ v: '34.0', date: 'December 2026', title: 'Quarantine Zone: study to survive', tag: 'LATEST', items: [['📈', 'Six skills', 'Aiming, Strength, First Aid, Carpentry, Sneaking and Scavenging, each up to level 5. They make your shots tighter, hits harder, bandages better, boards stronger, steps quieter and searches richer.'], ['📖', 'Skill books', 'Each book teaches one skill. Read it for 3 questions from your study pack. Right answers give experience, hard ones give double.'], ['🖥', 'Study desk', 'Search a desk in your base, then press E at it (or use the bag) to study any skill you want, 5 questions at a time.'], ['📝', 'Crumpled notes', 'Questions you got wrong before turn up as notes in drawers, closets and cars. Solve one for a boost to your weakest skill.'], ['🧠', 'Skills stay', 'Skills belong to the town, so a new survivor keeps everything you learned.']] });
 NEWS.forEach((n, i) => { if (i > 0 && n.tag === 'LATEST') n.tag = ''; });
 
 </script>
@@ -23778,6 +23784,111 @@ Zone.claim = function () { const h = this.houseAt(this.pl.x, this.pl.y); if (!h)
 }; }
 // the menu lists the new keys
 { const _mn = Zone.menu; Zone.menu = function () { _mn.call(this); const k = this.ui.querySelector('.z32-keys'); if (k) k.insertAdjacentHTML('beforeend', ' · <b>B</b> board up · <b>Tab</b> bag: eat, drink, bandage, claim a base'); const h = this.ui.querySelector('.z32-menu h4'); if (h) h.textContent = 'A TOP-DOWN SURVIVAL TOWN · STEP 2'; }; }
+
+</script>
+<script>/* ib:js/zone34.js */
+// =====================================================================================
+// 34.0 QUARANTINE ZONE step 3: skills you level up by studying.
+//   Six skills, each 0-5: Aiming, Strength, First Aid, Carpentry, Sneaking, Scavenging.
+//   Read skill books you find, or study at your base: answer questions from your study pack.
+//   Right answers give that skill experience (hard ones give more). Wrong ones show the steps.
+//   Questions you got wrong before turn up as notes in drawers and cars. Solve them for a bonus.
+//   Skills belong to the town, so what you learn is never lost when a survivor dies.
+//   No study pack on? You get quick skill challenges instead.
+// =====================================================================================
+Zone.SK = {
+  aim: { n: 'Aiming', i: '🎯', d: 'Tighter shots, more damage, faster reloads' },
+  str: { n: 'Strength', i: '💪', d: 'Harder melee hits and quicker shoves' },
+  med: { n: 'First Aid', i: '🩹', d: 'Bandages heal more, wounds bleed less, infection slows' },
+  carp: { n: 'Carpentry', i: '🔨', d: 'Board up faster with stronger boards' },
+  sneak: { n: 'Sneaking', i: '👣', d: 'Quieter footsteps' },
+  scav: { n: 'Scavenging', i: '🔍', d: 'Search faster and find extra items' },
+};
+Zone.SKNEED = [0, 3, 7, 12, 18, 25];
+Zone.IT.note = { n: 'Crumpled Note', w: 0.01, c: '#e8e0c0' };
+Zone.sk = function (k) { const S = this.Sv; if (!S) return 0; const x = (S.sk || {})[k] || 0; let L = 0; for (let i = 1; i < this.SKNEED.length; i++) if (x >= this.SKNEED[i]) L = i; return L; };
+Zone.gain = function (k, n) {
+  const S = this.Sv; S.sk = S.sk || {}; const before = this.sk(k); S.sk[k] = (S.sk[k] || 0) + n; const after = this.sk(k);
+  if (after > before) { Audio.play('levelup', 0.6); this.say(`${this.SK[k].n} is now level ${after}!`, '#7affe8'); this.lvlUp = { k, t: 2.5 }; }
+};
+// ---------------- studying ----------------
+Zone.study = function (k, n, title, then) {
+  if (!this.SK[k]) k = Object.keys(this.SK)[Math.floor(Math.random() * 6)];
+  this.panel = 'quiz'; this.ui.innerHTML = ''; document.body.classList.add('z34q'); let i = 0, right = 0, xp = 0;
+  const next = () => {
+    if (i >= n || !this.on) { document.body.classList.remove('z34q'); this.panel = null; this.last = performance.now(); this.mouse.down = false; this.say(`Studied ${this.SK[k].n}: ${right} of ${n} right, +${xp} experience.`, right ? '#8f8' : '#fc8'); this.save(); if (then) then(right); return; }
+    i++; let qd = 2;
+    Quiz.ask({ title: `${title} · ${i} of ${n}`, subtitle: `${this.SK[k].i} ${this.SK[k].n}: right answers give experience`, reward: `+${this.SK[k].n} experience`, diff: [1, 3],
+      onResult: (ok, q) => { if (q && q.d) qd = q.d; if (ok) { right++; const g = qd >= 3 ? 2 : 1; xp += g; this.gain(k, g); } },
+      onClose: () => setTimeout(next, 60) });
+  };
+  next();
+};
+Zone.readNote = function (s) {
+  const q0 = QUESTIONS.find(q => q.id === s.q); this.remove(s); if (!q0) { this.gain(this.lowest(), 1); this.say('The note was hard to read, but you learned something.', '#8f8'); return; }
+  this.panel = 'quiz'; this.ui.innerHTML = ''; document.body.classList.add('z34q'); let got = false;
+  Quiz.ask({ q: Deck.materialize(q0), title: 'A CRUMPLED NOTE', subtitle: 'Someone wrote down a question you missed before. Solve it.', reward: '+2 experience in your weakest skill', diff: [1, 3],
+    onResult: ok => { got = ok; }, onClose: () => setTimeout(() => { document.body.classList.remove('z34q'); this.panel = null; this.last = performance.now(); const k = this.lowest(); if (got) { this.gain(k, 2); this.say(`Solved the note. +2 ${this.SK[k].n}.`, '#8f8'); } else this.say('Not this time. The note will turn up again.', '#fc8'); this.save(); }, 60) });
+};
+Zone.lowest = function () { const ks = Object.keys(this.SK); return ks.sort((a, b) => ((this.Sv.sk || {})[a] || 0) - ((this.Sv.sk || {})[b] || 0))[0]; };
+Zone.skillPick = function (title, n, then) {
+  this.panel = 'pick'; const S = this.Sv; S.sk = S.sk || {};
+  this.ui.innerHTML = `<div class="z32-box z34"><h4>STUDY</h4><h1>${title}</h1><p class="z32-dim">Pick a skill. You get ${n} questions from your study pack${QUESTIONS.length ? '' : ' (no pack is on, so these are quick skill challenges)'}. Right answers give experience. Hard ones give double.</p><div class="z34-grid">${Object.entries(this.SK).map(([k, s]) => { const L = this.sk(k), x = S.sk[k] || 0, a = this.SKNEED[L], b = this.SKNEED[L + 1]; return `<button class="z34-sk" data-k="${k}"><b>${s.i} ${s.n}</b><span>Level ${L}${b ? '' : ' (max)'}</span><i><u style="width:${b ? Math.round((x - a) / (b - a) * 100) : 100}%"></u></i><small>${s.d}</small></button>`; }).join('')}</div><button class="btn" data-a="x">NOT NOW</button></div>`;
+  this.ui.querySelectorAll('.z34-sk').forEach(b => b.onclick = () => { this.ui.innerHTML = ''; this.study(b.dataset.k, n, title, then); });
+  this.ui.querySelector('[data-a="x"]').onclick = () => this.closePanel();
+};
+// keep the game's keys away from the questions while they are open
+{ const _o = Zone.open; Zone.open = function () { _o.call(this); window.removeEventListener('keydown', this.kd, true); const kd = this.kd; this.kd = e => { if (this.panel === 'quiz' || (typeof Quiz !== 'undefined' && Quiz.open) || (typeof Chal25 !== 'undefined' && Chal25.open)) return; kd(e); }; window.addEventListener('keydown', this.kd, true); }; }
+{ const _c = Zone.close; Zone.close = function () { document.body.classList.remove('z34q'); return _c.call(this); }; }
+{ const _p = Zone.press; Zone.press = function (code) { if (this.panel === 'quiz') return; if (code === 'Escape' && this.panel === 'pick') { this.closePanel(); return; } return _p.call(this, code); }; }
+// ---------------- books, notes and the study desk ----------------
+{ const _u = Zone.use; Zone.use = function (s) {
+  if (s.k === 'book') { const k = s.sk || Object.keys(this.SK)[Math.floor(Math.random() * 6)]; s.n--; if (s.n <= 0) this.remove(s); this.study(k, 3, `${this.SK[k].n.toUpperCase()} BOOK`); return; }
+  if (s.k === 'note') { this.readNote(s); return; }
+  return _u.call(this, s);
+}; }
+// books say which skill they teach; notes carry a question you missed
+{ const _r = Zone.roll; Zone.roll = function (C) {
+  const out = _r.call(this, C), r = this.rng(this.Sv.seed * 13 + C.id * 389), ks = Object.keys(this.SK);
+  for (const s of out) if (s.k === 'book' && !s.sk) s.sk = ks[Math.floor(r() * 6)];
+  const book = out.find(s => s.k === 'book'); if (book && book.n > 1) { for (let i = 1; i < book.n; i++) out.push({ k: 'book', n: 1, sk: ks[Math.floor(r() * 6)] }); book.n = 1; }
+  if (['desk', 'cabinet', 'wardrobe', 'car'].includes(C.type) && r() < 0.3 && QUESTIONS.length) { const w = Learn.wrong(); if (w.length) out.push({ k: 'note', n: 1, q: w[Math.floor(r() * w.length)].id }); }
+  const L = this.sk('scav'); if (L && r() < L * 0.1) { const T = this.LOOT[C.type], pick = T[Math.floor(r() * T.length)][0], I = this.IT[pick]; this.add(out, pick, I.ammo ? 6 : 1); }
+  return out;
+}; }
+// books and notes don't stack (each is its own)
+{ const _a = Zone.addSlot; Zone.addSlot = function (inv, s) { if (s.k === 'book' || s.k === 'note') { inv.push(s); return; } return _a.call(this, inv, s); }; }
+// the study desk: a desk inside your base
+{ const _i = Zone.interact; Zone.interact = function (tap) { const C = this.nearCont(); if (tap && C && C.type === 'desk' && this.inBase && this.inBase() && this.Sv.cont[C.id + 'd']) { this.skillPick('STUDY DESK', 5); return; } return _i.call(this, tap); }; }
+// ---------------- what skills do ----------------
+{ const _f = Zone.fire; Zone.fire = function (s) { const G2 = this.IT[s.k].gun, L = this.sk('aim'), sp = G2.spread, dm = G2.dmg; G2.spread = sp * (1 - 0.12 * L); G2.dmg = dm * (1 + 0.06 * L); try { return _f.call(this, s); } finally { G2.spread = sp; G2.dmg = dm; } }; }
+{ const _rl = Zone.reload; Zone.reload = function () { const r = _rl.call(this); if (this.relT > 0 && !this.relScaled) { this.relT *= 1 - 0.08 * this.sk('aim'); } return r; }; }
+{ const _sw = Zone.swing; Zone.swing = function (s) { const I = s ? this.IT[s.k] : null, M = I && I.melee, L = this.sk('str'); if (!M) return _sw.call(this, s); const d = M.dmg; M.dmg = d * (1 + 0.1 * L); try { return _sw.call(this, s); } finally { M.dmg = d; } }; }
+{ const _sh = Zone.shove; Zone.shove = function () { const was = this.cdS; const r = _sh.call(this); if (this.cdS > was && was <= 0) this.cdS *= 1 - 0.1 * this.sk('str'); return r; }; }
+{ const _u = Zone.use; Zone.use = function (s) { const hp = this.pl.hp, band = s.k === 'bandage'; const r = _u.call(this, s); if (band && this.pl.hp > hp) this.pl.hp = Math.min(100, this.pl.hp + 5 * this.sk('med')); return r; }; }
+{ const _s = Zone.step; Zone.step = function (dt) {
+  const pl = this.pl, running = !this.panel && this.run; const r = _s.call(this, dt); if (!running || this.panel || !this.run) return r;
+  const M = this.sk('med'); if (M && pl.wounds) { const bleed = pl.wounds.filter(w => !w.band).reduce((a, w) => a + Zone.Z33.WN[w.k][1], 0); pl.hp = Math.min(100, pl.hp + bleed * dt * 0.12 * M); if (pl.inf > 0) pl.inf = Math.max(0.01, pl.inf - dt * 0.1 * M); }
+  if (this.keys.KeyE && this.searchT > 0) this.searchT += dt * 0.15 * this.sk('scav');
+  if (this.lvlUp) { this.lvlUp.t -= dt; if (this.lvlUp.t <= 0) this.lvlUp = null; }
+  return r;
+}; }
+{ const _mn = Zone.makeNoise; Zone.makeNoise = function (x, y, r, quiet) { if (quiet && r <= 90 && this.pl && Math.abs(x - this.pl.x) < 1 && Math.abs(y - this.pl.y) < 1) r *= 1 - 0.15 * this.sk('sneak'); return _mn.call(this, x, y, r, quiet); }; }
+{ const _b = Zone.barricade; Zone.barricade = function () { const i = this.barrTarget(); _b.call(this); const j = this.job; if (!j || i < 0) return; const L = this.sk('carp'); j.need *= 1 - 0.12 * L; const d = j.done; j.done = () => { d(); if (this.Sv.barr[i]) this.Sv.barr[i] += L; }; }; }
+// ---------------- the bag shows skills and a study button ----------------
+{ const _b = Zone.bag; Zone.bag = function () {
+  _b.call(this); const box = this.ui.querySelector('.z32-box'); if (!box) return; const S = this.Sv; S.sk = S.sk || {};
+  box.querySelectorAll('.z32-it2').forEach((row, idx) => { const s = this.pl.inv[idx]; if (!s) return; const sp = row.querySelector('span'); if (s.k === 'book' && sp) sp.innerHTML = `${this.SK[s.sk] ? this.SK[s.sk].i + ' ' + this.SK[s.sk].n + ' Book' : 'Skill Book'} <small>(3 questions)</small>`; if (s.k === 'note' && sp) sp.innerHTML = 'Crumpled Note <small>(a question you missed)</small>'; const btn = row.querySelector('[data-u]'); if ((s.k === 'book' || s.k === 'note') && !btn) { const b = document.createElement('button'); b.className = 'btn small'; b.textContent = 'READ'; b.onclick = () => { this.closePanel(); this.use(s); }; row.querySelector('[data-d]').before(b); } else if ((s.k === 'book' || s.k === 'note') && btn) { btn.textContent = 'READ'; btn.onclick = () => { this.closePanel(); this.use(s); }; } });
+  const sk = `<div class="z34-mini">${Object.entries(this.SK).map(([k, s]) => `<span title="${s.d}">${s.i} ${s.n} <b>${this.sk(k)}</b></span>`).join('')}</div>`;
+  box.insertAdjacentHTML('afterbegin', sk);
+  const st = document.createElement('button'); st.className = 'btn small'; st.style.marginRight = '8px'; const base = this.inBase && this.inBase(); st.textContent = base ? '📖 STUDY HERE' : '📖 STUDY (at your base)'; st.disabled = !base; st.onclick = () => { this.skillPick('STUDY AT YOUR BASE', 5); }; box.querySelector('[data-a="x"]').before(st);
+}; }
+// level-up flash and the desk prompt
+{ const _d = Zone.draw; Zone.draw = function () { _d.call(this); if (!this.W || !this.pl || !this.Sv) return; const c = this.ctx;
+  if (this.lvlUp) { const t = `${this.SK[this.lvlUp.k].i} ${this.SK[this.lvlUp.k].n.toUpperCase()} LEVEL ${this.sk(this.lvlUp.k)}`; c.font = 'bold 9px monospace'; const w = c.measureText(t).width; c.globalAlpha = Math.min(1, this.lvlUp.t); c.fillStyle = 'rgba(0,30,26,0.8)'; c.fillRect(this.VW / 2 - w / 2 - 8, 40, w + 16, 15); c.fillStyle = '#7affe8'; c.fillText(t, this.VW / 2 - w / 2, 43); c.globalAlpha = 1; }
+  const C = !this.panel && this.nearCont(); if (C && C.type === 'desk' && this.inBase && this.inBase() && this.Sv.cont[C.id + 'd']) { const t = 'E: study at your desk'; c.font = '7px monospace'; const w = c.measureText(t).width; c.fillStyle = 'rgba(0,0,0,0.7)'; c.fillRect(this.VW / 2 - w / 2 - 4, this.VH - 48, w + 8, 11); c.fillStyle = '#7affe8'; c.fillText(t, this.VW / 2 - w / 2, this.VH - 46); }
+}; }
+{ const _mn = Zone.menu; Zone.menu = function () { _mn.call(this); const h = this.ui.querySelector('.z32-menu h4'); if (h) h.textContent = 'A TOP-DOWN SURVIVAL TOWN · STEP 3'; const k = this.ui.querySelector('.z32-keys'); if (k) k.insertAdjacentHTML('beforeend', ' · read skill books and study at your base to level up 6 skills'); }; }
 
 </script>
 <script>/* ib:js/guard23.js */
