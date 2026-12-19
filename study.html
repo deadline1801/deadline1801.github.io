@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DEADLINE: Study</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0f0c;color:#e8f0e4;font-family:Segoe UI,system-ui,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:900px;margin:0 auto;padding:18px}
+h1{font-family:Impact,Arial Black,sans-serif;letter-spacing:2px;font-size:44px;margin:6px 0 0;color:#cfe8b0;text-shadow:0 3px 0 #2a3a1a}
+h1 span{color:#ff5a4a}
+.sub{color:#9aab90;margin:2px 0 16px}
+.card{background:#141b15;border:1px solid #2a3a28;border-radius:12px;padding:14px;margin:10px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{background:#1e2a1e;color:#e8f0e4;border:1px solid #3c5a36;border-radius:10px;padding:10px 16px}
+.btn:hover{background:#29402a}
+.btn.big{flex:1;min-width:220px;text-align:left;padding:14px 16px}
+.btn.big b{display:block;font-size:19px;color:#cfe8b0}
+.btn.big small{color:#9aab90}
+.btn.go{background:#3d6b2a;border-color:#7fc25a}
+.dim{color:#8a9a84}
+select,textarea{background:#0e140e;color:#e8f0e4;border:1px solid #3c5a36;border-radius:8px;padding:8px;font:inherit}
+textarea{width:100%;height:160px}
+.topic{display:grid;grid-template-columns:24px 1fr 120px 44px;gap:8px;align-items:center;padding:4px 0;font-size:14px}
+.bar{height:8px;background:#222c22;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#c8a23a,#7fc25a)}
+#game{display:none}
+canvas{width:100%;display:block;border-radius:12px 12px 0 0;background:#111;image-rendering:pixelated}
+#hud{display:flex;justify-content:space-between;font-weight:700;padding:6px 4px;font-size:15px}
+#qbox{background:#141b15;border:1px solid #2a3a28;border-top:0;border-radius:0 0 12px 12px;padding:14px}
+#qt{font-size:20px;margin:0 0 4px;min-height:52px}
+#qtag{font-size:12px;color:#8a9a84;text-transform:uppercase;letter-spacing:1px}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ans button{background:#1b251b;border:2px solid #34503a;color:#e8f0e4;border-radius:10px;padding:12px;text-align:left;font-size:16px;transition:transform .08s}
+.ans button:hover{border-color:#7fc25a}
+.ans button kbd{display:inline-block;background:#0c120c;border:1px solid #3c5a36;border-radius:5px;padding:0 6px;margin-right:8px;color:#9aab90;font-size:13px}
+.ans button.ok{border-color:#7fc25a;background:#244a1e}
+.ans button.no{border-color:#e0503c;background:#4a1e1a}
+#why{margin-top:10px;padding:10px;border-radius:8px;background:#2a1d14;border-left:4px solid #e0a03c;display:none}
+#recall{margin-top:10px;display:none}
+#reveal{font-size:19px;color:#cfe8b0;margin:8px 0;display:none}
+.combo{color:#ffcf4a}
+.hearts{color:#ff5a4a;letter-spacing:2px}
+.list li{margin:6px 0}
+.pill{display:inline-block;padding:2px 8px;border-radius:20px;background:#223022;font-size:12px;margin-left:6px}
+@media(max-width:600px){.ans{grid-template-columns:1fr}h1{font-size:34px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="home"></div>
+<div class="wrap" id="game">
+  <canvas id="cv" width="480" height="150"></canvas>
+  <div id="qbox">
+    <div id="hud"><span id="hl"></span><span id="hm" class="combo"></span><span id="hr" class="hearts"></span></div>
+    <div id="qtag"></div>
+    <div id="qt"></div>
+    <div class="ans" id="ans"></div>
+    <div id="recall"><div id="reveal"></div><div class="row" id="rbtns"></div></div>
+    <div id="why"></div>
+  </div>
+  <div class="row" style="margin-top:8px"><button class="btn" onclick="App.quit()">✕ End run (Esc)</button><span class="dim">Keys: 1–4 to answer · Space to reveal / continue</span></div>
+</div>
+<script>
+// =====================================================================
+// QUESTION BANK — built ONLY from "Learning Support Chapter 6 – Percents & Percent Applications".
+// Format: { id, ch: topic 1–9, d: difficulty 1–3, s: source, q, a: [correct, wrong, wrong, wrong], x: explanation }
+// a[0] is ALWAYS the correct answer (answers are shuffled in game). A calculator is allowed (🧮 button).
+// =====================================================================
+let SOURCE_NAME = 'Chapter 6: Percents & Percent Applications';
+function topicIds() { return Object.keys(CHAPTERS).map(Number).sort((a, b) => a - b); }
+const CHAPTERS = {
+  1: 'Percent Vocabulary',
+  2: 'Percent Proportion (6.1)',
+  3: 'Fraction Method (6.2)',
+  4: 'Estimating Percents (6.2)',
+  5: 'Percent Equation (6.3)',
+  6: 'Sales Tax (6.3)',
+  7: 'Discount & Markup (6.5)',
+  8: 'Percent of Change (6.4)',
+  9: 'Simple & Compound Interest (6.6)',
+};
+const VOCAB = [];
+const Q = (id, ch, d, s, q, a, x) => ({ id, ch, d, s, q, a, x });
+const QUESTIONS = [
+  // 1 Vocabulary
+  Q('c6_1a', 1, 1, 'Vocabulary', 'What does "percent" mean?', ['Out of 100', 'Out of 10', 'Out of 1,000', 'Part of a dollar'], 'Percent always means "out of 100."'),
+  Q('c6_1b', 1, 1, 'Vocabulary', 'In a percent problem, which keyword usually points to the BASE (the whole)?', ['OF', 'IS', 'AND', 'LESS'], 'The base is the whole quantity you find a percent OF.'),
+  Q('c6_1c', 1, 1, 'Vocabulary', 'Which keyword usually points to the PART?', ['IS', 'OF', 'TOTAL', 'FROM'], 'The part IS equal to the percent OF a quantity.'),
+  Q('c6_1d', 1, 1, 'Vocabulary', 'Which is the percent proportion?', ['part / base = % / 100', 'base / part = % / 100', 'part × base = % × 100', 'part / 100 = base / %'], 'Percent proportion: part (IS) over base (OF) equals % over 100.'),
+  Q('c6_1e', 1, 2, 'Vocabulary', 'Which is the percent equation?', ['part = percent (as a decimal) × base', 'base = part × percent', 'percent = part × base', 'part = base ÷ percent'], 'Percent equation: part (IS) = % (decimal form) × base (OF).'),
+  Q('c6_1f', 1, 1, 'Vocabulary', 'What is the principal?', ['The original amount of money invested or borrowed', 'The interest earned each year', 'The interest rate', 'The total paid at the end'], 'Principal is the original amount invested (deposited) or borrowed.'),
+  Q('c6_1g', 1, 2, 'Vocabulary', 'What is a markup?', ['A percent of the wholesale cost a store adds on to make a profit', 'A percent taken off the price during a sale', 'A tax paid to the local government', 'Interest a bank pays you'], 'Markup is a percent of the wholesale price added so the store makes a profit.'),
+  Q('c6_1h', 1, 1, 'Vocabulary', 'What is a discount?', ['A percent of the original price that an item is reduced by', 'A percent added to the wholesale cost', 'Money paid to the government', 'Interest on a loan'], 'A discount is a percent of the original price taken off during a sale.'),
+  Q('c6_1i', 1, 2, 'Vocabulary', 'How is compound interest different from simple interest?', ['Compound interest also earns interest on earlier interest; simple interest is only on the principal', 'Simple interest is always larger', 'Compound interest is only used for car loans', 'There is no difference'], 'Compound interest is paid on the principal AND interest added in earlier periods.'),
+  // 2 Percent proportion
+  Q('c6_2a', 2, 1, '6.1', 'Find 30% of 72.', ['21.6', '24', '2.16', '216'], 'x/72 = 30/100 → 100x = 2160 → x = 21.6.'),
+  Q('c6_2b', 2, 1, '6.1', '12 is what percent of 60?', ['20%', '5%', '12%', '72%'], '12/60 = x/100 → 1200 = 60x → x = 20.'),
+  Q('c6_2c', 2, 2, '6.1', '65 is 40% of what number?', ['162.5', '26', '105', '152.5'], '65/x = 40/100 → 40x = 6500 → x = 162.5.'),
+  Q('c6_2d', 2, 1, '6.1', 'What is 45% of 80?', ['36', '35', '44', '3.6'], 'x/80 = 45/100 → 100x = 3600 → x = 36.'),
+  Q('c6_2e', 2, 2, '6.1', '18 is what percent of 24?', ['75%', '18%', '66.7%', '133%'], '18/24 = x/100 → 1800 = 24x → x = 75.'),
+  Q('c6_2f', 2, 2, '6.1', '27 is 30% of what number?', ['90', '8.1', '81', '57'], '27/x = 30/100 → 30x = 2700 → x = 90.'),
+  Q('c6_2g', 2, 2, '6.1', 'A class has 25 students and 8 have a dog. What percent have a dog?', ['32%', '8%', '25%', '3.125%'], '8/25 = x/100 → 800 = 25x → x = 32.'),
+  Q('c6_2h', 2, 2, '6.1', 'You set up x/72 = 30/100. What is the next step?', ['Cross multiply: 100x = 2160', 'Add 72 and 30', 'Divide 30 by 72', 'Subtract 30 from 100'], 'Use cross-products, then inverse operations to solve.'),
+  Q('c6_2i', 2, 3, '6.1', '42 is 120% of what number?', ['35', '50.4', '30', '52'], '42/x = 120/100 → 120x = 4200 → x = 35.'),
+  // 3 Fraction method
+  Q('c6_3a', 3, 1, '6.2', 'Use the fraction method: 25% of 80 = ?', ['20', '25', '40', '2'], '25% = 1/4, and 1/4 of 80 is 20.'),
+  Q('c6_3b', 3, 1, '6.2', 'Use the fraction method: 75% of 160 = ?', ['120', '40', '75', '140'], '1/4 of 160 is 40, so 3/4 is 3 × 40 = 120.'),
+  Q('c6_3c', 3, 1, '6.2', 'Which fraction equals 33 1/3%?', ['1/3', '1/4', '3/10', '1/33'], '1/3 = 33 1/3%.'),
+  Q('c6_3d', 3, 1, '6.2', 'Which fraction equals 66 2/3%?', ['2/3', '3/4', '6/10', '1/6'], '2/3 = 66 2/3%.'),
+  Q('c6_3e', 3, 1, '6.2', 'Use the fraction method: 50% of 46 = ?', ['23', '46', '92', '25'], '50% = 1/2, and half of 46 is 23.'),
+  Q('c6_3f', 3, 2, '6.2', 'Use the fraction method: 33 1/3% of 27 = ?', ['9', '3', '18', '33'], '33 1/3% = 1/3, and 27 ÷ 3 = 9.'),
+  // 4 Estimating
+  Q('c6_4a', 4, 2, '6.2', 'Estimate a 20% tip on a $61.43 bill with the 10% method.', ['About $12', 'About $6', 'About $20', 'About $30'], '10% of 61.43 is about $6; 20% is two of those: about $12.'),
+  Q('c6_4b', 4, 2, '6.2', 'Find 3% of 400 using the 1% method.', ['12', '3', '120', '1.2'], '1% of 400 is 4, so 3% is 3 × 4 = 12.'),
+  Q('c6_4c', 4, 2, '6.2', 'Estimate 140% of 81 with the meaning of percent method.', ['About 113', 'About 32', 'About 81', 'About 140'], '100% is 81; 40% is about 4 × 8 = 32; 81 + 32 ≈ 113.'),
+  Q('c6_4d', 4, 3, '6.2', 'Estimate 68% of 17.5 using a compatible number.', ['About 12 (2/3 of 18)', 'About 6', 'About 17', 'About 68'], '68% is close to 2/3 and 18 is close to 17.5: 1/3 of 18 is 6, so 2/3 is 12.'),
+  Q('c6_4e', 4, 3, '6.2', 'Estimate 1/3% of 907.', ['About 3', 'About 300', 'About 30', 'About 9'], '1% of 907 is about 9; one-third of 9 is 3.'),
+  Q('c6_4f', 4, 1, '6.2', 'Estimate 60% of 21 with the 10% method.', ['About 12', 'About 2', 'About 6', 'About 21'], '10% of 21 is about 2; 60% is six of those: 6 × 2 = 12.'),
+  Q('c6_4g', 4, 2, '6.2', 'Which method fits best for estimating 150% of 36?', ['Meaning of percent: 100% is 36, add 50% (18) → 54', 'The 1% method', 'You cannot estimate over 100%', 'Divide 36 by 150'], 'Break it into 100% (all of it) plus the leftover percent, then add.'),
+  Q('c6_4h', 4, 1, '6.2', 'The 1% method is mainly used for…', ['Very small percents (under 10% or fraction percents)', 'Percents over 100%', 'Only 25% and 75%', 'Interest problems only'], 'Find 1% by moving the decimal two places left, then scale it.'),
+  // 5 Percent equation
+  Q('c6_5a', 5, 1, '6.3', 'Find 60% of 96 with the percent equation.', ['57.6', '5.76', '60.96', '36'], '0.6 × 96 = 57.6.'),
+  Q('c6_5b', 5, 1, '6.3', 'Write 6% as a decimal.', ['0.06', '0.6', '6.0', '0.006'], 'Move the decimal two places left: 6% = 0.06.'),
+  Q('c6_5c', 5, 3, '6.3', 'Write 0.5% as a decimal.', ['0.005', '0.05', '0.5', '5'], 'Two places left: 0.5% = 0.005.'),
+  Q('c6_5d', 5, 1, '6.3', 'What is 15% of 240?', ['36', '24', '3.6', '255'], '0.15 × 240 = 36.'),
+  Q('c6_5e', 5, 2, '6.3', 'What is 8.5% of 200?', ['17', '1.7', '170', '8.5'], '0.085 × 200 = 17.'),
+  Q('c6_5f', 5, 2, '6.3', 'Using part = % × base: 14 = x · 56. What is x?', ['25%', '4%', '14%', '42%'], 'x = 14 ÷ 56 = 0.25 = 25%.'),
+  // 6 Sales tax
+  Q('c6_6a', 6, 1, '6.3', 'How much sales tax is on a $30 item at 6%?', ['$1.80', '$18.00', '$0.18', '$31.80'], '0.06 × 30 = $1.80.'),
+  Q('c6_6b', 6, 2, '6.3', 'What is the FINAL price of a $30 item with 6% sales tax?', ['$31.80', '$1.80', '$36.00', '$30.18'], 'Tax is $1.80; add it on: $30 + $1.80 = $31.80.'),
+  Q('c6_6c', 6, 1, '6.3', 'With 7% sales tax, what does a $2 item cost in all?', ['$2.14', '$2.07', '$2.70', '$0.14'], '7 cents per dollar: $0.14 tax, so $2.14.'),
+  Q('c6_6d', 6, 3, '6.3', 'A $48.50 jacket has 7% sales tax. What is the total?', ['$51.90', '$3.40', '$51.89', '$55.50'], '0.07 × 48.50 = 3.395; 48.50 + 3.395 = 51.895 → $51.90.'),
+  Q('c6_6e', 6, 2, '6.3', 'How much tax is on a $125 bike at 6.5%?', ['$8.13', '$81.25', '$0.81', '$133.13'], '0.065 × 125 = 8.125 → $8.13.'),
+  Q('c6_6f', 6, 1, '6.3', 'Who receives the sales tax you pay?', ['The local government', 'The store', 'The bank', 'The manufacturer'], 'Sales tax is paid to the local government.'),
+  // 7 Discount & markup
+  Q('c6_7a', 7, 1, '6.5', 'A $50 shirt is 40% off. How much do you save?', ['$20', '$30', '$40', '$10'], '0.4 × 50 = $20 discount.'),
+  Q('c6_7b', 7, 1, '6.5', 'What is the sale price of a $50 shirt at 40% off?', ['$30', '$20', '$10', '$46'], 'Discount $20; $50 − $20 = $30.'),
+  Q('c6_7c', 7, 2, '6.5', 'A store buys Vitamin Water for $1.45 and marks it up 35%. Selling price?', ['$1.96', '$0.51', '$1.80', '$1.95'], '0.35 × 1.45 = 0.5075; 1.45 + 0.5075 = 1.9575 → $1.96.'),
+  Q('c6_7d', 7, 2, '6.5', 'Why should you round only at the very end?', ['Rounding early can make the final price off by a penny or two', 'Rounding is never allowed', 'Stores always round up', 'It makes the markup bigger'], 'Do not round until you have the final price.'),
+  Q('c6_7e', 7, 1, '6.5', 'An $80 game is 25% off. What is the sale price?', ['$60', '$20', '$55', '$75'], '25% of 80 is 20; 80 − 20 = $60.'),
+  Q('c6_7f', 7, 2, '6.5', 'A store buys shoes for $40 and marks them up 60%. Selling price?', ['$64', '$24', '$100', '$46'], '0.6 × 40 = 24; 40 + 24 = $64.'),
+  Q('c6_7g', 7, 3, '6.5', 'A $120 jacket is 30% off, then 7% sales tax is added. Final price?', ['$89.88', '$84.00', '$92.40', '$36.00'], 'Sale: 120 − 36 = 84. Tax: 0.07 × 84 = 5.88. 84 + 5.88 = $89.88.'),
+  Q('c6_7h', 7, 1, '6.5', 'A discount is subtracted from the price. A markup is…', ['Added to the cost', 'Subtracted from the cost', 'Paid to the government', 'Divided by 100'], 'Markup is added onto the wholesale cost.'),
+  // 8 Percent of change
+  Q('c6_8a', 8, 2, '6.4', 'A price went from $40 to $32. What is the percent of change?', ['20% decrease', '8% decrease', '25% decrease', '80% decrease'], 'Change = 8; 8 ÷ 40 (the original) = 20%.'),
+  Q('c6_8b', 8, 1, '6.4', 'In percent of change, what is the base?', ['The original amount', 'The new amount', 'The amount of change', 'Always 100'], 'It is always a percent OF what it used to be.'),
+  Q('c6_8c', 8, 2, '6.4', 'A population grows from 50 to 65. Percent of change?', ['30% increase', '15% increase', '23% increase', '65% increase'], 'Change = 15; 15 ÷ 50 = 30%.'),
+  Q('c6_8d', 8, 2, '6.4', 'A price rises from $25 to $40. Percent of change?', ['60% increase', '15% increase', '37.5% increase', '160% increase'], 'Change = 15; 15 ÷ 25 = 60%.'),
+  Q('c6_8e', 8, 3, '6.4', 'You guessed 45 jelly beans; there were actually 50. Percent error?', ['10%', '5%', '11.1%', '90%'], 'Difference = 5; the base is the actual value: 5 ÷ 50 = 10%.'),
+  Q('c6_8f', 8, 1, '6.4', 'What is the first step in a percent of change problem?', ['Subtract to find the amount of change', 'Divide the new amount by 100', 'Multiply both amounts', 'Add the two amounts'], 'The amount of change is the part.'),
+  Q('c6_8g', 8, 2, '6.4', 'A $60 game drops to $45. Percent decrease?', ['25%', '15%', '33.3%', '75%'], 'Change = 15; 15 ÷ 60 = 25%.'),
+  Q('c6_8h', 8, 2, '6.4', 'For percent error, which value is the base?', ['The actual value', 'The estimate', 'The difference', '100'], 'The base is the actual (target) value.'),
+  // 9 Interest
+  Q('c6_9a', 9, 1, '6.6', 'What is the simple interest formula?', ['I = prt', 'I = p + r + t', 'I = p ÷ rt', 'I = pr ÷ t'], 'Interest = principal × rate (decimal) × time (years).'),
+  Q('c6_9b', 9, 1, '6.6', 'In I = prt, the time must be written in…', ['Years', 'Months', 'Days', 'Weeks'], 'APR is an annual rate, so time is in years.'),
+  Q('c6_9c', 9, 2, '6.6', 'Simple interest on a $15,000 car loan at 12% for 5 years?', ['$9,000', '$1,800', '$24,000', '$900'], '15000 × 0.12 × 5 = $9,000.'),
+  Q('c6_9d', 9, 2, '6.6', 'For that $15,000 loan with $9,000 interest, what is the total paid?', ['$24,000', '$9,000', '$15,000', '$16,800'], 'Pay back the loan plus interest: 15,000 + 9,000.'),
+  Q('c6_9e', 9, 1, '6.6', 'Simple interest on $500 at 4% for 3 years?', ['$60', '$20', '$560', '$600'], '500 × 0.04 × 3 = $60.'),
+  Q('c6_9f', 9, 2, '6.6', '$4,000 at 8% compounded annually: how much interest in year 1?', ['$320', '$32', '$3,200', '$345.60'], '4000 × 0.08 = $320.'),
+  Q('c6_9g', 9, 3, '6.6', '$4,000 at 8% compounded annually for 3 years. Total paid?', ['$5,038.85', '$4,960.00', '$5,038.84', '$4,665.60'], '4000 → 4320 → 4665.60 → 5038.848, rounded at the end to $5,038.85.'),
+  Q('c6_9h', 9, 3, '6.6', '$1,000 at 10% compounded annually for 2 years. Total?', ['$1,210', '$1,200', '$1,100', '$1,020'], 'Year 1: 1,100. Year 2: 1,100 × 0.10 = 110 → $1,210.'),
+  Q('c6_9i', 9, 1, '6.6', 'What does APR stand for?', ['Annual percentage rate', 'Average price rate', 'Amount paid regularly', 'Annual principal return'], 'APR = annual percentage rate.'),
+  Q('c6_9j', 9, 3, '6.6', 'Simple interest on $200 at 5% for 6 months?', ['$5', '$60', '$10', '$600'], '6 months = 0.5 years: 200 × 0.05 × 0.5 = $5.'),
+];
+const SEQUENCES = [
+  { prompt: 'Put the steps for compound interest (yearly) in order', items: ['Find year 1 interest on the principal', 'Add that interest to the principal', 'Find year 2 interest on the new amount', 'Add it on and repeat each year', 'Round to the nearest cent at the end'], src: '6.6', x: 'Interest is found one year at a time on the growing amount; round only at the end.' },
+  { prompt: 'Put the steps for percent of change in order', items: ['Subtract to find the amount of change', 'Use the ORIGINAL amount as the base', 'Set up part / base = % / 100', 'Cross multiply and solve', 'Decide if it is an increase or decrease'], src: '6.4', x: 'Change is the part, the original is the base.' },
+  { prompt: 'Put the steps for a markup price in order', items: ['Write the markup % as a decimal', 'Multiply it by the wholesale cost', 'Add the markup to the cost', 'Round to the nearest cent'], src: '6.5', x: 'Find the markup, add it on, round last.' },
+];
+
+</script>
+<script>
+// ===================== DEADLINE: STUDY =====================
+// A study-first game: every shot is a question. Uses the Deadline question bank,
+// your imported Deadline decks (same site) and decks you paste in.
+const KEY = 'deadline_study_v1';
+const DAY = 864e5, BOX = [0, 5 * 6e4, DAY, 3 * DAY, 7 * DAY, 21 * DAY];
+const S = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
+S.box = S.box || {}; S.decks = S.decks || []; S.deck = S.deck || 'ch6'; S.best = S.best || {}; S.days = S.days || {}; S.fmt = S.fmt || 'choice'; S.off = S.off || {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
+const today = () => new Date().toISOString().slice(0, 10);
+
+// ---------- decks ----------
+function mainDecks() { try { const d = JSON.parse(localStorage.getItem('deadline1801_save_v1')); return (d && d.customDecks) || []; } catch (e) { return []; } }
+function allDecks() {
+  const list = [{ id: 'ch6', name: SOURCE_NAME, topics: CHAPTERS, questions: QUESTIONS }];
+  for (const d of mainDecks()) list.push({ id: d.id, name: d.name + ' (from Deadline)', topics: d.topics, questions: d.questions });
+  return list.concat(S.decks);
+}
+function deck() { return allDecks().find(d => d.id === S.deck) || allDecks()[0]; }
+function parseDeck(text, name) {
+  const topics = {}, qs = []; let t = 0, cur = null, tn = {};
+  const push = () => { if (cur && cur.q && cur.a.length) qs.push(cur); cur = null; };
+  for (let line of text.split(/\r?\n/)) {
+    line = line.trim(); if (!line) continue; const m = line.match(/^(#|Q:|A:|W:|X:)\s*(.*)$/i);
+    if (!m) { if (cur && cur.lastX) cur.x += ' ' + line; continue; }
+    const k = m[1].toUpperCase(), v = m[2];
+    if (k === '#') { push(); if (!tn[v]) { tn[v] = ++t; topics[t] = v; } cur = null; tn._cur = tn[v]; }
+    else if (k === 'Q:') { push(); if (!tn._cur) { tn.General = ++t; topics[t] = 'General'; tn._cur = t; } cur = { q: v, a: [], x: '', ch: tn._cur, d: 1 }; }
+    else if (cur && k === 'A:') cur.a.unshift(v);
+    else if (cur && k === 'W:') cur.a.push(v);
+    else if (cur && k === 'X:') { cur.x = v; cur.lastX = 1; }
+  }
+  push(); const id = 'st_' + Date.now().toString(36);
+  return { id, name, topics, questions: qs.map((q, i) => ({ id: id + '_' + i, ch: q.ch, d: 1, q: q.q, a: q.a, x: q.x || 'Answer: ' + q.a[0] })) };
+}
+
+// ---------- spaced repetition ----------
+const B = id => S.box[id] || (S.box[id] = { b: 0, due: 0, s: 0, n: 0 });
+function grade(q, ok) {
+  const b = B(q.id); b.n++; if (ok) { b.s++; b.b = Math.min(5, b.b + 1); } else b.b = Math.max(1, b.b - 2) || 1;
+  b.due = Date.now() + BOX[b.b]; const d = S.days[today()] || (S.days[today()] = { n: 0, ok: 0 }); d.n++; if (ok) d.ok++; save();
+}
+function mastery(q) { const b = S.box[q.id]; return b ? b.b / 5 : 0; }
+function pool(topic) {
+  const d = deck(); return d.questions.filter(q => (topic ? q.ch == topic : !S.off[d.id + ':' + q.ch]) && q.a && q.a.length);
+}
+function pick(qs, recent) {
+  const now = Date.now(); let best = null, bs = -1e9;
+  for (const q of qs) {
+    if (recent.includes(q.id) && qs.length > recent.length) continue;
+    const b = S.box[q.id]; let sc = Math.random() * 3;
+    if (!b) sc += 4; else if (b.due <= now) sc += 8 + (5 - b.b) * 2; else sc -= b.b * 2;
+    if (sc > bs) { bs = sc; best = q; }
+  }
+  return best || qs[Math.random() * qs.length | 0];
+}
+function streak() { let n = 0, t = Date.now(); while (S.days[new Date(t - n * DAY).toISOString().slice(0, 10)]) n++; return n; }
+
+// ---------- home ----------
+const App = {
+  home() {
+    document.getElementById('game').style.display = 'none'; const h = document.getElementById('home'); h.style.display = 'block';
+    const d = deck(), td = S.days[today()] || { n: 0, ok: 0 }, due = d.questions.filter(q => S.box[q.id] && S.box[q.id].due <= Date.now()).length;
+    const topics = Object.keys(d.topics).map(k => { const qs = d.questions.filter(q => q.ch == k); const m = qs.length ? qs.reduce((s, q) => s + mastery(q), 0) / qs.length : 0; return { k, name: d.topics[k], m, n: qs.length }; });
+    const goal = 30;
+    h.innerHTML = `<h1>DEADLINE: <span>STUDY</span></h1><div class="sub">Every bullet is an answer. Hold the line, learn the material.</div>
+    <div class="card row"><div style="flex:1"><b>Today:</b> ${td.n}/${goal} answered · ${td.n ? Math.round(td.ok / td.n * 100) : 0}% right<div class="bar" style="margin-top:6px"><i style="width:${Math.min(100, td.n / goal * 100)}%"></i></div></div>
+      <div><b>🔥 ${streak()}</b> day streak</div><div><b>${due}</b> due for review</div></div>
+    <div class="card"><div class="row"><b>Deck:</b><select onchange="S.deck=this.value;save();App.home()">${allDecks().map(x => `<option value="${esc(x.id)}" ${x.id === d.id ? 'selected' : ''}>${esc(x.name)} (${x.questions.length})</option>`).join('')}</select>
+      <b style="margin-left:auto">Answer style:</b><select onchange="S.fmt=this.value;save()"><option value="choice" ${S.fmt === 'choice' ? 'selected' : ''}>Multiple choice</option><option value="recall" ${S.fmt === 'recall' ? 'selected' : ''}>Recall (think, then reveal)</option><option value="mix" ${S.fmt === 'mix' ? 'selected' : ''}>Mixed</option></select></div></div>
+    <div class="row">
+      <button class="btn big go" onclick="App.start('line')"><b>🧟 Hold the Line</b><small>Endless horde. Right answers shoot, streaks power up. Smart review picks what you need most.</small></button>
+      <button class="btn big" onclick="App.start('blitz')"><b>⚡ 60-Second Blitz</b><small>Answer as many as you can in a minute. Beat your best.</small></button>
+      <button class="btn big" onclick="App.start('review')" ${due ? '' : 'disabled style="opacity:.5"'}><b>🩹 Patch Up (${due} due)</b><small>Only the questions you're due to review. Short and focused.</small></button>
+    </div>
+    <div class="card"><b>Topics</b> <span class="dim">— tick to include · tap BOSS for a topic exam</span>
+      ${topics.map(t => `<div class="topic"><input type="checkbox" ${S.off[d.id + ':' + t.k] ? '' : 'checked'} onchange="S.off['${esc(d.id)}:${t.k}']=!this.checked;save()"><span>${esc(t.name)} <span class="dim">(${t.n})</span></span><div class="bar"><i style="width:${t.m * 100}%"></i></div><button class="btn" style="padding:4px 6px;font-size:12px" onclick="App.start('boss',${t.k})">BOSS</button></div>`).join('')}</div>
+    <details class="card"><summary><b>➕ Add your own deck</b></summary><p class="dim">Paste notes in this format (same as Deadline's deck import):<br><code># Topic name</code> · <code>Q: question</code> · <code>A: right answer</code> · <code>W: wrong answer</code> (up to 3) · <code>X: explanation</code></p>
+      <input id="dn" placeholder="Deck name" style="width:100%;margin-bottom:6px;background:#0e140e;color:#e8f0e4;border:1px solid #3c5a36;border-radius:8px;padding:8px"><textarea id="dt" placeholder="# Cells\nQ: What is the powerhouse of the cell?\nA: Mitochondria\nW: Nucleus\nW: Ribosome\nX: Mitochondria make ATP."></textarea>
+      <div class="row" style="margin-top:6px"><button class="btn go" onclick="App.addDeck()">Add deck</button>${S.decks.some(x => x.id === d.id) ? `<button class="btn" onclick="App.delDeck()">Delete this deck</button>` : ''}<span id="dmsg" class="dim"></span></div></details>
+    <div class="dim" style="font-size:12px">Best Hold the Line: ${S.best.line || 0} kills · Best Blitz: ${S.best.blitz || 0} correct</div>`;
+  },
+  addDeck() {
+    const t = document.getElementById('dt').value, n = document.getElementById('dn').value.trim() || 'My deck', d = parseDeck(t, n);
+    if (!d.questions.length) { document.getElementById('dmsg').textContent = 'No questions found. Each one needs Q: and A: lines.'; return; }
+    S.decks.push(d); S.deck = d.id; save(); App.home();
+  },
+  delDeck() { if (!confirm('Delete this deck?')) return; S.decks = S.decks.filter(x => x.id !== S.deck); S.deck = 'ch6'; save(); App.home(); },
+  start(mode, topic, list) {
+    const qs = list || (mode === 'review' ? pool().filter(q => S.box[q.id] && S.box[q.id].due <= Date.now()) : pool(topic));
+    if (!qs.length) { alert('No questions here. Turn on at least one topic.'); return; }
+    document.getElementById('home').style.display = 'none'; document.getElementById('game').style.display = 'block';
+    R = { mode, topic, qs, recent: [], kills: 0, right: 0, wrong: 0, combo: 0, bestCombo: 0, hp: mode === 'boss' ? 3 : 5, z: [], fx: [], t: 0, wave: 1, missed: [], left: mode === 'blitz' ? 60 : 0, bossHp: mode === 'boss' ? Math.min(12, qs.length + 3) : 0, asked: 0, shake: 0, flash: 0, gun: 0, over: false };
+    if (mode === 'boss') R.z.push(zomb(true)); else for (let i = 0; i < 3; i++) R.z.push(zomb(false, 300 + i * 60));
+    next(); last = performance.now(); requestAnimationFrame(loop);
+  },
+  quit() { if (R && !R.over) end(); },
+};
+
+// ---------- run ----------
+let R = null, CQ = null, last = 0, wait = false;
+function zomb(boss, x) { return { x: x || 520, y: 0, boss, hp: boss ? 1 : 1, sp: boss ? 4 : 7 + Math.random() * 4 + (R ? R.wave : 1) * 0.8, ph: Math.random() * 6, col: ['#5f7a4a', '#6d6a48', '#4f6d5e'][Math.random() * 3 | 0] }; }
+function next() {
+  wait = false; if (R.over) return; CQ = pick(R.qs, R.recent); R.recent.push(CQ.id); if (R.recent.length > Math.min(6, R.qs.length - 1)) R.recent.shift();
+  R.qStart = performance.now(); R.asked++;
+  const recall = S.fmt === 'recall' || (S.fmt === 'mix' && Math.random() < 0.4);
+  document.getElementById('qtag').textContent = (deck().topics[CQ.ch] || '') + (S.box[CQ.id] ? '' : '  ·  NEW');
+  document.getElementById('qt').textContent = CQ.q; document.getElementById('why').style.display = 'none';
+  const A = document.getElementById('ans'), rc = document.getElementById('recall'); A.innerHTML = '';
+  if (recall) {
+    A.style.display = 'none'; rc.style.display = 'block'; const rv = document.getElementById('reveal'); rv.style.display = 'none'; rv.textContent = CQ.a[0];
+    document.getElementById('rbtns').innerHTML = `<button class="btn go" onclick="reveal()">Reveal answer (Space)</button>`; R.recall = true;
+  } else {
+    A.style.display = 'grid'; rc.style.display = 'none'; R.recall = false;
+    R.opts = shuffle(CQ.a.slice(0, 4).map((t, i) => ({ t, ok: i === 0 })));
+    R.opts.forEach((o, i) => { const b = document.createElement('button'); b.innerHTML = `<kbd>${i + 1}</kbd>${esc(o.t)}`; b.onclick = () => answer(i); A.appendChild(b); });
+  }
+  hud();
+}
+function reveal() { if (wait || !R.recall) return; document.getElementById('reveal').style.display = 'block'; document.getElementById('rbtns').innerHTML = `<span class="dim">Did you get it?</span><button class="btn" onclick="selfGrade(false)">1 · Missed it</button><button class="btn go" onclick="selfGrade(true)">2 · Got it</button>`; R.revealed = true; }
+function selfGrade(ok) { if (wait || !R.revealed) return; R.revealed = false; result(ok); }
+function answer(i) {
+  if (wait || R.recall) return; const o = R.opts[i]; if (!o) return;
+  const bs = document.querySelectorAll('#ans button'); R.opts.forEach((x, j) => { if (x.ok) bs[j].classList.add('ok'); else if (j === i) bs[j].classList.add('no'); });
+  result(o.ok);
+}
+function result(ok) {
+  wait = true; grade(CQ, ok); const fast = (performance.now() - R.qStart) < 6000;
+  if (ok) {
+    R.right++; R.combo++; R.bestCombo = Math.max(R.bestCombo, R.combo);
+    const shots = R.combo >= 10 ? 3 : R.combo >= 5 ? 2 : 1; for (let s = 0; s < shots; s++) setTimeout(() => shoot(fast), s * 110);
+    if (R.mode === 'blitz') R.left += 2;
+    setTimeout(next, R.recall ? 250 : 550);
+  } else {
+    R.wrong++; R.combo = 0; R.missed.push(CQ);
+    const lead = R.z.reduce((a, z) => !a || z.x < a.x ? z : a, null); if (lead) lead.x -= 40;
+    const w = document.getElementById('why'); w.style.display = 'block';
+    w.innerHTML = `<b>Answer: ${esc(CQ.a[0])}</b><br>${esc(CQ.x || '')}<div class="dim" style="margin-top:6px">You'll see this one again soon. Press Space to continue.</div>`;
+    R.waitWhy = true;
+  }
+  hud();
+}
+function cont() { if (R && R.waitWhy) { R.waitWhy = false; next(); } }
+function shoot(fast) {
+  if (!R || R.over) return; R.gun = 1; R.flash = 0.08;
+  const live = R.z.filter(z => !z.dead); if (!live.length) return; const z = live.reduce((a, b) => a.x < b.x ? a : b);
+  for (let i = 0; i < 14; i++) R.fx.push({ x: z.x, y: 88 - Math.random() * 30, vx: Math.random() * 120 - 20, vy: -Math.random() * 120, l: 0.7, c: i % 3 ? '#8a1010' : '#c02a20' });
+  if (z.boss) { R.bossHp--; z.x += 18; R.shake = 0.15; if (R.bossHp <= 0) { z.dead = 1; R.kills++; setTimeout(end, 700); } return; }
+  z.dead = 1; R.kills++; R.shake = fast ? 0.12 : 0.06;
+  if (R.mode !== 'boss') { R.z.push(zomb(false, 470 + Math.random() * 60)); if (R.kills % 10 === 0) { R.wave++; R.z.push(zomb(false, 480)); } }
+}
+function hud() {
+  const m = R.mode; let l = m === 'blitz' ? `⏱ ${Math.ceil(R.left)}s · ${R.right} correct` : m === 'boss' ? `BOSS ${Math.max(0, R.bossHp)} hp left` : `Wave ${R.wave} · ${R.kills} kills`;
+  if (m === 'review') l = `Review · ${R.right + R.wrong}/${R.qs.length}`;
+  document.getElementById('hl').textContent = l; document.getElementById('hm').textContent = R.combo >= 2 ? `x${R.combo} STREAK${R.combo >= 10 ? ' · TRIPLE SHOT' : R.combo >= 5 ? ' · DOUBLE SHOT' : ''}` : '';
+  document.getElementById('hr').textContent = '♥'.repeat(Math.max(0, R.hp)) + '♡'.repeat(Math.max(0, (m === 'boss' ? 3 : 5) - R.hp));
+  if (m === 'review' && R.right + R.wrong >= R.qs.length && !R.waitWhy) setTimeout(end, 600);
+}
+function end() {
+  if (R.over) return; R.over = true; const m = R.mode;
+  if (m === 'line') S.best.line = Math.max(S.best.line || 0, R.kills); if (m === 'blitz') S.best.blitz = Math.max(S.best.blitz || 0, R.right); save();
+  const n = R.right + R.wrong, uniq = [...new Map(R.missed.map(q => [q.id, q])).values()];
+  const title = m === 'boss' ? (R.bossHp <= 0 ? '🏆 BOSS DOWN' : '💀 THE BOSS GOT THROUGH') : m === 'blitz' ? '⏱ TIME!' : m === 'review' ? '🩹 PATCHED UP' : '💀 THE LINE FELL';
+  document.getElementById('game').style.display = 'none'; const h = document.getElementById('home'); h.style.display = 'block';
+  h.innerHTML = `<h1>${title}</h1><div class="card row"><div><b>${R.right}/${n}</b> right (${n ? Math.round(R.right / n * 100) : 0}%)</div><div><b>${R.kills}</b> kills</div><div>Best streak <b>x${R.bestCombo}</b></div>${m === 'blitz' ? `<div>Best: <b>${S.best.blitz}</b></div>` : ''}</div>
+  ${uniq.length ? `<div class="card"><b>Review what you missed</b><ul class="list">${uniq.map(q => `<li><b>${esc(q.q)}</b><br>✔ ${esc(q.a[0])}<br><span class="dim">${esc(q.x || '')}</span></li>`).join('')}</ul></div>` : '<div class="card">No misses. Clean run! 🎯</div>'}
+  <div class="row">${uniq.length ? `<button class="btn go" onclick="App.drill()">🎯 Drill my misses</button>` : ''}<button class="btn" onclick="App.start('${m}',${R.topic || 0})">Play again</button><button class="btn" onclick="App.home()">Home</button></div>`;
+  App.lastMissed = uniq;
+}
+App.drill = function () { App.start('review', 0, App.lastMissed); };
+
+// ---------- drawing ----------
+const cv = document.getElementById('cv'), c = cv.getContext('2d');
+function loop(now) {
+  if (!R || R.over) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; R.t += dt; step(dt); draw(); requestAnimationFrame(loop);
+}
+function step(dt) {
+  if (R.mode === 'blitz' && !R.waitWhy) { R.left -= dt; if (R.left <= 0) { R.left = 0; end(); return; } }
+  const paused = R.waitWhy || R.mode === 'review';
+  for (const z of R.z) { if (z.dead) continue; if (!paused) z.x -= z.sp * dt; if (z.x < 70) { z.dead = 1; R.hp--; R.shake = 0.3; R.flash = 0.25; R.combo = 0; hud(); if (R.hp <= 0) { setTimeout(end, 300); return; } if (R.mode === 'boss') R.z.push(zomb(true)); else R.z.push(zomb(false, 480)); } }
+  R.z = R.z.filter(z => !z.dead || false);
+  for (const f of R.fx) { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 300 * dt; f.l -= dt; if (f.y > 112) { f.y = 112; f.vx = 0; f.vy = 0; } }
+  R.fx = R.fx.filter(f => f.l > -3).slice(-300); R.shake = Math.max(0, R.shake - dt); R.flash = Math.max(0, R.flash - dt); R.gun = Math.max(0, R.gun - dt * 8);
+}
+function draw() {
+  const sx = (Math.random() - 0.5) * R.shake * 30, sy = (Math.random() - 0.5) * R.shake * 20; c.setTransform(1, 0, 0, 1, sx, sy);
+  c.fillStyle = '#1a2018'; c.fillRect(-20, -20, 520, 200); c.fillStyle = '#232a20'; for (let i = 0; i < 8; i++) c.fillRect(i * 70 - (R.t * 4 % 70), 20, 40, 60);
+  c.fillStyle = '#2c2a24'; c.fillRect(-20, 112, 520, 60); c.fillStyle = '#3a3226'; for (let i = 0; i < 12; i++) c.fillRect(i * 44, 116, 22, 3);
+  for (const f of R.fx) { c.globalAlpha = Math.max(0.25, Math.min(1, f.l + 1)); c.fillStyle = f.c; c.fillRect(f.x, f.y, 3, 3); } c.globalAlpha = 1;
+  // barricade + survivor
+  c.fillStyle = '#6b4a2a'; for (let i = 0; i < 4; i++) c.fillRect(56, 70 + i * 11, 10, 9);
+  c.fillStyle = '#c9a27a'; c.fillRect(28, 70, 10, 10); c.fillStyle = '#2f4a6a'; c.fillRect(26, 80, 14, 20); c.fillStyle = '#222'; c.fillRect(27, 100, 5, 12); c.fillRect(34, 100, 5, 12);
+  c.fillStyle = '#333'; c.fillRect(36, 84 - R.gun * 2, 20, 4); if (R.gun > 0.5) { c.fillStyle = '#ffd25a'; c.fillRect(56, 82, 8, 8); }
+  for (const z of R.z) {
+    const s = z.boss ? 1.8 : 1, bob = Math.sin(R.t * 6 + z.ph) * 2, x = z.x, y = 112 - 42 * s + bob;
+    c.fillStyle = z.boss ? '#5a3a5a' : z.col; c.fillRect(x - 6 * s, y + 10 * s, 12 * s, 20 * s); c.fillStyle = '#7d9a68'; c.fillRect(x - 5 * s, y, 10 * s, 10 * s);
+    c.fillStyle = '#ff3a2a'; c.fillRect(x - 3 * s, y + 3 * s, 2 * s, 2 * s); c.fillStyle = z.boss ? '#5a3a5a' : z.col; c.fillRect(x - 14 * s, y + 13 * s + bob, 9 * s, 3 * s);
+    c.fillStyle = '#222'; c.fillRect(x - 5 * s, y + 30 * s, 4 * s, 12 * s); c.fillRect(x + 1 * s, y + 30 * s - bob, 4 * s, 12 * s);
+  }
+  if (R.flash) { c.fillStyle = `rgba(255,${R.hp < 5 ? 40 : 230},40,${R.flash})`; c.fillRect(-20, -20, 520, 200); }
+  c.setTransform(1, 0, 0, 1, 0, 0);
+}
+addEventListener('keydown', e => {
+  if (!R || R.over || document.getElementById('game').style.display === 'none') return;
+  if (e.key === 'Escape') return App.quit();
+  if (e.key === ' ') { e.preventDefault(); if (R.waitWhy) return cont(); if (R.recall && !R.revealed) return reveal(); }
+  const n = +e.key; if (n >= 1 && n <= 4) { if (R.recall && R.revealed) return selfGrade(n === 2); answer(n - 1); }
+});
+document.getElementById('why').onclick = cont;
+App.home();
+</script>
+</body>
+</html>
