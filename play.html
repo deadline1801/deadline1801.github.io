@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- Deadline-Operation-1801 v26.1 - single-file build 2026-12-18 -->
-<meta name="ironbolt-build" content="055f852eca1c23111a4793ed8d63ef7c84e8a073caf18c0ee166f47a981cc98c">
+<!-- Deadline-Operation-1801 v27.0 - single-file build 2026-12-19 -->
+<meta name="ironbolt-build" content="cd4c7f8fdd7b3488dbab9a2bf711597958a5019d09c4cf4e73710cf75e94865e">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadline: Operation 1801</title>
@@ -1255,6 +1255,12 @@ h3[id^="msec"]{scroll-margin-top:150px}
 .cards.env25 .card.env:hover{border-color:rgba(120,255,232,.6);box-shadow:0 8px 26px rgba(40,180,200,.18)}
 .cfg.r25>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.cfg.r25 label{width:100%}
 .r25-note{font-size:12px;color:#9fb0bf;margin-top:6px}
+/* 27.0 briefing card and progress rows */
+.br27 .c25-box{width:min(560px,94vw)}.br27-b{text-align:left}.br27-idea{font-size:15px;color:#e8ecef;line-height:1.45}
+.br27-ex{background:#0f1418;border:1px solid #2a3640;border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14px;color:#d8e0e6}.br27-ex em{display:block;font-style:normal;font-size:10px;letter-spacing:.16em;color:#7affe8;margin-bottom:4px}
+.br27-tip{color:#ffd860;font-size:13px}.br27-n{color:#8fa0ae;font-size:12px}
+.pg27{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)}.pg27 span{flex:1}.pg27 b{font-variant-numeric:tabular-nums}.pg27 em{font-style:normal;font-weight:800;min-width:38px;text-align:right}
+.pg27.up em{color:#5af07a}.pg27.down em{color:#f08a5a}.pg27-mh{color:#ffd860}
 
 </style>
 </head>
@@ -7160,7 +7166,7 @@ UI.toggleMut = function (k) { const a = this.modeCfg.mutators = this.modeCfg.mut
 // POLISH: What's New newsletter, smoother camera & movement, sharper scaling,
 // lighting / shadows / vignette / color grading, and a few secrets.
 // =====================================================================================
-const GAME_VERSION = '26.1';
+const GAME_VERSION = '27.0';
 
 // ---------------- WHAT'S NEW (newsletter) ----------------
 const NEWS = [
@@ -16516,6 +16522,7 @@ NEWS.unshift({ v: '24.0', date: 'December 2026', title: 'Learn it for real', tag
 NEWS.unshift({ v: '25.0', date: 'December 2026', title: 'Deep Dark', tag: 'LATEST', items: [['🔦', 'Dark, deep and space modes', 'Lights Out and Night Terror with only a flashlight, Deep Dive on the sea floor with oxygen to watch, and Orbital in low gravity with hull breaches.'], ['🗺', 'Three new maps, any size', 'Kepler Station, Nereid Trench Lab and Blackwater Mine. Every arena can now be played small, normal or large, and Match Rules let you change zombie count, speed, health, gravity, your health and the light.'], ['🌧', 'Better weather and light', 'Heavier rain with splashes, real snow and blizzards, sandstorms, ash, fog and lightning. Flashlights stop at walls and zombie eyes glow in the dark.'], ['🩸', 'Gore and zombie voices', 'Blood now stains walls, floors, ceilings and your operator, and every zombie type groans, screeches and snarls.'], ['🔫', 'Better gun handling', 'Pistols are held in one hand, and shotguns, pistols and bolt guns each have their own reload.'], ['🎯', 'No free rewards', 'With no study pack on, rewards give a quick aim, timing or reflex challenge instead of a question.'], ['☣', 'Season Two: Deep Dark', 'A new 40-tier pass with new skins, blueprints and a lunar rover.']] });
 NEWS.unshift({ v: '26.0', date: 'December 2026', title: 'Suit Up', tag: 'LATEST', items: [['🤿', 'Underwater guns', 'Normal guns barely work underwater now. Deep Dive gives you a Riptide dart rifle and a Barracuda speargun, and treasure can hold a torpedo launcher or a sonic cannon.'], ['🚀', 'Space guns', 'Nova plasma rifle, Pulsar plasma pistol and Ion scattergun. Normal guns push you back when you fire in zero gravity; space guns do not.'], ['👩‍🚀', 'New operator: Astronaut', 'A jetpack in every mode (hold jump in the air), stronger space guns, longer oxygen, and Zero-G Pulse, which floats nearby zombies away and drops them hard.'], ['💎', 'Things to chase', 'Sunken treasure and sinking salvage crates in Deep Dive, supply pods crashing into Orbital, generators that bring the lights back in the dark modes, and a credit bonus every 5 waves.']] });
 NEWS.unshift({ v: '26.1', date: 'December 2026', title: 'Astronaut fix', tag: 'LATEST', items: [['👩‍🚀', 'The Astronaut is on the Operators screen', 'He was missing from the list. You can now unlock him at Level 6 with credits, or with the Dossier Challenge from Level 4.']] });
+NEWS.unshift({ v: '27.0', date: 'December 2026', title: 'Study smarter', tag: 'LATEST', items: [['📓', 'New study mode: Mistake Hunt', 'Glowing zombies carry the questions you got wrong before. Kill one and answer it to fix the mistake and get double damage. Miss it and it comes back later.'], ['📋', 'Briefings', 'Every study mode opens with a short refresher on your weakest topic: the idea, an example and the steps. You can turn these off.'], ['📈', 'See your progress', 'The results screen now shows how much each topic went up or down during the run.'], ['🛸', 'Turn off killstreak helpers', 'In Settings you can switch off the gun drone, auto sentry, airstrike or supply drop.']] });
 NEWS.forEach((n, i) => { if (i > 0 && n.tag === 'LATEST') n.tag = ''; });
 
 </script>
@@ -22731,6 +22738,76 @@ const Fun26 = {
 { const _pu = Proj.update; Proj.update = function (dt) { if (G && G.under25 && G.bub25) for (const p of this.list) if (p.bub26 && Math.random() < 0.5) G.bub25.push({ x: p.x, y: p.y, r: 1 + Math.random(), t: 0 }); return _pu.apply(this, arguments); }; }
 // mode cards: tell players what is new
 for (const [k, d] of [['deepdive', ' Comes with a Riptide dart rifle and a speargun. Hunt sunken treasure and salvage crates.'], ['zerog', ' Comes with Nova and Pulsar plasma guns and a jetpack (hold jump). Supply pods crash in with loot.'], ['lightsout', ' Find generators to bring the lights back for a while.'], ['nightterror', ' Find generators to bring the lights back for a while.']]) if (MODES3[k] && !MODES3[k].desc.includes(d.trim())) MODES3[k].desc += d;
+
+</script>
+<script>/* ib:js/study27.js */
+// =====================================================================================
+// 27.0 STUDY MODES THAT TEACH
+//   Mistake Hunt: zombies carry the questions you got wrong before; kill one, fix the mistake.
+//   Briefing: every study mode opens with a quick refresher on your weakest topic.
+//   Progress: the results screen shows how much each topic moved during the run.
+// =====================================================================================
+MODES3.mistakehunt = { cat: 'study', icon: '📓', title: 'MISTAKE HUNT', desc: 'Survival where glowing zombies carry the questions you got wrong before. Kill one and answer it: get it right and the mistake is fixed, plus double damage. Miss it and you see the steps, and it comes back later.', base: { mode: 'survival' }, metric: 'wave' };
+if (MODES3.quizsurv) MODES3.quizsurv.desc = MODES3.quizsurv.desc.replace('With no questions loaded, every check passes.', 'With no study pack on, you get a skill challenge instead.');
+
+const Study27 = {
+  STUDY: ['quizcombat', 'quizsurv', 'speedround', 'mistakehunt', 'seqdefense'],
+  isStudy(g) { const c = g.cfg || {}; return !!(QUESTIONS.length && !g.pvp && (c.mode === 'quizcombat' || c.weak || c.seq || this.STUDY.includes(c.x3))); },
+  setup(g) {
+    if (!QUESTIONS.length || g.pvp) return; const T = topicIds(); g.rates27 = {}; for (const c of T) g.rates27[c] = Learn.rate(c);
+    if (g.cfg.x3 === 'mistakehunt') { const w = Learn.wrong(); g.mh = { queue: w.map(q => q.id), total: w.length, fixed: 0, missed: 0, live: 0 }; g.popup(w.length ? `${w.length} MISTAKES TO HUNT — LOOK FOR THE GLOWING ZOMBIES` : 'NO OLD MISTAKES: THE GLOWING ZOMBIES CARRY YOUR WEAKEST TOPICS', '#ffd860', 3.4, true); }
+    if (this.isStudy(g) && Save.data.settings.brief27 !== false) setTimeout(() => { if (G === g && g.state === 'play') this.brief(g); }, 700);
+  },
+  // a short refresher card on the topic you need most, before the shooting starts
+  brief(g) {
+    const ch = Learn.focus(), L = ch && Learn.lessonOf(ch); if (!L) return; const esc = escapeHtml, name = (CHAPTERS[ch] || '').replace(/ \([\d.]+\)/, '');
+    g.state = 'quiz'; const el = document.createElement('div'); el.className = 'chal25 br27'; document.body.appendChild(el);
+    el.innerHTML = `<div class="c25-box"><div class="c25-h"><b>BRIEFING</b><span>${esc(name)} · ${Math.round(Learn.rate(ch))}%</span></div><div class="c25-body br27-b"><p class="br27-idea">${esc(L.idea || '')}</p>${L.ex ? `<div class="br27-ex"><em>Example</em>${esc(L.ex)}</div>` : ''}${L.steps && L.steps.length ? Learn.list(L.steps.slice(0, 4)) : ''}${L.tip ? `<p class="br27-tip">💡 ${esc(L.tip)}</p>` : ''}<p class="br27-n">Your weakest topics come up the most in this run.</p><button class="btn primary" id="br27go">GOT IT</button> <button class="btn small" id="br27off">Don't show these</button></div></div>`;
+    const done = () => { el.remove(); document.removeEventListener('keydown', key, true); if (G === g && g.state === 'quiz') g.state = 'play'; };
+    const key = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(); } };
+    document.addEventListener('keydown', key, true); el.querySelector('#br27go').onclick = done; el.querySelector('#br27off').onclick = () => { Save.data.settings.brief27 = false; Save.write(); done(); };
+    g.focus27 = ch;
+  },
+  // ---- Mistake Hunt
+  mark(g, z) { const M = g.mh; if (!M || !z || z.boss || z.bot || z.mh27) return; if (M.live >= 2 + Math.floor((g.wave && g.wave.n || 1) / 3)) return; if (Math.random() > 0.3) return; z.mh27 = true; M.live++; z.hp = Math.round(z.hp * 1.4); if (z.maxHp) z.maxHp = Math.round(z.maxHp * 1.4); },
+  kill(g, e) {
+    const M = g.mh; if (!M || !e || !e.mh27 || e.mh27done) return; e.mh27done = true; M.live = Math.max(0, M.live - 1);
+    let q = null, old = false; while (M.queue.length && !q) { const id = M.queue.shift(); const b = QUESTIONS.find(x => x.id === id); if (b) { q = Deck.materialize(b); old = true; } }
+    if (!q) q = Quiz.pick(g.focus27 ? [g.focus27] : null);
+    const id0 = q.id; Quiz.ask({ q, title: 'MISTAKE HUNT', subtitle: old ? 'You missed this one before. Take your time.' : 'Your weakest topic', reward: 'MISTAKE FIXED + DOUBLE DAMAGE', diff: [1, 3],
+      onResult: ok => { if (!G) return; if (ok) { M.fixed++; G.applyPowerup('dmg'); G.run.credits += 60; G.popup(old ? `MISTAKE FIXED (${M.fixed})` : 'NAILED IT', '#7aff9a', 2); } else { M.missed++; if (old) M.queue.splice(Math.min(3, M.queue.length), 0, id0); G.popup('IT WILL COME BACK — READ THE STEPS', '#ffb060', 2); } } });
+  },
+  draw(g, ctx) {
+    if (!g.mh) return; const cx = g.cam.x, cy = g.cam.y, t = g.time;
+    for (const z of g.enemies) { if (!z.mh27 || z.dead) continue; const x = Math.round(z.x + z.w / 2 - cx), y = Math.round(z.y - cy - 12 + Math.sin(t * 3 + z.x) * 1.5); if (x < -20 || x > W + 20) { Fun26.arrow(ctx, x, y, '#ffd860'); continue; }
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 + 0.15 * Math.sin(t * 5 + z.x); ctx.drawImage(Wx25.blobC('#ffd860'), x - 14, y - 12, 28, 26); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#2a4a8a'; ctx.fillRect(x - 4, y - 3, 9, 7); ctx.fillStyle = '#f0ead8'; ctx.fillRect(x - 3, y - 2, 7, 5); ctx.fillStyle = '#c03030'; ctx.fillRect(x, y - 2, 1, 5); ctx.fillStyle = '#ffd860'; ctx.fillRect(x - 1, y - 7, 3, 2); }
+    const M = g.mh; ctx.fillStyle = '#ffd860'; ctx.font = '8px monospace'; ctx.textBaseline = 'top'; ctx.fillText(`MISTAKES FIXED ${M.fixed}${M.total ? ' / ' + M.total : ''}`, W / 2 - 40, 34);
+  },
+};
+// hooks
+{ const _su = Session.prototype.setupUpdate2; Session.prototype.setupUpdate2 = function () { const r = _su.apply(this, arguments); try { Study27.setup(this); } catch (e) { console.warn('study27', e); } return r; }; }
+{ const _sa = Session.prototype.spawnAt; Session.prototype.spawnAt = function () { const z = _sa.apply(this, arguments); try { if (this.mh) Study27.mark(this, z); } catch (e) { } return z; }; }
+{ const _ok = Session.prototype.onKill; Session.prototype.onKill = function (e) { const r = _ok.apply(this, arguments); try { if (this.mh) Study27.kill(this, e); } catch (er) { console.warn('study27', er); } return r; }; }
+{ const _ov = Session.prototype.overlay25; Session.prototype.overlay25 = function (ctx) { _ov.call(this, ctx); try { Study27.draw(this, ctx); } catch (e) { } }; }
+// results: how far each topic moved during the run, and what Mistake Hunt fixed
+{ const _rh = Study.reportHtml; Study.reportHtml = function (log) {
+  let h = _rh.apply(this, arguments) || ''; const g = G; if (!g || !g.rates27) return h;
+  const moved = Object.keys(g.rates27).map(Number).map(c => [c, g.rates27[c], Learn.rate(c)]).filter(([, a, b]) => Math.round(b) !== Math.round(a));
+  const rows = moved.map(([c, a, b]) => `<div class="pg27 ${b > a ? 'up' : 'down'}"><span>${escapeHtml((CHAPTERS[c] || '').replace(/ \([\d.]+\)/, ''))}</span><b>${Math.round(a)}% → ${Math.round(b)}%</b><em>${b > a ? '+' : ''}${Math.round(b - a)}</em></div>`).join('');
+  const mh = g.mh ? `<p class="pg27-mh">📓 Mistakes fixed: <b>${g.mh.fixed}</b>${g.mh.total ? ` of ${g.mh.total}` : ''}${g.mh.queue.length ? ` · ${g.mh.queue.length} still waiting for next time` : ''}</p>` : '';
+  if (!rows && !mh) return h; return h + `<div class="report pg27-box"><h3>Your progress this run</h3>${mh}${rows || '<p>No topic changed enough to show yet. Keep going.</p>'}</div>`;
+}; }
+
+// ---- killstreak helpers you can switch off (Settings)
+const Helpers27 = {
+  LIST: [[12, 'sup', 'Supply drop'], [25, 'drone', 'Gun drone'], [40, 'sentry', 'Auto sentry'], [60, 'air', 'Airstrike']],
+  off() { return Save.data.settings.helpers27 || (Save.data.settings.helpers27 = {}); },
+  toggle(k) { const o = this.off(); o[k] = !o[k]; Save.write(); if (G && o[k]) { if (k === 'drone') G.drones.length = 0; if (k === 'sentry') G.sentries = G.sentries.filter(s => !s.streak27); } UI.refresh(); },
+  html() { const o = this.off(); return this.LIST.map(([n, k, name]) => `<div class="setting"><label>Killstreak: ${name}<small style="display:block;opacity:.65;font-size:11px">at ${n} kills in a row</small></label><button class="btn small ${o[k] ? '' : 'on'}" onclick="Helpers27.toggle('${k}')">${o[k] ? 'OFF' : 'ON'}</button></div>`).join(''); },
+};
+{ const _cs = Session.prototype.checkStreak; Session.prototype.checkStreak = function (pl) { const o = Helpers27.off(), A = pl && pl.streakAwards; if (A) for (const [n, k] of Helpers27.LIST) if (o[k]) A[n] = true; const ns = this.sentries.length; const r = _cs.apply(this, arguments); for (let i = ns; i < this.sentries.length; i++) this.sentries[i].streak27 = true; return r; }; }
+{ const _st = UI.settingsScreen; UI.settingsScreen = function () { const h = _st.apply(this, arguments), i = h.indexOf('<div class="setting"><label>Weather Effects'); return i < 0 ? h + Helpers27.html() : h.slice(0, i) + Helpers27.html() + h.slice(i); }; }
 
 </script>
 <script>/* ib:js/guard23.js */

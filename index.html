@@ -43,7 +43,7 @@ footer{max-width:1080px;margin:0 auto;padding:22px 24px 46px;border-top:1px soli
 </main>
 <footer>A free game made by one person, not for sale. Contains cartoon violence and blood. Some voices by <a href="https://elevenlabs.io">elevenlabs.io</a>. Your progress is saved in this browser.</footer>
 <script>
-const b = document.getElementById('play'), bar = b.querySelector('i'), t = b.querySelector('b'), SIZE = 29334897/*SIZE*/;
+const b = document.getElementById('play'), bar = b.querySelector('i'), t = b.querySelector('b'), SIZE = 29345423/*SIZE*/;
 b.onclick = async () => {
   b.disabled = true; t.textContent = 'Loading…';
   try { const r = (await fetch('play.html')).body.getReader(); let n = 0; for (;;) { const c = await r.read(); if (c.done) break; n += c.value.length; const p = Math.min(1, n / SIZE); bar.style.transform = 'scaleX(' + p + ')'; t.textContent = 'Loading ' + Math.round(p * 100) + '%'; } } catch (e) { }
