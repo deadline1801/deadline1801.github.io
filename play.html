@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- Deadline-Operation-1801 v34.0 - single-file build 2026-12-19 -->
-<meta name="ironbolt-build" content="fc1e6740123684544aa75cd0ba819ca612b053e03340da0d0f4863825e857687">
+<!-- Deadline-Operation-1801 v35.0 - single-file build 2026-12-19 -->
+<meta name="ironbolt-build" content="fcc703c511459b3372c74bcd42a94ac40cad5e051bab77cc67d814b337dd91d7">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadline: Operation 1801</title>
@@ -7177,7 +7177,7 @@ UI.toggleMut = function (k) { const a = this.modeCfg.mutators = this.modeCfg.mut
 // POLISH: What's New newsletter, smoother camera & movement, sharper scaling,
 // lighting / shadows / vignette / color grading, and a few secrets.
 // =====================================================================================
-const GAME_VERSION = '34.0';
+const GAME_VERSION = '35.0';
 
 // ---------------- WHAT'S NEW (newsletter) ----------------
 const NEWS = [
@@ -16544,6 +16544,7 @@ NEWS.unshift({ v: '31.1', date: 'December 2026', title: 'Smaller muzzle devices'
 NEWS.unshift({ v: '32.0', date: 'December 2026', title: 'Quarantine Zone', tag: 'LATEST', items: [['🏚', 'New mode: Quarantine Zone', 'A top-down survival town (Game Modes, Zombie Modes). Search houses, fridges, closets, sheds and car trunks for gear, food, medicine and guns.'], ['💾', 'A town that remembers', 'What you loot, the doors you open, the doors zombies break and the zombies you kill all stay that way, even after you close the game.'], ['👂', 'Noise and sight', 'Gunshots pull in zombies from far away. Running is loud, sneaking is quiet. Zombies only see what is in front of them, and you only see what your survivor can see.'], ['🪦', 'Death', 'When you die the town stays. Your body keeps your gear, and a new survivor can go and get it back.'], ['🧭', 'Coming next', 'Step 2 adds hunger, thirst, wounds and barricades. Step 3 adds skills you level up by studying.']] });
 NEWS.unshift({ v: '33.0', date: 'December 2026', title: 'Quarantine Zone: staying alive', tag: 'LATEST', items: [['🍖', 'Hunger and thirst', 'They drain over time, faster when you run. Eat and drink from your bag (Tab) or start losing health.'], ['🩸', 'Wounds', 'Zombie hits leave scratches, deep cuts or bites that bleed until you bandage them (H). Rip bedsheets into bandages.'], ['🦠', 'Infection', 'Bites can get infected. Find antibiotics before the fever takes you, or your survivor gets back up as one of them.'], ['🪟', 'Windows and barricades', 'Zombies now smash windows and climb in. Board up windows and doors with a hammer, planks and nails (B). Hit the boards to pry them off.'], ['🏠', 'Your base', 'Claim a house from your bag. Resting there heals you when you are fed, nothing spawns inside, and new survivors start there.']] });
 NEWS.unshift({ v: '34.0', date: 'December 2026', title: 'Quarantine Zone: study to survive', tag: 'LATEST', items: [['📈', 'Six skills', 'Aiming, Strength, First Aid, Carpentry, Sneaking and Scavenging, each up to level 5. They make your shots tighter, hits harder, bandages better, boards stronger, steps quieter and searches richer.'], ['📖', 'Skill books', 'Each book teaches one skill. Read it for 3 questions from your study pack. Right answers give experience, hard ones give double.'], ['🖥', 'Study desk', 'Search a desk in your base, then press E at it (or use the bag) to study any skill you want, 5 questions at a time.'], ['📝', 'Crumpled notes', 'Questions you got wrong before turn up as notes in drawers, closets and cars. Solve one for a boost to your weakest skill.'], ['🧠', 'Skills stay', 'Skills belong to the town, so a new survivor keeps everything you learned.']] });
+NEWS.unshift({ v: '35.0', date: 'December 2026', title: 'Quarantine Zone: cars, night and a fair start', tag: 'LATEST', items: [['🛡', 'A fair start', 'You now spawn somewhere quiet with no zombies nearby, and get 10 safe seconds to find cover. There are fewer zombies overall.'], ['🗺', 'A bigger town', 'New towns are more than twice as big, with more houses, roads and cars. Old saved towns keep their size.'], ['🌙', 'Day and night', 'A day lasts 20 minutes. At night you only see what your flashlight hits, zombies move faster and more of them wander in.'], ['🚗', 'Cars you can drive', 'Search a car, then press G: if the keys are there, drive it. W and S for gas and reverse, A and D to steer, Shift to brake. Run zombies over, but cars are loud, burn gas and break.'], ['⛽', 'Gas cans', 'Found in sheds and car trunks. Use one next to your car to fill it up.']] });
 NEWS.forEach((n, i) => { if (i > 0 && n.tag === 'LATEST') n.tag = ''; });
 
 </script>
@@ -23302,7 +23303,7 @@ const Zone = {
   // tiles: 0 grass 1 road 2 sidewalk 3 wood floor 4 wall 5 door 7 window 8 tree 9 kitchen floor 10 car 11 concrete floor
   gen(seed) {
     const r = this.rng(seed), MW = this.MW, MH = this.MH, t = new Uint8Array(MW * MH), I = (x, y) => y * MW + x, cont = [], doors = [];
-    const R = [6, 30, 54, 78];
+    const R = this.roads();
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { let k = 0; for (const q of R) { if (y >= q && y < q + 3 || x >= q && x < q + 3) k = 1; else if ((y === q - 1 || y === q + 3 || x === q - 1 || x === q + 3) && k !== 1) k = 2; } t[I(x, y)] = k; }
     const house = (x0, y0, w, h, doorTop, shed) => {
       for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) t[I(x, y)] = (x === x0 || y === y0 || x === x0 + w - 1 || y === y0 + h - 1) ? 4 : shed ? 11 : 3;
@@ -23323,16 +23324,18 @@ const Zone = {
         house(ox + 1 + Math.floor(r() * Math.max(1, lw - w - 1)), oy + 1 + Math.floor(r() * Math.max(1, lh - h - 1)), w, h, ly === 0, shed);
       }
     }
-    for (let k = 0; k < 520; k++) { const x = Math.floor(r() * MW), y = Math.floor(r() * MH); if (t[I(x, y)] === 0 && [I(x + 1, y), I(x - 1, y), I(x, y + 1), I(x, y - 1)].every(j => t[j] === 0 || t[j] === 8)) t[I(x, y)] = 8; }
-    for (let k = 0; k < 40; k++) { const q = R[Math.floor(r() * R.length)], along = 2 + Math.floor(r() * (MW - 6)), hor = r() < 0.5, lane = q + (r() < 0.5 ? 0 : 2); const x = hor ? along : lane, y = hor ? lane : along; const x2 = hor ? x + 1 : x, y2 = hor ? y : y + 1; if (t[I(x, y)] === 1 && t[I(x2, y2)] === 1) { t[I(x, y)] = 10; t[I(x2, y2)] = 10; cont.push({ id: cont.length, x, y, type: 'car', car: [x2, y2], col: ['#8a2a2a', '#2a4a8a', '#c8c8c0', '#3a3a3e', '#7a6a2a'][Math.floor(r() * 5)], hor }); } }
+    for (let k = 0; k < 520 * MW * MH / 9216; k++) { const x = Math.floor(r() * MW), y = Math.floor(r() * MH); if (t[I(x, y)] === 0 && [I(x + 1, y), I(x - 1, y), I(x, y + 1), I(x, y - 1)].every(j => t[j] === 0 || t[j] === 8)) t[I(x, y)] = 8; }
+    for (let k = 0; k < 40 * MW / 96; k++) { const q = R[Math.floor(r() * R.length)], along = 2 + Math.floor(r() * (MW - 6)), hor = r() < 0.5, lane = q + (r() < 0.5 ? 0 : 2); const x = hor ? along : lane, y = hor ? lane : along; const x2 = hor ? x + 1 : x, y2 = hor ? y : y + 1; if (t[I(x, y)] === 1 && t[I(x2, y2)] === 1) { t[I(x, y)] = 10; t[I(x2, y2)] = 10; cont.push({ id: cont.length, x, y, type: 'car', car: [x2, y2], col: ['#8a2a2a', '#2a4a8a', '#c8c8c0', '#3a3a3e', '#7a6a2a'][Math.floor(r() * 5)], hor }); } }
     return { t, cont, doors };
   },
   // ---------------- state ----------------
   S() { return Save.data.zone32 || null; },
+  roads() { return [6, 30, 54, 78, 102, 126].filter(q => q + 4 < this.MW); },
+  zcap() { return Math.round(120 * this.MW * this.MH / 9216 * 0.7 + 30); },
   fresh() {
-    const seed = (Math.random() * 1e9) | 0, W0 = this.gen(seed), r = this.rng(seed + 7), z = [], T = this.T;
-    for (let k = 0; k < 170; k++) { for (let tries = 0; tries < 20; tries++) { const x = Math.floor(r() * this.MW), y = Math.floor(r() * this.MH), f = W0.t[y * this.MW + x]; if ([0, 1, 2, 3, 9].includes(f) && Math.hypot(x - 48, y - 48) > 12) { z.push([x * T + 8, y * T + 8, r() < 0.1 ? 1 : 0, 0]); break; } } }
-    Save.data.zone32 = { v: 1, seed, day: 1, time: 0, kills: 0, deaths: 0, best: 0, cont: {}, doors: {}, drops: [], z, pl: this.newSurvivor(W0) };
+    this.MW = this.MH = 144; const seed = (Math.random() * 1e9) | 0, W0 = this.gen(seed), r = this.rng(seed + 7), z = [], T = this.T;
+    for (let k = 0; k < this.zcap(); k++) { for (let tries = 0; tries < 20; tries++) { const x = Math.floor(r() * this.MW), y = Math.floor(r() * this.MH), f = W0.t[y * this.MW + x]; if ([0, 1, 2, 3, 9].includes(f) && Math.hypot(x - this.MW / 2, y - this.MH / 2) > 12) { z.push([x * T + 8, y * T + 8, r() < 0.1 ? 1 : 0, 0]); break; } } }
+    Save.data.zone32 = { v: 1, mw: this.MW, seed, day: 1, time: 0, kills: 0, deaths: 0, best: 0, cont: {}, doors: {}, drops: [], z, pl: this.newSurvivor(W0) };
     Save.write(); return Save.data.zone32;
   },
   newSurvivor(W0) { const T = this.T; let x = 48, y = 48; for (let k = 0; k < 400; k++) { const a = Math.floor(Math.random() * this.MW), b = Math.floor(Math.random() * this.MH); if (W0.t[b * this.MW + a] === 2) { x = a; y = b; break; } } return { x: x * T + 8, y: y * T + 8, hp: 100, inv: [{ k: 'knife', n: 1 }, { k: 'bandage', n: 2 }, { k: 'water', n: 1 }], hand: 0, t: 0, kills: 0 }; },
@@ -23369,7 +23372,7 @@ const Zone = {
   },
   draw0() { const c = this.ctx; c.fillStyle = '#0c0f0c'; c.fillRect(0, 0, this.VW, this.VH); },
   start() {
-    const S = this.S(); this.W = this.gen(S.seed); this.Sv = S; this.pl = S.pl; this.ui.innerHTML = ''; this.panel = null;
+    const S = this.S(); this.MW = this.MH = S.mw || 96; this.W = this.gen(S.seed); this.Sv = S; this.pl = S.pl; this.ui.innerHTML = ''; this.panel = null;
     for (const i in S.doors) { const v = S.doors[i]; this.W.t[i] = v ? 6 : 5; }
     this.zs = S.z.map(a => ({ x: a[0], y: a[1], run: a[2], hp: a[3] || (a[2] ? 70 : 100), st: 'idle', tx: a[0], ty: a[1], ang: Math.random() * 6.28, cd: 0, wt: Math.random() * 3, stuck: 0, hit: 0, vx: 0, vy: 0, groan: Math.random() * 8 }));
     this.fx = []; this.tr = []; this.noise = []; this.msg = []; this.cdF = 0; this.cdS = 0; this.relT = 0; this.searchT = 0; this.flash = 0; this.hurt = 0; this.shake = 0; this.saveT = 0; this.spawnT = 0;
@@ -23398,7 +23401,7 @@ const Zone = {
     const F = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(X + a, Y + b, w, h); };
     const under = (k === 5 || k === 6 || k === 7 || k === 4) ? null : k;
     if (k === 0 || k === 8) { F(0, 0, T, T, '#3a5229'); for (let i = 0; i < 6; i++) F(Math.floor(r() * T), Math.floor(r() * T), 1, 1, r() < 0.5 ? '#46612f' : '#324724'); }
-    if (k === 1 || k === 10) { F(0, 0, T, T, '#2c2e31'); for (let i = 0; i < 4; i++) F(Math.floor(r() * T), Math.floor(r() * T), 1, 1, '#36383c'); const roads = [6, 30, 54, 78]; for (const q of roads) { if (ty === q + 1 && tx % 4 < 2 && !roads.some(p => tx >= p && tx < p + 3)) F(0, 7, T, 2, '#b8a030'); if (tx === q + 1 && ty % 4 < 2 && !roads.some(p => ty >= p && ty < p + 3)) F(7, 0, 2, T, '#b8a030'); } }
+    if (k === 1 || k === 10) { F(0, 0, T, T, '#2c2e31'); for (let i = 0; i < 4; i++) F(Math.floor(r() * T), Math.floor(r() * T), 1, 1, '#36383c'); const roads = this.roads(); for (const q of roads) { if (ty === q + 1 && tx % 4 < 2 && !roads.some(p => tx >= p && tx < p + 3)) F(0, 7, T, 2, '#b8a030'); if (tx === q + 1 && ty % 4 < 2 && !roads.some(p => ty >= p && ty < p + 3)) F(7, 0, 2, T, '#b8a030'); } }
     if (k === 2) { F(0, 0, T, T, '#6a6a64'); F(0, 0, T, 1, '#7a7a74'); F(0, 0, 1, T, '#5a5a55'); }
     if (k === 3) { F(0, 0, T, T, '#6a4a30'); for (let i = 0; i < T; i += 4) F(0, i, T, 1, '#5a3d26'); F(((ty * 7) % 3) * 5, 1, 1, 3, '#5a3d26'); }
     if (k === 9) { for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) F(i * 8, j * 8, 8, 8, (i + j) % 2 ? '#a8a8a0' : '#c4c4bc'); }
@@ -23545,7 +23548,7 @@ const Zone = {
       let speed = 0;
       if (z.st === 'idle') { z.wt -= dt; if (z.wt <= 0) { z.wt = 2 + Math.random() * 5; z.tx = z.x + (Math.random() - 0.5) * 80; z.ty = z.y + (Math.random() - 0.5) * 80; } speed = 12; }
       else if (z.st === 'hunt') { speed = 26; if (Math.hypot(z.tx - z.x, z.ty - z.y) < 8) { z.st = 'idle'; z.wt = 3; } }
-      else speed = z.run ? 70 : 40;
+      else speed = (z.run ? 70 : 40) * (this.zSpd || 1);
       const tx = z.tx - z.x, ty = z.ty - z.y, tl = Math.hypot(tx, ty);
       if (tl > 3) { let a = Math.atan2(ty, tx); if (z.stuck > 0.6) a += z.side || 1.2; z.ang += Math.atan2(Math.sin(a - z.ang), Math.cos(a - z.ang)) * Math.min(1, dt * 6); z.bx = z.by = 0; const ox = z.x, oy = z.y; this.moveC(z, Math.cos(a) * speed * dt, Math.sin(a) * speed * dt, 4); const moved = Math.hypot(z.x - ox, z.y - oy);
         if (moved < speed * dt * 0.3) { z.stuck += dt; if (z.stuck > 0.6 && !z.side) z.side = Math.random() < 0.5 ? 1.3 : -1.3; this.bash(z, a, dt); if (z.stuck > 2.4) { z.stuck = 0; z.side = 0; } } else if (z.stuck > 0) { z.stuck -= dt * 0.5; if (z.stuck <= 0) z.side = 0; } }
@@ -23556,7 +23559,7 @@ const Zone = {
   },
   bash(z, a, dt) { const T = this.T, tx = Math.floor((z.x + Math.cos(a) * 9) / T), ty = Math.floor((z.y + Math.sin(a) * 9) / T), i = ty * this.MW + tx; if (this.W.t[i] !== 5 || z.st === 'idle') return; z.bash = (z.bash || 0) + dt; if (z.bash > 0.9) { z.bash = 0; this.dhp = this.dhp || {}; this.dhp[i] = (this.dhp[i] || 6) - 1; Audio.play('hit', 0.5); this.makeNoise(z.x, z.y, 110, true); this.shake = Math.min(3, this.shake + (Math.hypot(z.x - this.pl.x, z.y - this.pl.y) < 120 ? 1 : 0)); if (this.dhp[i] <= 0) { this.W.t[i] = 6; this.Sv.doors[i] = 2; this.paintTile(tx, ty); const x = this.gx; x.fillStyle = '#4a3020'; x.fillRect(tx * T + 2, ty * T + 3, 5, 2); x.fillRect(tx * T + 9, ty * T + 10, 4, 2); Audio.play('shatter', 0.6); this.say('A door was broken down!', '#f96'); this.vis = null; } } },
   bite(z) { const pl = this.pl; const dmg = z.run ? 12 : 9; pl.hp -= dmg; this.hurt = 0.35; this.shake = Math.min(8, this.shake + 4); Audio.play('hurt', 0.7); this.splat(pl.x, pl.y, 4); if (pl.hp <= 0) this.die(); },
-  migrate() { const S = this.Sv, alive = this.zs.filter(z => z.hp > 0).length; if (alive >= 170) return; for (let k = 0; k < 6; k++) { const edge = Math.floor(Math.random() * 4), a = 2 + Math.random() * (this.MW - 4); const tx = edge === 0 ? 1 : edge === 1 ? this.MW - 2 : a, ty = edge === 2 ? 1 : edge === 3 ? this.MH - 2 : a; if (this.solidT(this.tile(Math.floor(tx), Math.floor(ty)))) continue; const x = Math.floor(tx) * this.T + 8, y = Math.floor(ty) * this.T + 8; if (Math.hypot(x - this.pl.x, y - this.pl.y) < 300) continue; this.zs.push({ x, y, run: Math.random() < 0.1 ? 1 : 0, hp: 100, st: 'hunt', tx: this.pl.x, ty: this.pl.y, ang: 0, cd: 0, wt: 0, stuck: 0, hit: 0, vx: 0, vy: 0, groan: 4 }); } S.day = 1 + Math.floor(S.time / 1200); },
+  migrate() { const S = this.Sv, alive = this.zs.filter(z => z.hp > 0).length; if (alive >= this.zcap()) return; for (let k = 0; k < 6; k++) { const edge = Math.floor(Math.random() * 4), a = 2 + Math.random() * (this.MW - 4); const tx = edge === 0 ? 1 : edge === 1 ? this.MW - 2 : a, ty = edge === 2 ? 1 : edge === 3 ? this.MH - 2 : a; if (this.solidT(this.tile(Math.floor(tx), Math.floor(ty)))) continue; const x = Math.floor(tx) * this.T + 8, y = Math.floor(ty) * this.T + 8; if (Math.hypot(x - this.pl.x, y - this.pl.y) < 300) continue; this.zs.push({ x, y, run: Math.random() < 0.1 ? 1 : 0, hp: 100, st: 'hunt', tx: this.pl.x, ty: this.pl.y, ang: 0, cd: 0, wt: 0, stuck: 0, hit: 0, vx: 0, vy: 0, groan: 4 }); } S.day = 1 + Math.floor(S.time / 1200); },
   die() {
     const S = this.Sv, pl = this.pl; S.deaths++; this.run = false; Audio.play('scream', 0.6);
     if (pl.inv.length) S.drops.push({ x: pl.x, y: pl.y, items: pl.inv.slice(), body: 1 }); this.splat(pl.x, pl.y, 30, true);
@@ -23571,11 +23574,11 @@ const Zone = {
   },
   // ---------------- what you can see ----------------
   sight() {
-    const pl = this.pl, N = 220, R = 230, pts = [];
-    for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, cs = Math.cos(a), sn = Math.sin(a); let d = 6; for (; d < R; d += 4) if (this.opaqueAt(pl.x + cs * d, pl.y + sn * d)) { d += 9; break; } pts.push([pl.x + cs * d, pl.y + sn * d]); }
+    const pl = this.pl, N = 220, pts = [], Rf = this.sightRf ? a => this.sightRf(a) : () => 230;
+    for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, cs = Math.cos(a), sn = Math.sin(a); let d = 6; const R = Rf(a); for (; d < R; d += 4) if (this.opaqueAt(pl.x + cs * d, pl.y + sn * d)) { d += 9; break; } pts.push([pl.x + cs * d, pl.y + sn * d]); }
     return pts;
   },
-  seen(x, y) { const pl = this.pl, d = Math.hypot(x - pl.x, y - pl.y); return d < 230 && this.los(pl.x, pl.y, x, y); },
+  seen(x, y) { const pl = this.pl, d = Math.hypot(x - pl.x, y - pl.y); return d < (this.sightRf ? this.sightRf(Math.atan2(y - pl.y, x - pl.x)) : 230) && this.los(pl.x, pl.y, x, y); },
   // ---------------- drawing ----------------
   draw() {
     const c = this.ctx, VW = this.VW, VH = this.VH; if (!this.W || !this.pl) { this.draw0(); return; }
@@ -23594,9 +23597,10 @@ const Zone = {
     // shots
     c.globalCompositeOperation = 'lighter'; for (const t of this.tr) { c.strokeStyle = `rgba(255,220,140,${1 - t.t / 0.06})`; c.lineWidth = 1; c.beginPath(); c.moveTo(t.x0 - cx, t.y0 - cy); c.lineTo(t.x1 - cx, t.y1 - cy); c.stroke(); } c.globalCompositeOperation = 'source-over';
     for (const f of this.fx) { const X = Math.round(f.x - cx), Y = Math.round(f.y - cy); if (f.k === 'blood') { c.fillStyle = '#8a1010'; c.fillRect(X, Y, 2, 2); } else if (f.k === 'spark') { c.fillStyle = '#ffd890'; c.fillRect(X, Y, 1, 1); } else if (f.k === 'shell') { c.fillStyle = '#d8b04a'; c.fillRect(X, Y, 2, 1); } else if (f.k === 'txt') { c.fillStyle = f.c; c.font = 'bold 7px monospace'; c.textAlign = 'center'; c.fillText(f.s, X, Y - f.t * 14); c.textAlign = 'left'; } }
+    if (this.preDark) this.preDark(c, cx, cy);
     // darkness outside what you can see
     const pts = this.sight(), dk = this.dk || (this.dk = document.createElement('canvas')); dk.width = VW; dk.height = VH; const d = dk.getContext('2d');
-    d.fillStyle = 'rgba(4,6,8,0.82)'; d.fillRect(0, 0, VW, VH); d.globalCompositeOperation = 'destination-out'; d.beginPath(); pts.forEach(([x, y], i) => i ? d.lineTo(x - cx, y - cy) : d.moveTo(x - cx, y - cy)); d.closePath(); d.fill();
+    d.fillStyle = `rgba(4,6,8,${this.dkA || 0.82})`; d.fillRect(0, 0, VW, VH); d.globalCompositeOperation = 'destination-out'; d.beginPath(); pts.forEach(([x, y], i) => i ? d.lineTo(x - cx, y - cy) : d.moveTo(x - cx, y - cy)); d.closePath(); d.fill();
     const g = d.createRadialGradient(this.pl.x - cx, this.pl.y - cy, 120, this.pl.x - cx, this.pl.y - cy, 230); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)'); d.globalCompositeOperation = 'source-over'; d.fillStyle = g; d.globalAlpha = 0.55; d.fillRect(0, 0, VW, VH); d.globalAlpha = 1;
     c.drawImage(dk, 0, 0);
     // noise rings (so you learn how loud you are)
@@ -23889,6 +23893,126 @@ Zone.skillPick = function (title, n, then) {
   const C = !this.panel && this.nearCont(); if (C && C.type === 'desk' && this.inBase && this.inBase() && this.Sv.cont[C.id + 'd']) { const t = 'E: study at your desk'; c.font = '7px monospace'; const w = c.measureText(t).width; c.fillStyle = 'rgba(0,0,0,0.7)'; c.fillRect(this.VW / 2 - w / 2 - 4, this.VH - 48, w + 8, 11); c.fillStyle = '#7affe8'; c.fillText(t, this.VW / 2 - w / 2, this.VH - 46); }
 }; }
 { const _mn = Zone.menu; Zone.menu = function () { _mn.call(this); const h = this.ui.querySelector('.z32-menu h4'); if (h) h.textContent = 'A TOP-DOWN SURVIVAL TOWN · STEP 3'; const k = this.ui.querySelector('.z32-keys'); if (k) k.insertAdjacentHTML('beforeend', ' · read skill books and study at your base to level up 6 skills'); }; }
+
+</script>
+<script>/* ib:js/zone35.js */
+// =====================================================================================
+// 35.0 QUARANTINE ZONE step 4: a bigger town, day and night, and cars you can drive.
+//   New towns are 144x144 tiles (old saved towns keep their size).
+//   A day lasts 20 minutes. At night you only see what your flashlight or headlights hit,
+//   zombies move faster and more of them wander in.
+//   Search a car's trunk and you may find it still runs: press G to get in and drive.
+//   Cars are loud, burn fuel, run zombies over and take damage. Gas cans refuel them.
+// =====================================================================================
+Object.assign(Zone.IT, { gas: { n: 'Gas Can', w: 2.5, c: '#c03a2a' } });
+Zone.LOOT.shed.push(['gas', 0.6]); Zone.LOOT.car.push(['gas', 0.35]);
+// ---------------- time of day ----------------
+Zone.hour = function () { const S = this.Sv; return S ? (6 + ((S.time || 0) % 1200) / 1200 * 24) % 24 : 12; };
+Zone.night = function () { const h = this.hour(); if (h >= 21 || h < 4) return 1; if (h >= 19) return (h - 19) / 2; if (h < 6) return 1 - (h - 4) / 2; return 0; };
+Zone.sightRf = function (a) {
+  const n = this.night(), base = 230 - 150 * n; let R = base; if (!n) return 230;
+  const cone = (dir, w, r) => { let d = a - dir; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) < w) R = Math.max(R, r * (1 - Math.abs(d) / w * 0.25)); };
+  if (this.drv) cone(this.drv.a, 0.38, 270); else cone(this.pl.aim || 0, 0.32, 210);
+  return R;
+};
+{ const _s = Zone.step; Zone.step = function (dt) {
+  const n = this.night(); this.zSpd = 1 + 0.25 * n; this.dkA = 0.82 + 0.14 * n;
+  const was = this.wasNight || 0; if (n >= 0.5 && was < 0.5) { this.say('Night is falling. They move faster in the dark.', '#9ab0ff'); for (let i = 0; i < 2; i++) this.migrate(); } if (n < 0.5 && was >= 0.5) this.say('The sun is coming up.', '#ffd860'); this.wasNight = n;
+  if (n > 0.5) { this.nightSpawn = (this.nightSpawn || 0) + dt; if (this.nightSpawn > 60) { this.nightSpawn = 0; this.migrate(); } }
+  // driving: the survivor sits still, the car moves
+  const c = this.drv; let saved = null;
+  if (c) { const k = this.keys; saved = { W: k.KeyW, A: k.KeyA, S: k.KeyS, D: k.KeyD, Sh: k.ShiftLeft, m: this.mouse.down, r: this.mouse.right }; this.drive(dt, saved); k.KeyW = k.KeyA = k.KeyS = k.KeyD = k.ShiftLeft = false; this.mouse.down = this.mouse.right = false; }
+  const r = _s.call(this, dt);
+  if (c && saved) { const k = this.keys; k.KeyW = saved.W; k.KeyA = saved.A; k.KeyS = saved.S; k.KeyD = saved.D; k.ShiftLeft = saved.Sh; this.mouse.down = saved.m; this.mouse.right = saved.r; if (this.drv) { this.pl.x = c.x; this.pl.y = c.y; } }
+  return r;
+}; }
+// ---------------- cars ----------------
+Zone.carRuns = function (C) { const r = this.rng(this.Sv.seed * 31 + C.id * 977); const runs = r() < 0.45; return { runs, fuel: Math.round(15 + r() * 55) }; };
+{ const _bg = Zone.buildGround; Zone.buildGround = function () {
+  const S = this.Sv; S.cars = S.cars || []; S.taken = S.taken || {};
+  this.W.cont = this.W.cont.filter(C => { if (!S.taken[C.id]) return true; this.W.t[C.y * this.MW + C.x] = 1; this.W.t[C.car[1] * this.MW + C.car[0]] = 1; return false; });
+  return _bg.call(this);
+}; }
+Zone.carPts = function (c) { const cs = Math.cos(c.a), sn = Math.sin(c.a); return [[c.x + cs * 7, c.y + sn * 7], [c.x - cs * 7, c.y - sn * 7], [c.x, c.y]]; };
+{ const _sa = Zone.solidAt; Zone.solidAt = function (px, py) { const S = this.Sv; if (S && S.cars) for (const c of S.cars) { if (c === this.drv || Math.abs(c.x - px) > 16 || Math.abs(c.y - py) > 16) continue; for (const [x, y] of this.carPts(c)) if (Math.hypot(x - px, y - py) < 6.5) return true; } return _sa.call(this, px, py); }; }
+Zone.nearCar = function () { const pl = this.pl; let best = null, bd = 24; for (const c of this.Sv.cars) { const d = Math.hypot(c.x - pl.x, c.y - pl.y); if (d < bd) { bd = d; best = c; } } if (best) return { car: best }; const C = this.nearCont(); if (C && C.type === 'car' && this.Sv.cont[C.id + 'd']) return { cont: C }; return null; };
+Zone.enterCar = function () {
+  if (this.drv) return this.exitCar(); const n = this.nearCar(); if (!n) return;
+  let c = n.car;
+  if (n.cont) { const C = n.cont, st = this.carRuns(C); if (!st.runs) { Audio.play('empty', 0.6); this.say('You found no keys. This car won\'t start.', '#fc8'); return; } const T = this.T; c = { x: C.x * T + (C.hor ? T : 8), y: C.y * T + (C.hor ? 8 : T), a: C.hor ? 0 : Math.PI / 2, col: C.col, fuel: st.fuel, hp: 100, v: 0 }; this.Sv.taken[C.id] = 1; this.W.cont = this.W.cont.filter(q => q !== C); this.W.t[C.y * this.MW + C.x] = 1; this.W.t[C.car[1] * this.MW + C.car[0]] = 1; this.paintTile(C.x, C.y); this.paintTile(C.car[0], C.car[1]); this.Sv.cars.push(c); this.vis = null; this.say('Keys in the visor. It starts!', '#8f8'); }
+  if (c.hp <= 0) { this.say('This car is wrecked.', '#fc8'); return; }
+  this.drv = c; c.v = c.v || 0; Audio.play('reload', 0.5); this.makeNoise(c.x, c.y, 160, false); if (!c.fuel) this.say('The tank is empty. Use a gas can.', '#fc8');
+};
+Zone.exitCar = function () { const c = this.drv; if (!c) return; if (Math.abs(c.v) > 25) { this.say('Slow down first.', '#aaa'); return; } this.drv = null; c.v = 0; const pl = this.pl; for (const off of [Math.PI / 2, -Math.PI / 2, Math.PI, 0]) { const x = c.x + Math.cos(c.a + off) * 16, y = c.y + Math.sin(c.a + off) * 16; if (!this.solidAt(x, y) && !this.solidAt(x + 4, y + 4) && !this.solidAt(x - 4, y - 4)) { pl.x = x; pl.y = y; break; } } this.save(); };
+Zone.drive = function (dt, k) {
+  const c = this.drv; if (!c) return; const fwd = (k.W ? 1 : 0) - (k.S ? 1 : 0), turn = (k.D ? 1 : 0) - (k.A ? 1 : 0), fuel = c.fuel > 0;
+  if (fuel && fwd) c.v += fwd * (fwd > 0 ? 120 : 90) * dt; else c.v *= Math.pow(0.35, dt);
+  if (k.Sh) c.v *= Math.pow(0.05, dt); // brake
+  c.v = Math.max(-60, Math.min(fuel ? 190 : 0, c.v)); if (!fuel && c.v > 0) c.v *= Math.pow(0.3, dt);
+  c.a += turn * dt * 2.6 * Math.max(-1, Math.min(1, c.v / 70));
+  c.fuel = Math.max(0, c.fuel - Math.abs(c.v) * dt * 0.006 - (fuel ? dt * 0.02 : 0));
+  const dx = Math.cos(c.a) * c.v * dt, dy = Math.sin(c.a) * c.v * dt, nx = c.x + dx, ny = c.y + dy, hits = this.carPts({ x: nx, y: ny, a: c.a }).some(([x, y]) => this.solidAt(x, y));
+  if (hits) { const sp = Math.abs(c.v); if (sp > 50) { c.hp -= sp / 12; this.shake = Math.min(8, this.shake + sp / 30); Audio.play('hit', 0.7); this.makeNoise(c.x, c.y, 140, false); if (sp > 120) { this.pl.hp -= sp / 30; this.hurt = 0.3; } } c.v *= -0.25; } else { c.x = nx; c.y = ny; }
+  // running zombies over
+  for (const z of this.zs) { if (z.hp <= 0 || Math.abs(c.v) < 30) continue; if (this.carPts(c).some(([x, y]) => Math.hypot(z.x - x, z.y - y) < 10)) { const cs = Math.cos(c.a), sn = Math.sin(c.a); this.hitZ(z, Math.abs(c.v) * 0.9, cs * Math.sign(c.v), sn * Math.sign(c.v), 220); c.v *= 0.85; c.hp -= 1.5; this.splat && this.splat(z.x, z.y, 3); } }
+  if (c.hp <= 0) { c.hp = 0; this.say('The engine died. The car is wrecked.', '#f66'); Audio.play('shatter', 0.6); c.v = 0; this.drv = null; this.exitCar0 = 1; const pl = this.pl; pl.x = c.x + Math.cos(c.a + 1.57) * 16; pl.y = c.y + Math.sin(c.a + 1.57) * 16; }
+  // engine noise
+  this.engT = (this.engT || 0) - dt; if (this.engT <= 0 && fuel) { this.engT = 0.5; this.makeNoise(c.x, c.y, 120 + Math.abs(c.v) * 0.8, true); }
+  if (!fuel && !this.fuelSaid) { this.fuelSaid = 1; this.say('Out of gas.', '#fc8'); } if (fuel) this.fuelSaid = 0;
+};
+// zombies can't bite you through the car; they bang on it instead
+{ const _b = Zone.bite; Zone.bite = function (z) { if (this.drv) { this.drv.hp -= 2; Audio.play('hit', 0.4); this.shake = Math.min(4, this.shake + 1); if (this.drv.hp <= 0) { this.drv.hp = 0; this.say('The car is wrecked. Get out!', '#f66'); this.drv.v = 0; this.exitCar(); } return; } return _b.call(this, z); }; }
+// gas cans
+{ const _u = Zone.use; Zone.use = function (s) { if (s.k === 'gas') { const pl = this.pl; const c = this.drv || this.Sv.cars.filter(q => q.hp > 0).sort((a, b) => Math.hypot(a.x - pl.x, a.y - pl.y) - Math.hypot(b.x - pl.x, b.y - pl.y))[0]; if (!c || Math.hypot(c.x - pl.x, c.y - pl.y) > 40) { this.say('Stand next to a car you drove to fill it up.', '#aaa'); return; } c.fuel = Math.min(100, c.fuel + 45); this.remove(s); Audio.play('pickup', 0.5); this.say('You filled the tank.', '#8f8'); return; } return _u.call(this, s); }; }
+// keys: G gets in and out; E and searching don't work from inside
+{ const _p = Zone.press; Zone.press = function (code) { if (!this.panel && this.run && code === 'KeyG') { this.enterCar(); return; } if (this.drv && (code === 'KeyE' || code === 'KeyB' || code === 'KeyR' || code === 'KeyF')) return; return _p.call(this, code); }; }
+{ const _i = Zone.interact; Zone.interact = function (tap) { if (this.drv) return; return _i.call(this, tap); }; }
+{ const _d = Zone.die; Zone.die = function () { this.drv = null; return _d.call(this); }; }
+// ---------------- drawing ----------------
+Zone.drawCar = function (c, car, X, Y) {
+  c.save(); c.translate(X, Y); c.rotate(car.a); const col = car.hp > 0 ? car.col : '#3a3a3a';
+  c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillRect(-13, -6, 28, 14);
+  c.fillStyle = '#151515'; c.fillRect(-10, -8, 5, 2); c.fillRect(5, -8, 5, 2); c.fillRect(-10, 6, 5, 2); c.fillRect(5, 6, 5, 2);
+  c.fillStyle = shade(col, -30); c.fillRect(-14, -7, 28, 14); c.fillStyle = col; c.fillRect(-13, -6, 26, 12);
+  c.fillStyle = '#3a5a70'; c.fillRect(2, -5, 4, 10); c.fillRect(-9, -5, 3, 10); c.fillStyle = shade(col, 20); c.fillRect(-13, -6, 26, 2);
+  c.fillStyle = '#fff6c0'; c.fillRect(13, -5, 1, 2); c.fillRect(13, 3, 1, 2); c.fillStyle = '#a02020'; c.fillRect(-14, -5, 1, 2); c.fillRect(-14, 3, 1, 2);
+  if (this.drv === car) { c.fillStyle = '#e0b090'; c.fillRect(-2, -3, 3, 3); }
+  c.restore();
+};
+Zone.preDark = function (c, cx, cy) {
+  for (const car of this.Sv.cars || []) { const X = Math.round(car.x - cx), Y = Math.round(car.y - cy); if (X < -20 || Y < -20 || X > this.VW + 20 || Y > this.VH + 20) continue; this.drawCar(c, car, X, Y); }
+  const n = this.night(); if (n > 0) { c.fillStyle = `rgba(10,16,48,${0.38 * n})`; c.fillRect(0, 0, this.VW, this.VH); }
+};
+{ const _dr = Zone.draw; Zone.draw = function () {
+  _dr.call(this); if (!this.W || !this.pl || !this.Sv) return; const c = this.ctx, VW = this.VW, VH = this.VH;
+  // clock
+  const h = this.hour(), hh = Math.floor(h), mm = Math.floor((h - hh) * 60 / 10) * 10, n = this.night();
+  c.font = '7px monospace'; c.textBaseline = 'top'; c.fillStyle = 'rgba(0,0,0,0.55)'; c.fillRect(158, 6, 62, 11); c.fillStyle = n > 0.5 ? '#9ab0ff' : '#ffd860'; c.fillText(`${n > 0.5 ? 'NIGHT' : 'DAY'} ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`, 161, 8);
+  // car HUD
+  const d = this.drv; if (d) { c.fillStyle = 'rgba(0,0,0,0.6)'; c.fillRect(VW - 112, VH - 58, 106, 32); c.fillStyle = '#eee'; c.fillText(`${Math.round(Math.abs(d.v) / 2)} km/h   G: get out`, VW - 109, VH - 56); c.fillStyle = '#c8b080'; c.fillText('GAS', VW - 109, VH - 46); c.fillStyle = '#332'; c.fillRect(VW - 90, VH - 45, 80, 4); c.fillStyle = d.fuel < 15 ? '#f66' : '#e8c040'; c.fillRect(VW - 90, VH - 45, 80 * d.fuel / 100, 4); c.fillStyle = '#c8c8c8'; c.fillText('CAR', VW - 109, VH - 37); c.fillStyle = '#332'; c.fillRect(VW - 90, VH - 36, 80, 4); c.fillStyle = d.hp < 30 ? '#f66' : '#8f8'; c.fillRect(VW - 90, VH - 36, 80 * d.hp / 100, 4); }
+  else if (!this.panel) { const nc = this.nearCar(); if (nc) { const t = nc.car ? (nc.car.hp > 0 ? 'G: drive the car' : 'This car is wrecked') : 'G: look for the keys and drive'; c.font = '7px monospace'; const tw = c.measureText(t).width; c.fillStyle = 'rgba(0,0,0,0.6)'; c.fillRect(VW / 2 - tw / 2 - 4, VH - 72, tw + 8, 11); c.fillStyle = '#9cf'; c.fillText(t, VW / 2 - tw / 2, VH - 70); } }
+}; }
+// don't draw the survivor on top of the car
+{ const _dp = Zone.drawP; Zone.drawP = function (c, pl, X, Y) { if (this.drv) return; return _dp.call(this, c, pl, X, Y); }; }
+{ const _st = Zone.start; Zone.start = function () { this.drv = null; this.wasNight = 0; return _st.call(this); }; }
+{ const _mn = Zone.menu; Zone.menu = function () { _mn.call(this); const h = this.ui.querySelector('.z32-menu h4'); if (h) h.textContent = 'A TOP-DOWN SURVIVAL TOWN · STEP 4'; const k = this.ui.querySelector('.z32-keys'); if (k) k.insertAdjacentHTML('beforeend', ' · <b>G</b> get in or out of a car (W/S gas and reverse, A/D steer, Shift brake)'); }; }
+// ---------------- a fair start: spawn somewhere quiet, with a few safe seconds ----------------
+Zone.safeSpot = function () {
+  const T = this.T, alive = this.zs.filter(z => z.hp > 0); let best = null, bd = -1;
+  for (let k = 0; k < 300; k++) { const a = Math.floor(Math.random() * this.MW), b = Math.floor(Math.random() * this.MH), t = this.W.t[b * this.MW + a]; if (t !== 2 && t !== 3) continue; const x = a * T + 8, y = b * T + 8; let m = 1e9; for (const z of alive) { const d = Math.hypot(z.x - x, z.y - y); if (d < m) m = d; } if (m > bd) { bd = m; best = [x, y]; } if (m > 400) break; }
+  return best;
+};
+Zone.clearAround = function (x, y, r) { for (const z of this.zs) { if (z.hp <= 0) continue; const d = Math.hypot(z.x - x, z.y - y); if (d < r) { const s = this.safeFar(x, y, r); if (s) { z.x = s[0]; z.y = s[1]; } else z.hp = 0; } z.st = 'idle'; } };
+Zone.safeFar = function (x, y, r) { for (let k = 0; k < 40; k++) { const a = Math.random() * 6.28, d = r + 60 + Math.random() * 200, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d; if (px > 16 && py > 16 && px < this.MW * 16 - 16 && py < this.MH * 16 - 16 && !this.solidAt(px, py)) return [px, py]; } return null; };
+{ const _st = Zone.start; Zone.start = function () {
+  const S = this.S(), fresh = S && S.pl && !S.pl.t; const r = _st.call(this);
+  if (fresh && !(S.base && S.pl.x === S.base.sx)) { const s = this.safeSpot(); if (s) { this.pl.x = s[0]; this.pl.y = s[1]; this.cam = { x: s[0] - this.VW / 2, y: s[1] - this.VH / 2 }; } }
+  this.clearAround(this.pl.x, this.pl.y, 200); this.grace = 10; this.vis = null; return r;
+}; }
+// during the safe seconds zombies don't notice you and can't bite
+{ const _sz = Zone.stepZ; Zone.stepZ = function (dt) { const r = _sz.call(this, dt); if (this.grace > 0) { this.grace -= dt; for (const z of this.zs) if (z.st === 'chase') { z.st = 'idle'; z.wt = 2; } } return r; }; }
+{ const _b = Zone.bite; Zone.bite = function (z) { if (this.grace > 0) return; return _b.call(this, z); }; }
+{ const _dr = Zone.draw; Zone.draw = function () { _dr.call(this); if (this.grace > 0 && this.run && !this.panel) { const c = this.ctx, t = `SAFE FOR ${Math.ceil(this.grace)}s · FIND COVER`; c.font = 'bold 8px monospace'; const w = c.measureText(t).width; c.fillStyle = 'rgba(0,30,26,0.75)'; c.fillRect(this.VW / 2 - w / 2 - 6, 30, w + 12, 13); c.fillStyle = '#7affe8'; c.fillText(t, this.VW / 2 - w / 2, 33); } }; }
 
 </script>
 <script>/* ib:js/guard23.js */
