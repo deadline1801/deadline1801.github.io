@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- Deadline-Operation-1801 v29.0 - single-file build 2026-12-19 -->
-<meta name="ironbolt-build" content="675b4c14a58448b6314cdac1bcbeecc87b4fe9a04a8a40326fbd0a6066061777">
+<!-- Deadline-Operation-1801 v30.0 - single-file build 2026-12-19 -->
+<meta name="ironbolt-build" content="d01c8e4ef20d0f98c0683f39da2e622072ec62d166adc274cd1efa48651264dc">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadline: Operation 1801</title>
@@ -7157,7 +7157,7 @@ UI.toggleMut = function (k) { const a = this.modeCfg.mutators = this.modeCfg.mut
 // POLISH: What's New newsletter, smoother camera & movement, sharper scaling,
 // lighting / shadows / vignette / color grading, and a few secrets.
 // =====================================================================================
-const GAME_VERSION = '29.0';
+const GAME_VERSION = '30.0';
 
 // ---------------- WHAT'S NEW (newsletter) ----------------
 const NEWS = [
@@ -16518,6 +16518,7 @@ NEWS.unshift({ v: '26.1', date: 'December 2026', title: 'Astronaut fix', tag: 'L
 NEWS.unshift({ v: '27.0', date: 'December 2026', title: 'Study smarter', tag: 'LATEST', items: [['📓', 'New study mode: Mistake Hunt', 'Glowing zombies carry the questions you got wrong before. Kill one and answer it to fix the mistake and get double damage. Miss it and it comes back later.'], ['📋', 'Briefings', 'Every study mode opens with a short refresher on your weakest topic: the idea, an example and the steps. You can turn these off.'], ['📈', 'See your progress', 'The results screen now shows how much each topic went up or down during the run.'], ['🛸', 'Turn off killstreak helpers', 'In Settings you can switch off the gun drone, auto sentry, airstrike or supply drop.']] });
 NEWS.unshift({ v: '28.0', date: 'December 2026', title: 'Decks that teach', tag: 'LATEST', items: [['💡', 'Hints and steps in your decks', 'Add H: for a hint, S: for each step of the work and D: for difficulty (1, 2 or 3). Long names like Hint: and Step: work too.'], ['📘', 'Topic lessons', 'Under a # Topic line, add Idea:, Example:, steps and Tip:. Your lesson shows before study modes and as the second hint.'], ['🤖', 'Hints made for you', 'Questions with no hint get a simple one made from the answer, so hints always work.'], ['✎', 'Make it teach better', 'The deck preview shows what players will get and tips to improve your deck. Spreadsheet (CSV) decks get hint, steps and difficulty columns.']] });
 NEWS.unshift({ v: '29.0', date: 'December 2026', title: 'Rip and tear', tag: 'LATEST', items: [['🔥', 'Glory kills', 'Badly hurt zombies glow orange and show F. Melee one to tear it apart, slow time for a moment and get a burst of health orbs.'], ['🔁', 'The kill loop', 'Glory kills drop health, chainsaw kills spray ammo, and burning kills drop armor. Orbs fly straight to you.'], ['🩸', 'Bloodier', 'Blood mist, pools under bodies, chunks that bleed as they fly and headless bodies that keep spurting.'], ['💥', 'Punchier guns', 'Hit markers on every hit (red on kills), shotguns shove you back, and heavy shots kick the camera harder.'], ['🪓', 'New melee animations', 'Every swing has a wind-up, a fast strike with a swoosh and a follow-through. Knives stab, axes chop and sledgehammers slam overhead.'], ['🔫', 'Pistols held right', 'Pistols are smaller and held out at the end of one straight arm, and the wrist flips up when you fire.'], ['🛸', 'Drone switch fixed', 'Turning off Drones in Settings now also stops the Wingman power and the Long Night Buddy Drone.']] });
+NEWS.unshift({ v: '30.0', date: 'December 2026', title: 'New guns, new look', tag: 'LATEST', items: [['🔱', 'Underwater guns redrawn', 'The Speargun, Riptide, Sonic Blaster and Mako Torpedo Launcher now have the same detailed, shaded art as every other gun: real grips, triggers, glowing parts and a spear you can see.'], ['🚀', 'Space guns redrawn', 'The Pulsar, Nova and Ion guns get white shells, glowing cores and emitter tips to match the rest of the armory.']] });
 NEWS.forEach((n, i) => { if (i > 0 && n.tag === 'LATEST') n.tag = ''; });
 
 </script>
@@ -23039,6 +23040,90 @@ Art.melee29 = function (ctx, P, p, shX, shY, uni, skin, white) {
 // ---------------- hooks ----------------
 { const _up = Session.prototype.update; Session.prototype.update = function (rdt) { const r = _up.apply(this, arguments); try { if (this.state === 'play') Feel29.orbStep(this, Math.min(0.05, rdt || 0)); else if (this.orbs29 && this.orbs29.length && this.player && this.state !== 'quiz') { for (const o of this.orbs29) Feel29.take(this.player, o.k); this.orbs29.length = 0; } } catch (e) { } return r; }; }
 { const _ov = Session.prototype.overlay25; Session.prototype.overlay25 = function (ctx) { _ov.call(this, ctx); try { Feel29.glow(this, ctx); Feel29.orbDraw(this, ctx); Feel29.markDraw(this, ctx, 1 / 60); } catch (e) { } }; }
+
+</script>
+<script>/* ib:js/guns30.js */
+// =====================================================================================
+// 30.0 The underwater and space guns get the same detailed, shaded pixel art as every other gun
+// (they were added after the gun art was built, so they had the old flat shapes).
+// =====================================================================================
+const Guns30 = {};
+{
+  const sh = (c, a) => shade(c, a), tones = c => [sh(c, -48), sh(c, -24), c, sh(c, 26), sh(c, 52)];
+  const STEEL = ['#16181b', '#25282d', '#363a40', '#50565e', '#78808a'], POLY = ['#121314', '#1c1d1f', '#28292c', '#38393d', '#4e5054'];
+  const WHITE = ['#6a7480', '#9aa6b2', '#c8d2dc', '#e4ecf2', '#ffffff'], RUB = ['#101214', '#1a1d20', '#262a2e', '#343a40', '#4a5056'];
+  function build(wid, noMag) {
+    const w = WEAPONS[wid]; if (!w || !w.art) return null; const len = w.art.len, end = len + 4;
+    const c = document.createElement('canvas'); c.width = len + 14; c.height = 14; const x = c.getContext('2d');
+    const R = (px, py, pw, ph, col) => { if (pw <= 0 || ph <= 0) return; x.fillStyle = col; x.fillRect(px, py, pw, ph); }, P = (px, py, col) => R(px, py, 1, 1, col);
+    const slab = (px, py, pw, ph, T) => { R(px, py, pw, ph, T[2]); R(px, py, pw, 1, T[3]); if (ph > 2) R(px, py + ph - 1, pw, 1, T[1]); if (ph > 3) R(px + 1, py + 1, Math.max(1, Math.floor(pw / 3)), 1, T[4]); };
+    const grip = (px, py, h, T) => { for (let j = 0; j < h; j++) { const o = j >> 1; R(px - o, py + j, 3, 1, T[2]); P(px - o, py + j, T[3]); P(px - o + 2, py + j, T[0]); } R(px - (h >> 1), py + h - 1, 3, 1, T[1]); };
+    const guard = (px, py, col = STEEL[1]) => { R(px, py + 2, 4, 1, col); P(px + 3, py, col); P(px + 3, py + 1, col); };
+    const glow = (px, py, pw, T) => { R(px, py, pw, 1, T[3]); for (let i = 0; i < pw; i += 3) P(px + i, py, T[4]); };
+    const B = tones(w.art.body), A = tones(w.art.acc); let mag = null, gx = 8, gy = 7; const M = m => { mag = m; return !noMag; };
+    switch (wid) {
+      case 'spear': { // speargun: long tube, rubber bands, a barbed spear on top
+        R(0, 6, 2, 3, RUB[1]); slab(1, 6, 6, 3, B); slab(6, 5, 12, 3, B); R(18, 5, end - 18, 2, STEEL[2]); R(18, 5, end - 18, 1, STEEL[3]);
+        R(3, 4, end - 1, 1, STEEL[3]); R(3, 4, 2, 1, STEEL[1]); R(end + 2, 3, 2, 3, STEEL[3]); P(end + 3, 4, STEEL[4]); P(end + 1, 3, STEEL[2]); P(end + 1, 5, STEEL[2]); P(end + 4, 4, STEEL[4]);
+        R(16, 3, 2, 5, RUB[3]); P(16, 3, RUB[4]); R(12, 4, 1, 2, A[2]); P(12, 4, A[4]);
+        guard(7, 8); grip(8, 8, 4, RUB); gx = 8; gy = 7; mag = { x: 12, y: 3, w: 3, h: 2, t: 'cell', col: A[2], none: true }; break;
+      }
+      case 'riptide': { // dart rifle: sealed teal receiver, glowing strip, ported shroud, curved dart mag
+        R(0, 5, 2, 4, RUB[1]); slab(1, 5, 5, 3, B); slab(5, 3, 11, 5, B); glow(6, 6, 9, A); R(7, 2, 5, 1, POLY[2]); P(11, 2, A[3]);
+        R(16, 4, end - 18, 3, POLY[2]); R(16, 4, end - 18, 1, POLY[3]); for (let i = 18; i < end - 2; i += 3) P(i, 5, A[3]); R(end - 2, 5, 3, 1, STEEL[3]); P(end, 5, STEEL[4]);
+        guard(7, 8); grip(8, 8, 4, RUB);
+        if (M({ x: 11, y: 8, w: 3, h: 4, t: 'curve', col: A[2] })) { R(11, 8, 2, 3, A[2]); R(12, 10, 2, 2, A[1]); P(11, 8, A[4]); }
+        gx = 8; gy = 7; break;
+      }
+      case 'sonic': { // sonic blaster: coil body and a ringed emitter dish
+        R(0, 5, 2, 4, POLY[1]); slab(1, 5, 5, 3, B); slab(5, 4, 11, 4, B); for (let i = 0; i < 3; i++) { R(7 + i * 3, 3, 2, 6, STEEL[2]); P(7 + i * 3, 3, STEEL[4]); P(8 + i * 3, 8, STEEL[0]); }
+        R(16, 5, end - 21, 2, STEEL[2]); R(16, 5, end - 21, 1, STEEL[3]);
+        const d = end - 5; R(d, 2, 2, 9, B[1]); R(d + 2, 1, 2, 11, B[2]); R(d + 2, 1, 2, 1, B[3]); R(d + 4, 3, 1, 7, A[2]); R(d + 3, 4, 1, 5, A[1]); P(d + 4, 6, '#ffffff'); P(d + 4, 4, A[4]); P(d + 4, 8, A[4]);
+        guard(6, 8); grip(7, 8, 4, POLY);
+        if (M({ x: 10, y: 8, w: 4, h: 2, t: 'cell', col: A[2] })) { R(10, 8, 4, 2, A[2]); R(10, 8, 4, 1, A[4]); }
+        gx = 7; gy = 7; break;
+      }
+      case 'torpedo': { // shoulder launcher: fat tube, front grip, torpedo nose poking out
+        slab(0, 3, end - 2, 5, B); R(0, 3, 2, 5, B[0]); R(end - 3, 2, 2, 7, B[1]); R(end - 3, 2, 2, 1, B[3]);
+        R(end - 1, 4, 3, 3, A[2]); R(end + 2, 5, 1, 1, A[3]); P(end - 1, 4, A[4]); R(end - 1, 6, 3, 1, A[0]);
+        for (let i = 4; i < end - 5; i += 5) R(i, 3, 1, 5, B[1]); R(9, 1, 5, 2, POLY[2]); P(13, 1, '#5ab8ff'); R(3, 4, 3, 1, '#c8302a');
+        guard(8, 8); grip(9, 8, 4, POLY); R(end - 9, 8, 2, 3, POLY[2]); P(end - 9, 8, POLY[3]);
+        mag = { x: end - 2, y: 4, w: 3, h: 3, t: 'tube', col: A[2] }; gx = 9; gy = 7; break;
+      }
+      case 'pulsar': { // space pistol: white shell, blue glow line, emitter tip
+        slab(2, 3, end - 3, 3, WHITE); glow(4, 4, end - 8, A); R(end - 1, 3, 2, 3, POLY[2]); P(end, 4, A[4]); P(end + 1, 4, A[3]); P(3, 2, WHITE[1]);
+        R(3, 6, end - 6, 1, POLY[2]); guard(6, 7, WHITE[0]); grip(3, 7, 5, POLY); R(2, 11, 3, 1, POLY[0]); P(4, 8, A[3]);
+        mag = { x: 3, y: 7, w: 3, h: 4, t: 'grip', col: POLY[2] }; gx = 3; gy = 6; break;
+      }
+      case 'nova': { // plasma rifle: white shell, orange core window, finned barrel
+        R(0, 5, 2, 4, WHITE[1]); slab(1, 5, 5, 3, WHITE); slab(5, 3, 13, 5, WHITE); R(5, 2, 9, 1, WHITE[1]);
+        R(8, 4, 7, 2, POLY[1]); R(9, 4, 5, 1, A[3]); P(11, 4, '#ffffff'); R(9, 5, 5, 1, A[1]); R(6, 7, 11, 1, WHITE[0]);
+        R(18, 4, end - 19, 3, POLY[2]); R(18, 4, end - 19, 1, POLY[3]); for (let i = 19; i < end - 2; i += 2) { P(i, 3, WHITE[2]); P(i, 7, WHITE[1]); } R(end - 1, 4, 2, 3, A[2]); P(end, 5, '#ffffff');
+        R(8, 1, 4, 1, POLY[2]); P(11, 1, A[3]); guard(7, 8, WHITE[0]); grip(8, 8, 4, POLY);
+        if (M({ x: 12, y: 8, w: 4, h: 2, t: 'cell', col: A[2] })) { R(12, 8, 4, 2, A[2]); R(12, 8, 4, 1, A[4]); }
+        gx = 8; gy = 7; break;
+      }
+      case 'ion': { // ion scattergun: chunky white body, twin purple prongs
+        R(0, 5, 3, 4, POLY[1]); slab(2, 5, 5, 3, WHITE); slab(6, 3, 10, 5, WHITE); glow(7, 5, 8, A);
+        R(16, 3, end - 17, 2, POLY[2]); R(16, 6, end - 17, 2, POLY[2]); R(16, 3, end - 17, 1, POLY[3]); R(16, 5, end - 18, 1, A[1]); P(end - 1, 3, A[4]); P(end - 1, 7, A[4]); P(end, 5, A[3]);
+        R(17, 8, 6, 2, WHITE[1]); R(17, 8, 6, 1, WHITE[3]); guard(7, 8, WHITE[0]); grip(8, 8, 4, POLY);
+        mag = { x: 17, y: 8, w: 6, h: 2, t: 'tube', col: WHITE[2] }; gx = 8; gy = 7; break;
+      }
+      default: return null;
+    }
+    if (!mag) mag = { x: gx + 2, y: gy + 1, w: 3, h: 2, t: 'cell', col: A[2], none: true };
+    return { c, gx, gy, len, mag };
+  }
+  Guns30.build = build;
+  Guns30.install = function () {
+    for (const id of ['spear', 'riptide', 'sonic', 'torpedo', 'pulsar', 'nova', 'ion']) { try { const s = build(id, false), n = build(id, true); if (s) { weaponCache[id] = s; weaponCache[id + ':nm'] = n; } } catch (e) { console.warn('guns30', id, e); } }
+    if (typeof upgSpriteCache === 'object') for (const k in upgSpriteCache) delete upgSpriteCache[k];
+    if (typeof _brCache === 'object') for (const k in _brCache) delete _brCache[k];
+  };
+  Guns30.install();
+  // the art studio clears the cache; put ours back after it does
+  if (typeof window.studioArtSwap === 'function') { const _sw = window.studioArtSwap; window.studioArtSwap = function () { const r = _sw.apply(this, arguments); Guns30.install(); return r; }; }
+}
 
 </script>
 <script>/* ib:js/guard23.js */
