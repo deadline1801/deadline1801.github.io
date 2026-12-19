@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="ironbolt-build" content="ae71afab0ee5195d670f79c7c0fbe84d1f13cc5b197708692d332cb63ca763f4">
+<meta name="ironbolt-build" content="0a0704342451894a01041693dcb53af9778a0fae12f790abeff41a41037f6b0f">
 <!-- Deadline-Operation-1801 v37.0 - STUDY EDITION single-file build 2026-12-19 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24484,6 +24484,20 @@ const StudyHQ = {
 setInterval(() => { const b = document.getElementById('stedb'); if (b && !b.dataset.hq) { b.dataset.hq = 1; b.style.pointerEvents = 'auto'; b.style.cursor = 'pointer'; b.title = 'Open Study HQ'; b.onclick = () => StudyHQ.open(); } if (b && !b.innerHTML.includes('HQ')) b.innerHTML += ' · <u>STUDY HQ ›</u>'; }, 500);
 // end-of-run study report
 { const _sr = UI.showResults; UI.showResults = function (o) { try { const s = o && o.r && o.r.sted; if (s && s.n) UI.toast(`📚 Live Intel this run: ${s.ok}/${s.n} right (${Math.round(s.ok / s.n * 100)}%)`, '#9fe870'); } catch (e) { } return _sr.apply(this, arguments); }; }
+
+// ---------- Study Edition look: "Night Library" ----------
+// Menus shift from Deadline's gold and green to ink blue and highlighter cyan, on graph paper.
+// Art (canvases and pictures) is shifted back so guns and operators keep their real colors.
+{ const st = document.createElement('style'); st.textContent = `
+#ui,#overlay,#quiz,#boot,#stedb{filter:hue-rotate(105deg) saturate(1.1)}
+#ui canvas,#ui img,#overlay canvas,#overlay img,#quiz canvas,#quiz img,#boot img{filter:hue-rotate(-105deg) saturate(.91)}
+#ui{background:linear-gradient(180deg,rgba(4,6,10,.55),rgba(4,6,10,.8)),repeating-linear-gradient(0deg,rgba(120,180,255,.05) 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,rgba(120,180,255,.05) 0 1px,transparent 1px 24px)!important}
+#ui .t1,#boot .boot-t1{letter-spacing:6px;text-shadow:0 0 18px rgba(255,210,63,.35)}
+#ui .t2,#boot .boot-t2{font-style:italic;letter-spacing:5px;background:linear-gradient(90deg,transparent,rgba(255,210,63,.18) 10%,rgba(255,210,63,.18) 90%,transparent);padding:0 10px;border-radius:3px}
+#ui main .card,#ui main .btn{border-radius:10px}
+#ui main .card{box-shadow:inset 3px 0 0 rgba(255,210,63,.35)}
+#sted{border-radius:12px;background:rgba(6,10,20,.9);border-color:#2f5d8a}#sted .se-tag{color:#5ee0ff}#sted .se-a button{background:#111d2e;border-color:#2c4a6e}#sted .se-a button .k{background:#5ee0ff}#sted .se-focus i{background:linear-gradient(90deg,#7a5cff,#5ee0ff)}
+#sted.good{border-color:#5ee0ff}`; document.head.appendChild(st); }
 
 </script>
 </body>
