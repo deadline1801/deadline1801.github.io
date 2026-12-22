@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="ironbolt-build" content="002af61c0237e609c5a794a11e0d0a9992f213d9d3e3b99aa6924b90febb1a11">
-<!-- Deadline-Operation-1801 v39.0 - STUDY EDITION single-file build 2026-12-21 -->
+<meta name="ironbolt-build" content="89ae70d8879771e95c3744cd4db5fe073af65326b26da23d500090464a118f20">
+<!-- Deadline-Operation-1801 v40.0 - STUDY EDITION single-file build 2026-12-21 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadline: Study Edition</title>
@@ -3751,7 +3751,7 @@ class Player {
       if (this.crouch && this.h !== 15) this.setH(15);
     }
     // ---- horizontal movement
-    const spdMul = this.O.spd * (this.adrenT > 0 ? 1.25 : 1) * (this.ws[this.wid] && this.ws[this.wid].slow && this.op !== 'heavy' ? this.ws[this.wid].slow : 1) * (Input.mouse.rdown ? 0.75 : 1) * (this.powerT.speed > 0 ? 1.3 : 1) * (1 + 0.12 * perkN('speed')) * ((G && G.speedBoost) || 1);
+    const spdMul = this.O.spd * (this.adrenT > 0 ? 1.25 : 1) * (this.ws[this.wid] && this.ws[this.wid].slow && this.op !== 'heavy' ? this.ws[this.wid].slow : 1) * (Input.mouse.rdown ? 0.75 : 1) * (this.powerT.speed > 0 ? 1.3 : 1) * (1 + 0.12 * perkN('speed')) * ((G && G.speedBoost) || 1) * (typeof Butcher !== 'undefined' ? Butcher.speed(this) : 1);
     const top = (this.crouch ? 55 : sprint ? 200 * (this.op === 'recon' ? 1.2 : 1) : 125) * spdMul;
     if (this.dashT > 0) { this.dashT -= dt; this.vy = 0; }
     else if (this.rollT <= 0 && this.slideT <= 0) {
@@ -5149,6 +5149,7 @@ class Session {
     for (const t of this.turrets) t.draw(ctx, cx, cy);
     for (const v of this.vehicles) v.draw(ctx, cx, cy);
     for (const c of this.corpses) {
+      if (c.doll && Butcher.draw(ctx, c, cx, cy)) continue;
       const x = c.x - cx, y = c.y - cy; if (x < -40 || x > W + 40) continue;
       ctx.save(); ctx.globalAlpha = Math.min(1, c.life); ctx.translate(Math.round(x + c.w / 2), Math.round(y + c.h)); ctx.rotate(c.rot * c.facing * -1);
       Art.zombie(ctx, { ...c, x: -c.w / 2, y: -c.h, flash: 0, windup: 0, onGround: true }); if (c.headless && !(typeof Studio !== 'undefined' && Studio.handles(c))) { ctx.fillStyle = '#5a0a0a'; ctx.fillRect(-3, -c.h - 1, 6, 6); }
@@ -7471,7 +7472,7 @@ UI.toggleMut = function (k) { const a = this.modeCfg.mutators = this.modeCfg.mut
 // POLISH: What's New newsletter, smoother camera & movement, sharper scaling,
 // lighting / shadows / vignette / color grading, and a few secrets.
 // =====================================================================================
-const GAME_VERSION = '39.0';
+const GAME_VERSION = '40.0';
 
 // ---------------- WHAT'S NEW (newsletter) ----------------
 const NEWS = [
@@ -16990,6 +16991,7 @@ NEWS.unshift({ v: '36.0', date: 'December 2026', title: 'Your topic picks count 
 NEWS.unshift({ v: '37.0', date: 'December 2026', title: 'Quarantine Zone: fairer zombies', tag: 'LATEST', items: [['🧟', 'Slower and weaker', 'Zombies walk slower, hit softer, bite less often and give up the chase sooner. Fewer of them are runners.'], ['👀', 'Shorter sight', 'They see less far and need you more in front of them, so sneaking past works.'], ['🩸', 'Less bleeding', 'Fewer hits leave wounds, wounds bleed much less, and bites infect less often.'], ['🌙', 'Gentler nights', 'Night still makes them faster, but only a little.']] });
 NEWS.unshift({ v: '38.0', date: 'December 2026', title: 'Grit', tag: 'LATEST', items: [['🎯', 'Guns answer every click', 'Clicks and keys pressed while your gun is cycling, or during the tiny freeze on a hit, are no longer lost. You can shoot out of the end of a melee swing, and weapons swap faster.'], ['🧟', 'Point-blank shots land', 'Bullets used to start at the end of the barrel and could skip a zombie pressed against you. Fixed.'], ['🩸', 'Wounds that stay', 'Holes open up where you hit, bleed, and tear wider if you keep hitting the same spot.'], ['💀', 'Messier deaths', 'Headless bodies may stand for a moment while the neck pumps. Bodies burst into ribs, bones and guts, and pools spread across the floor. Walk through one and you leave red footprints.'], ['🔥', 'Gun grit', 'Barrels glow and smoke when hot, casings stay on the floor, bullets leave holes, and big hits sound deeper. The gore switch in Settings still turns the blood off.']] });
 NEWS.unshift({ v: '39.0', date: 'December 2026', title: 'Cold Steel', tag: 'LATEST', items: [['🗡️', 'Every melee weapon hits its own way', 'Machete, katana and scythe slice heads off and cut bodies in two. The axe splits them down the middle. The sledgehammer and gauntlets crush. The knife and spear stab in and come out red.'], ['🪚', 'A meaner chainsaw', 'It holds a zombie in place and grinds through, spraying blood back at you.'], ['💥', 'Swings with weight', 'The blade stops for an instant in the body, the camera kicks with the swing, and machete, katana and scythe swings alternate down and up.'], ['🩸', 'Bloody blades', 'Cuts show on the body, blood flies off the blade, and your weapon stays red.'], ['🔊', 'New sounds', 'Slices, stabs, chops, crunches and a clang with sparks when you hit a wall.']] });
+NEWS.unshift({ v: '40.0', date: 'December 2026', title: 'Butcher', tag: 'LATEST', items: [['🩸', 'Limbs come off', 'Shoot, slash or blow the arms and legs off zombies that are still coming at you. One arm hits softer. No arms hits a lot softer. No legs means it crawls.'], ['💀', 'Glory kills are real kills now', 'Badly hurt and stunned zombies glow. Press melee near one and you dash in and finish it: heads ripped off and thrown, bodies split, skewered, stomped or hurled into the crowd. You cannot be hurt during it, you get health, and you move faster for a moment after.'], ['🤸', 'Bodies fall like bodies', 'Loose, jointed bodies that fold, tumble and fly from blasts. A body thrown hard enough flattens whoever it hits. Shoot the dead and they come apart.'], ['💥', 'Explosions throw everything', 'Survivors lose limbs and tumble through the air. Bodies and chunks on the floor go flying again.'], ['🏃', 'Faster on your feet', 'You move a little quicker in fights against zombies.'], ['⚙️', 'Gore & Bodies switch', 'Turn it off in Settings and there is no blood and nothing comes off. Bodies still fall and fly.']] });
 NEWS.forEach((n, i) => { if (i > 0 && n.tag === 'LATEST') n.tag = ''; });
 
 </script>
@@ -18284,7 +18286,7 @@ const Studio = (() => {
         if (p.cut && p.cut(o.u, o.v, x, y)) continue;
         const k = py * W + px; let nx = o.nx * f, ny = o.ny; const n2 = nx * nx + ny * ny; const nz = Math.sqrt(Math.max(0, 1 - Math.min(1, n2)));
         let s = nx * LX + ny * LY + nz * LZ + (p.bias || 0);
-        if (y > -2.2) s -= 0.18; // ground bounce darkens feet
+        if (y > -2.2 && !mats.__rag) s -= 0.18; // ground bounce darkens feet
         let t = s > 0.8 ? 4 : s > 0.32 ? 3 : s > -0.3 ? 2 : s > -0.66 ? 1 : 0;
         let m = p.mat;
         if (p.tx) { const r = p.tx(o.u, o.v, x, y); if (r) { if (r.m) m = r.m; if (r.d) t += r.d; if (r.t !== undefined) t = r.t; } }
@@ -18411,11 +18413,13 @@ const Studio = (() => {
     const ell = (c, rx, ry, ang, mat, g, ex) => add_(Object.assign({ k: 'ell', c, rx, ry, ang, mat, g }, ex));
     const box = (c, rx, ry, ang, mat, g, ex) => add_(Object.assign({ k: 'box', c, rx, ry, ang, mat, g }, ex));
     if (S.crawl) return buildCrawler(S, o, mats, cap, ell, box, parts, look, seed);
-    const P = pose(S, o.ph, o);
+    const P = o.P || pose(S, o.ph, o); if (o.P) mats.__rag = 1; const cut = o.cut || '', only = o.only; // js/butcher40.js: loose bodies, missing limbs, single limbs
+    const stump = (c, r, g) => { ell(c, r * 1.05, r, 0, 'gore', g, { bias: 0.25 }); cap(c, add(c, [0.5, 0.7]), 0.45, 0.35, 'bone', g, { keep: 1 }); };
     const skinCol = 'skin'; const ar = S.ar, lr = S.lr;
     const sleeve = { shirt: look !== 2, track: 1, army: 1, riot: 1, hood: 1, gown: 0, rags: 0, brute: 0, bloat: 0, none: 0 }[S.top];
     const legMat = 'pants';
     const arm = (A, g, back) => {
+      if (cut.includes(back ? 'b' : 'a')) { stump(A.s, ar * 1.15, g); return; }
       const up = sleeve ? 'cloth' : skinCol;
       cap(A.s, A.e, ar * 1.05, ar * 0.92, up, g, { bias: back ? -0.15 : 0, tx: S.top === 'track' && sleeve ? (u, v) => Math.abs(v) < 0.35 ? { m: 'stripe', t: back ? 2 : 3 } : null : S.top === 'army' ? (u) => u < 0.9 ? { d: -1 } : null : null });
       if (S.top === 'shirt' && look === 0) cap(add(A.e, mul(dirA(A.a), -0.2)), add(A.e, mul(dirA(A.a), 0.6)), ar * 1.05, ar * 1.0, 'cloth', g, {});
@@ -18423,11 +18427,12 @@ const Studio = (() => {
       ell(add(A.h, mul(dirA(A.a), S.fist ? S.fist * 0.4 : 0.5)), S.fist || ar * 0.95, (S.fist || ar * 0.95) * 0.85, A.a, skinCol, g, { bias: back ? -0.1 : 0.05 });
     };
     const leg = (L, g, back) => {
+      if (cut.includes(back ? 'k' : 'f')) { stump(L.hip, lr, g); return; }
       const bias = back ? -0.18 : 0;
       cap(L.hip, L.knee, lr * 1.08, lr * 0.95, legMat, g, { bias, tx: type === 'mutant' || (type === 'leaper') ? (u, v) => u > 3 ? { m: 'skin', d: -0 } : null : null });
       const torn = (type === 'walker' && look === 2 && back) || type === 'leaper' || type === 'mutant' || (type === 'brute' && !back);
       cap(L.knee, L.foot, lr * 0.95, lr * 0.8, legMat, g, { bias, tx: torn ? (u) => u > 1.6 ? { m: 'skin' } : null : null });
-      const fa = L.drag ? 0.9 : 0; const toe = add(L.foot, mul(dirA(fa), lr * 0.9));
+      const fa = L.fa !== undefined ? L.fa : L.drag ? 0.9 : 0; const toe = add(L.foot, mul(dirA(fa), lr * 0.9));
       if (type === 'mutant' || type === 'leaper') cap(L.foot, add(toe, [0.3, 0]), lr * 0.7, lr * 0.55, 'skin', g, { bias });
       else ell(add(add(L.foot, [lr * 0.35, -lr * 0.15]), mul(dirA(fa), 0.5)), lr * 1.12, lr * 0.68, fa, S.top === 'army' || S.top === 'riot' ? 'shoe' : 'shoe', g, { bias });
     };
@@ -18487,6 +18492,9 @@ const Studio = (() => {
     arm(P.arms[0], 7, false);
     if (S.extra) S.extra('front', P, kit, o, headC, H);
     if (S.top === 'riot' && o.shield) { const h = P.arms[0].h; box(add(h, [0.8, -1.0]), 1.0, S.leg * 0.95, 0.05, 'shield', 8, { flat: 1, bias: 0.25, tx: (u, v) => Math.abs(u) > 0.5 || Math.abs(v) > S.leg * 0.95 - 0.8 ? { m: 'metal', t: 3 } : Math.abs(v + 2) < 0.5 ? { m: 'stripe', t: 3 } : null }); }
+    if (only) { if (only.has(7)) stump(P.arms[0].s, ar, 7); if (only.has(1)) stump(P.arms[1].s, ar, 1); if (only.has(4)) stump(P.feet[0].hip, lr, 4); if (only.has(2)) stump(P.feet[1].hip, lr, 2); if (only.has(3)) { stump(P.sh, S.head * 0.5, 3); stump(P.hip, lr, 3); } for (let i = parts.length - 1; i >= 0; i--) if (!only.has(parts[i].g)) parts.splice(i, 1); }
+    if (o.wn) for (const [u, v] of o.wn) ell(add(add(P.hip, mul(P.up, S.torso * v)), [u, 0]), 1.2, 1, 0, 'gore', 3, { keep: 1 });
+    if (o.W) return render(parts, o.W, o.W, o.W >> 1, o.W >> 1, o.f, mats, only && !only.has(5) ? null : (put, toneAt) => deco(type, S, P, put, toneAt, o, headC, H, mats));
     const W = S.cw || (S.top === 'brute' ? 72 : 48), Hc = S.ch || (S.top === 'brute' ? 64 : 46), ax = W >> 1, ay = Hc - 5;
     return render(parts, W, Hc, ax, ay, o.f, mats, (put, toneAt) => deco(type, S, P, put, toneAt, o, headC, H, mats));
   }
@@ -18561,12 +18569,12 @@ const Studio = (() => {
       helmet: z.type === 'armored' ? z.helmet > 0 || z.helmet === undefined && !!T.helmet : 0,
       shield: z.type === 'shield' ? (z.shield === undefined ? 1 : z.shield > 0) : 0,
       pulse: z.type === 'exploder' && Math.sin((z.t || 0) * 12) > 0,
-      ice: z.frozen > 0, big: !!(g && g.mutators && g.mutators.includes('bighead')),
+      ice: z.frozen > 0, cut: z.lim40 || '', big: !!(g && g.mutators && g.mutators.includes('bighead')),
       hat: typeof Secrets !== 'undefined' && Secrets.festive && Secrets.festive(),
     };
   }
   function frame(type, o) {
-    const k = type + '|' + o.q + '|' + o.f + '|' + o.look + '|' + (o.air ? 1 : 0) + (o.windup ? 1 : 0) + (o.strike ? 1 : 0) + (o.scream ? 1 : 0) + (o.spit ? 1 : 0) + (o.helmet ? 1 : 0) + (o.shield ? 1 : 0) + (o.pulse ? 1 : 0) + (o.ice ? 1 : 0) + (o.big ? 1 : 0) + (o.hat ? 1 : 0) + (o.dead ? 'd' : '') + (o.headless ? 'h' : '');
+    const k = type + '|' + o.q + '|' + o.f + '|' + o.look + '|' + (o.air ? 1 : 0) + (o.windup ? 1 : 0) + (o.strike ? 1 : 0) + (o.scream ? 1 : 0) + (o.spit ? 1 : 0) + (o.helmet ? 1 : 0) + (o.shield ? 1 : 0) + (o.pulse ? 1 : 0) + (o.ice ? 1 : 0) + (o.big ? 1 : 0) + (o.hat ? 1 : 0) + (o.dead ? 'd' : '') + (o.headless ? 'h' : '') + (o.cut ? '|' + o.cut : '');
     let fr = cache.get(k); if (fr) return fr;
     if (cache.size > 2400) cache.clear();
     fr = build(type, o); built++; cache.set(k, fr); return fr;
@@ -21509,7 +21517,7 @@ const F20 = {
   // ---------------- bodies ----------------
   SPLIT: [[0, 0.3, 0.5, 0], [0.3, 0.64, 0.25, 0], [0.3, 0.64, 0.75, 1], [0.64, 1, 0.3, 0], [0.64, 1, 0.7, 1]], // top, bottom, side, half
   tear(c, dir, force, headOnly) {
-    if (!Env8.gore() || typeof document === 'undefined') return false; const S = 2, w = c.w + 18, h = c.h + 10, cv = document.createElement('canvas'); cv.width = w * S; cv.height = h * S; const x = cv.getContext('2d'); x.scale(S, S); x.translate(w / 2, h - 2);
+    if (!Env8.gore() || typeof document === 'undefined') return false; if ((headOnly || this.SPLIT.length === 5) && typeof Butcher !== 'undefined' && Butcher.parts(c, dir, force, headOnly)) return true; const S = 2, w = c.w + 18, h = c.h + 10, cv = document.createElement('canvas'); cv.width = w * S; cv.height = h * S; const x = cv.getContext('2d'); x.scale(S, S); x.translate(w / 2, h - 2);
     Art.zombie(x, { ...c, x: -c.w / 2, y: -c.h, flash: 0, windup: 0, onGround: true, headless: false });
     const T = h - 2 - c.h - 3, H = c.h + 3, out = headOnly ? [this.SPLIT[0]] : this.SPLIT;
     for (const [a, b, , half] of out) { const full = a === 0, sx = full ? 0 : half ? w / 2 : 0, sw = full ? w : w / 2, sy = full ? Math.max(0, T - 2) : T + H * a, sh = full ? H * b + 2 + T - sy : H * (b - a); this.gibs.push({ cv, sx: sx * S, sy: sy * S, sw: sw * S, sh: sh * S, w: sw, h: sh, x: c.x + c.w / 2 - w / 2 + sx + sw / 2, y: c.y - T - 0 + sy + sh / 2 - 3, vx: dir * force * rand(0.5, 1.15) + rand(-60, 60), vy: -rand(110, 250) - force * 0.25, rot: 0, vr: rand(-13, 13) + dir * 4, life: rand(6, 9), r: Math.max(2, Math.min(sh, sw) * 0.3), b: 0 }); }
@@ -24816,6 +24824,229 @@ Melee39.slash = function (ctx, pl, q, cx, cy) {
   };
   const _h = Zone.hitZ; Zone.hitZ = function () { if (this.sw39) this.sw39.n = (this.sw39.n || 0) + 1; return _h.apply(this, arguments); };
 }
+
+</script>
+<script>/* ib:js/butcher40.js */
+// =====================================================================================
+// 40.0 BUTCHER
+//   Limbs: arms and legs come off living zombies, as real limbs drawn by the Sprite Studio.
+//   Loose bodies: the dead are jointed (11 points and the bones between them) and redrawn as
+//   pixel art in whatever shape they land in. They fold, tumble, get shot apart and knock others down.
+//   Glory kills: melee a glowing zombie to dash in and finish it, a different way each time.
+//   Explosions throw the living, the dead and every loose chunk.
+//   Settings > Gore & Bodies off: no blood, nothing comes off. Bodies still fall.
+// =====================================================================================
+const Butcher = {
+  gore: () => Env8.gore(),
+  pve: g => !!g && !g.pvp && !g.race && !g.range,
+  body: e => !!e && !e.boss && !e.bot && !e.nest && !e.dummy && e.type !== 'crawler' && typeof Studio !== 'undefined' && Studio.handles(e),
+  speed(pl) { const g = G; if (!this.pve(g) || g.stealth || pl !== g.player) return 1; return 1.08 * (pl.rush40 > 0 ? 1.15 : 1); },
+
+  // ---------------- single limbs ----------------
+  // a front arm, b back arm, f front leg, k back leg, h head, t torso
+  SET: { a: new Set([7]), b: new Set([1]), f: new Set([4]), k: new Set([2]), h: new Set([5, 6]), t: new Set([3]) },
+  cut: new Map(), bud: 10,
+  // draw one part of a body on its own, cropped, with where its middle is measured from the body's origin
+  part(z, k) {
+    const D = z.doll, o = { ...Studio.opts({ ...z, rot: undefined }), headless: false, cut: '', shield: 0, only: this.SET[k] }; let P = null; if (D) { P = this.pose(D, o.f); o.dead = true; } else P = Studio.pose(Studio.SPEC[z.type], o.ph, o);
+    const key = D ? null : [z.type, k, o.q, o.f, o.look, o.ice ? 1 : 0, o.big ? 1 : 0, o.hat ? 1 : 0, o.air ? 1 : 0, o.windup ? 1 : 0, o.strike ? 1 : 0].join(), at = q => q && { cv: q.cv, w: q.w, h: q.h, x: (D ? D.p.hip.x : z.x + z.w / 2) + q.dx, y: (D ? D.p.hip.y : z.y + z.h) + q.dy }; if (key && this.cut.has(key)) return at(this.cut.get(key)); this.bud--;
+    o.P = P; o.W = 96; const fr = Studio.build(z.type, o), W = fr.c.width, d = fr.c.getContext('2d').getImageData(0, 0, W, W).data; let x0 = W, y0 = W, x1 = -1, y1 = -1;
+    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return null; const w = x1 - x0 + 1, h = y1 - y0 + 1, cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(fr.c, -x0, -y0);
+    const q = { cv, w, h, dx: x0 + w / 2 - fr.ax, dy: y0 + h / 2 - fr.ay }; if (key) { if (this.cut.size > 900) this.cut.clear(); this.cut.set(key, q); } return at(q);
+  },
+  fling(z, k, vx, vy) {
+    const q = this.part(z, k); if (!q) return null; const g = { cv: q.cv, sx: 0, sy: 0, sw: q.w, sh: q.h, w: q.w, h: q.h, x: q.x, y: q.y, vx, vy, rot: 0, vr: rand(-15, 15) + Math.sign(vx) * 4, life: rand(9, 14), r: Math.max(1.5, Math.min(q.w, q.h) * 0.42), b: 0, limb40: k };
+    F20.gibs.push(g); if (F20.gibs.length > 90) F20.gibs.shift(); return g;
+  },
+  // a whole body into its real pieces (used by F20.tear)
+  parts(c, dir, force, headOnly) {
+    if (!this.body(c) || this.bud <= 0) return false; const cut = c.lim40 || ''; // a blast through a crowd: past the budget, bodies tear the quick way
+    for (const k of headOnly ? 'h' : 'hatbfk') if (!cut.includes(k) && !(k === 'h' && c.headless)) { const up = k === 'h' ? 1.35 : k === 't' ? 0.7 : 1; this.fling(c, k, dir * force * rand(0.4, 1.25) + rand(-90, 90), (-rand(120, 270) - force * 0.3) * up); }
+    return true;
+  },
+  snd(n, v) { Grit38.snd(n, v); },
+
+  // ---------------- limbs off the living ----------------
+  lose(e, k, dir, force, quiet) {
+    if (!this.gore() || !this.body(e) || (e.lim40 || '').includes(k)) return false; if (k === 'a' && e.shield > 0) return false;
+    this.fling(e, k, dir * force * rand(0.7, 1.3) + rand(-40, 40), -rand(130, 260)); e.lim40 = [...(e.lim40 || '') + k].sort().join(''); e.bl40 = 2.4;
+    const x = e.x + e.w / 2, y = e.y + e.h * 0.36; Particles.blood(x, y, dir, 12, '#8a1010'); Grit38.chunk('bone2', x, y, dir, 90); this.snd('rip40', 0.9); if (quiet) return true;
+    Floaters.add(x, e.y - 10, e.lim40.includes('a') && e.lim40.includes('b') ? 'DISARMED' : 'ARM OFF', '#ff9a6a', 9, 0.7); C19.add('DISMEMBER', 14); return true;
+  },
+  hitLimb(e, hit, o) {
+    if (!this.body(e) || e.frozen > 0) return; const f = hit / Math.max(1, e.maxHp), dir = o.dir || 1, heavy = e.type === 'brute' || e.elite;
+    if (o.kind === 'explosive') { if (f > 0.15) for (const k of 'ab') if (Math.random() < (heavy ? 0.25 : 0.6)) this.lose(e, k, dir, 260); return; }
+    const mel = o.melee || o.kind === 'melee'; if (!mel && !['bullet', 'pellet', 'energy'].includes(o.kind)) return; if (o.hy === undefined) return; const at = (o.hy - e.y) / e.h; if (at < 0.24 || at > 0.7) return;
+    e.arm40 = (e.arm40 || 0) + f * (mel ? 1.25 : 1); if (e.arm40 < (heavy ? 0.4 : 0.3)) return; e.arm40 = 0; const cut = e.lim40 || '', L = ['a', 'b'].filter(k => !cut.includes(k)); if (L.length) this.lose(e, L[Math.random() * L.length | 0], dir, 110 + Math.min(200, (o.knock || 40)));
+  },
+
+  // ---------------- loose bodies ----------------
+  BONES: [['hip', 'sh'], ['sh', 'head'], ['sh', 'e0'], ['e0', 'h0'], ['sh', 'e1'], ['e1', 'h1'], ['hip', 'k0'], ['k0', 'f0'], ['hip', 'k1'], ['k1', 'f1']],
+  APART: [['hip', 'head', 0.82], ['hip', 'f0', 0.5], ['hip', 'f1', 0.5], ['sh', 'h0', 0.4], ['sh', 'h1', 0.4], ['sh', 'k0', 0.55], ['sh', 'k1', 0.55]], // joints that stop bending
+  LIMB: { e0: 'a', h0: 'a', e1: 'b', h1: 'b', k0: 'f', f0: 'f', k1: 'k', f1: 'k', head: 'h', sh: 'h' },
+  active: 0,
+  make(c) {
+    const S = Studio.SPEC[c.type], o = Studio.opts({ ...c, rot: undefined, onGround: true }), P = Studio.pose(S, o.ph, o), f = o.f, ox = c.x + c.w / 2, oy = c.y + c.h, K = c.k40 || {}, dir = K.dir || Math.sign(c.vx) || 1, p = {}, dt = 1 / 60;
+    const src = { hip: P.hip, sh: P.sh, head: P.head, e0: P.arms[0].e, h0: P.arms[0].h, e1: P.arms[1].e, h1: P.arms[1].h, k0: P.feet[0].knee, f0: P.feet[0].foot, k1: P.feet[1].knee, f1: P.feet[1].foot };
+    const spin = (K.kind === 'explosive' ? rand(0.8, 2.2) : 0.7) * dir * Math.min(10, 2.5 + Math.abs(c.vx) / 60);
+    for (const n in src) { const x = ox + src[n][0] * f, y = oy + src[n][1]; let vx = c.vx - (y - (oy + P.hip[1])) * spin + rand(-22, 22), vy = c.vy + (x - ox) * spin + rand(-22, 22); if (K.hy !== undefined && Math.abs(y - K.hy) < 6) vx += dir * Math.min(260, 60 + (K.knock || 40)); p[n] = { x, y, px: x - vx * dt, py: y - vy * dt }; }
+    const L = this.BONES.map(([a, b]) => [p[a], p[b], Math.hypot(p[a].x - p[b].x, p[a].y - p[b].y)]), A = this.APART.map(([a, b, k]) => { const chain = b === 'head' ? S.torso + S.head * 1.2 : b[0] === 'f' ? S.leg * 1.06 : b[0] === 'h' ? S.ua + S.fa : S.torso + S.leg * 0.53; return [p[a], p[b], chain * k]; });
+    c.doll = { p, L, A, f, S, t: 0, rest: 0, n: 0, W: Math.ceil((S.leg + S.torso + S.head * 3 + 5) * 2.1) & ~1, hits: 0, fr: null };
+    if (c.w38 && this.gore()) c.doll.wn = c.w38.slice(-5).map(q => [clamp(q.dx * 0.7, -S.tw * 0.7, S.tw * 0.7), clamp((q.dy - S.leg) / S.torso, 0.1, 0.9)]);
+  },
+  wake(c) { const D = c.doll; if (!D) return; if (D.still) for (const n in D.p) { D.p[n].px = D.p[n].x; D.p[n].py = D.p[n].y; } D.still = false; D.rest = 0; D.t = Math.min(D.t, 2); c.settled = false; },
+  kick(c, x, y, vx, vy, R) { this.wake(c); for (const n in c.doll.p) { const q = c.doll.p[n], k = R ? Math.max(0, 1 - Math.hypot(q.x - x, q.y - y) / R) : 1; q.px -= vx * k / 60; q.py -= vy * k / 60; } },
+  step(c) { // one 60th of a second
+    const D = c.doll, P = D.p, g = GRAV * ((G && G.gravMul) || 1) / 3600; let move = 0; D.t += 1 / 60;
+    for (const n in P) { const q = P[n]; let vx = (q.x - q.px) * 0.995, vy = (q.y - q.py) * 0.995; const v = Math.hypot(vx, vy); if (v > 13) { vx *= 13 / v; vy *= 13 / v; } q.px = q.x; q.py = q.y; q.x += vx; q.y += vy + g; }
+    for (let it = 0; it < 5; it++) {
+      for (const [a, b, l] of D.L) { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01, k = (d - l) / d * 0.5; a.x += dx * k; a.y += dy * k; b.x -= dx * k; b.y -= dy * k; }
+      for (const [a, b, l] of D.A) { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01; if (d >= l) continue; const k = (d - l) / d * 0.25; a.x += dx * k; a.y += dy * k; b.x -= dx * k; b.y -= dy * k; }
+      for (const n in P) this.wall(P[n], c, it === 0);
+    }
+    for (const n in P) move = Math.max(move, Math.abs(P[n].x - P[n].px) + Math.abs(P[n].y - P[n].py));
+    if (move < 0.45) D.rest += 1 / 60; else D.rest = 0; const h = P.hip; let low = -1e9; for (const n in P) low = Math.max(low, P[n].y); c.x = h.x - c.w / 2; c.y = low + 1.5 - c.h; c.vx = (h.x - h.px) * 60; c.vy = (h.y - h.py) * 60;
+    if (D.rest > 0.25 || D.t > 5) { D.still = true; c.settled = true; c.vx = c.vy = 0; D.fr = null; if (this.gore()) Grit38.pool(h.x, low + 1, c.headless || c.lim40 ? 30 : 20); }
+    if (low > G.lv.h * TILE + 60) c.life = 0;
+  },
+  wall(q, c, first) {
+    const r = 1.5, tx = Math.floor(q.x / TILE), ty = Math.floor((q.y + r) / TILE), t = tileT(tx, ty), top = ty * TILE;
+    if (isSolidT(t) || (t === 2 && q.py + r <= top + 2.5 && q.y >= q.py)) {
+      const vy = q.y - q.py, vx = q.x - q.px;
+      if (q.py + r <= top + 2.5 || !solidAt(q.x, top - 2)) { q.y = top - r; if (first) { if (vy > 3.2) this.thump(c, q, vy); q.py = q.y + Math.max(0, vy) * 0.22; q.px = q.x - vx * 0.8; } return; }
+      if (!solidAt(q.px, q.y)) { if (first && Math.abs(vx) > 4) this.thump(c, q, Math.abs(vx), Math.sign(vx)); q.x = q.px; q.px = q.x + vx * 0.3; return; }
+      q.x = q.px; q.y = q.py; return;
+    }
+    if (solidAt(q.x, q.y - 1)) { const vy = q.y - q.py; q.y = q.py; if (first && vy < -4) this.thump(c, q, -vy); q.py = q.y + vy * 0.2; }
+  },
+  thump(c, q, v, side) { const D = c.doll; if (D.t - (D.th || -1) < 0.12) return; D.th = D.t; if (Math.abs(q.x - G.player.x) < 280) { Audio.play('thump', Math.min(0.7, v * 0.07)); if (v > 7) this.snd('splat40', 0.6); } if (this.gore()) Particles.blood(q.x, q.y, side ? -side : 0, Math.min(12, v * 1.2 | 0), '#7a0e0e'); if (v > 8 && Math.abs(q.x - G.player.x) < 160) G.shake(1.5); },
+  pose(D, f) { // the points back into the skeleton the Studio draws from
+    const p = D.p, S = D.S, h = p.hip, L = q => [(q.x - h.x) * f, q.y - h.y], sh = L(p.sh), head = L(p.head), n = Math.hypot(...sh) || 1, up = [sh[0] / n, sh[1] / n], lean = Math.atan2(up[0], -up[1]), hx = head[0] - sh[0], hy = head[1] - sh[1], m = Math.hypot(hx, hy) || 1, hang = Math.atan2(hx, -hy);
+    const arm = i => { const e = L(p['e' + i]), a = L(p['h' + i]); return { s: [sh[0] - up[0] * 0.6, sh[1] - up[1] * 0.6], e, h: a, a: Math.atan2(a[1] - e[1], a[0] - e[0]) }; }, leg = i => { const k = L(p['k' + i]), t = L(p['f' + i]); return { hip: [i ? -0.4 : 0.4, 0], knee: k, foot: t, fa: Math.atan2(t[1] - k[1], t[0] - k[0]) - Math.PI / 2 }; };
+    return { hip: [0, 0], sh, head, neck: [sh[0] + hx / m * S.head * 0.45, sh[1] + hy / m * S.head * 0.45], up, lean, hang, arms: [arm(0), arm(1)], feet: [leg(0), leg(1)] };
+  },
+  draw(ctx, c, cx, cy) {
+    if (c.stand38 > 0) return false; const D = c.doll, h = D.p.hip, x = h.x - cx, y = h.y - cy; if (x < -60 || x > W + 60 || y < -60 || y > H + 60) return true;
+    if (!D.fr || (!D.still && D.n++ % (this.active > 5 ? 3 : 2) === 0)) { const o = Studio.opts({ ...c, rot: 0 }); o.P = this.pose(D, D.f); o.f = D.f; o.W = D.W; o.wn = D.wn; o.shield = 0; D.fr = Studio.build(c.type, o); }
+    const a = ctx.globalAlpha; ctx.globalAlpha = a * clamp(c.life, 0, 1); const X = Math.round(x - D.fr.ax), Y = Math.round(y - D.fr.ay); if (D.still && typeof Sharp !== 'undefined') Sharp.sprite(ctx, D.fr.c, X, Y); else ctx.drawImage(D.fr.c, X, Y); ctx.globalAlpha = a; return true;
+  },
+  // a limb off a body on the floor (or in the air)
+  sever(c, k, dir, force) { const cut = c.lim40 || ''; if (!this.gore() || cut.includes(k) || (k === 'h' && c.headless)) return false; this.fling(c, k, dir * force + rand(-60, 60), -rand(90, 220)); if (k === 'h') c.headless = true; else c.lim40 = [...cut + k].sort().join(''); c.doll.fr = null; this.snd('rip40', 0.6); return true; },
+  // a body moving fast flattens whoever is in the way
+  slam(c) {
+    const D = c.doll, h = D.p.hip; if (!c.mine40 || D.hits >= 3 || Math.abs(c.vx) < 210 || !this.pve(G)) return; Grid.query(h.x - 8, h.x + 8, _q);
+    for (const e of _q.slice()) { if (e.dead || e.boss || e.bot || e.nest || e.emerge > 0 || e.fly19 || e.sl40 > G.time || h.y < e.y - 5 || h.y > e.y + e.h + 5) continue; e.sl40 = G.time + 0.6; D.hits++; const dir = Math.sign(c.vx);
+      if (e.type !== 'brute') { e.vx = dir * Math.min(330, Math.abs(c.vx)); e.vy = -140; e.thr19 = Math.max(e.thr19 || 0, 0.4); this.tumble(e, dir); } damageEnemy(e, Math.max(16, e.maxHp * (e.elite || e.type === 'brute' ? 0.08 : 0.35)), { src: 'player', kind: 'bowl', dir, knock: 60, stagger: 0.5, lt: true, bowl: true, quiet: true }); this.kick(c, 0, 0, -c.vx * 0.35, -60); Audio.play('thump', 0.8); if (D.hits >= 3) break; }
+  },
+  tumble(e, dir) { if (e.type === 'brute' || e.type === 'crawler' || e.elite) return; e.tm40 = 0.9; e.tr40 = 0; e.tv40 = dir * rand(7, 12); },
+
+  // ---------------- glory kills ----------------
+  KINDS: { cut: ['arms', 'waist', 'head', 'hurl'], chop: ['halves', 'arms', 'head'], crush: ['pulp', 'hurl', 'head'], stab: ['lift', 'head', 'arms'] },
+  target(pl, M) {
+    const g = G, cx = pl.x + pl.w / 2, f = pl.facing; let best = null, bd = M.range + 36;
+    for (const e of g.enemies) { if (e.dead || e.boss || e.bot || e.nest || e.dummy || e.burrowed || e.emerge > 0 || e.fly19 || e.heldBy || e.held || e.frozen > 0) continue; if (!(e.hp < e.maxHp * 0.3 || e.stun > 0.1)) continue;
+      const dx = (e.x + e.w / 2 - cx) * f, d = Math.abs(dx); if (dx < -12 || d > bd || Math.abs(e.y + e.h - pl.y - pl.h) > 24) continue; let open = true; for (let i = 6; i < d; i += 6) if (solidAt(cx + f * i, pl.y + pl.h * 0.5)) { open = false; break; } if (open) { best = e; bd = d; } }
+    return best;
+  },
+  start(pl, e) {
+    const p = Melee39.P[pl.melee] || {}, how = p.how, dir = Math.sign(e.x + e.w / 2 - pl.x - pl.w / 2) || pl.facing; let L = this.KINDS[how] || ['pulp', 'head', 'arms']; if (!this.body(e)) L = ['stomp']; else if (!this.gore()) L = ['hurl']; else if (e.type === 'brute') L = ['arms', 'head'];
+    const n = L.filter(k => k !== this.last), kind = n.length ? n[Math.random() * n.length | 0] : L[0]; this.last = kind;
+    pl.glory40 = { e, dir, kind, t: 0, b: 0, x0: pl.x, y0: e.y, dur: e.type === 'brute' ? 0.52 : 0.38 }; e.g40 = pl; e.windup = 0; e.vx = e.vy = 0; pl.facing = dir; pl.meleeId = pl.melee; pl.meleeT = 1; pl.meleeCD = 0.6; pl.vx = 0; pl.flip39 = false; Audio.play('dash', 0.8); return true;
+  },
+  gloryStep(pl, dt) {
+    const q = pl.glory40, e = q.e, g = G; q.t += dt; pl.iframes = Math.max(pl.iframes, 0.3); pl.facing = q.dir; pl.meleeCD = 0.2; if (e.dead || !g.enemies.includes(e)) { pl.glory40 = null; return; }
+    // step in
+    const want = e.x + e.w / 2 - q.dir * (e.w / 2 + 9) - pl.w / 2, k = Math.min(1, q.t / 0.08), nx = q.x0 + (want - q.x0) * k; if (boxFree(nx, pl.y, pl.w, pl.h)) pl.x = nx; const y = pl.y; pl.vx = 0; pl.vy = Math.max(0, pl.vy); moveBody(pl, dt); void y;
+    const T = q.t / q.dur, up = q.kind === 'lift' || q.kind === 'hurl' || q.kind === 'halves'; if (up && T > 0.25) { const ny = q.y0 - Math.min(1, (T - 0.25) * 2.4) * (q.kind === 'halves' ? 4 : 9); if (boxFree(e.x, ny, e.w, e.h)) e.y = ny; } e.flinch = 0.05; e.facing = -q.dir; e.phase += dt * 22;
+    const seg = q.dur * 0.5; pl.meleeT = Math.max(0.25, 1 - (q.t % seg) / seg * 0.75);
+    const cx = e.x + e.w / 2, cy = e.y + e.h * 0.4;
+    if (q.b === 0 && T > 0.28) { q.b = 1; g.hitstop(0.045); g.shake(3); g.camKick(q.dir * 3, 1); Audio.play('slash', 0.9); Particles.blood(cx, cy, q.dir, 14, '#8a1010'); if (q.kind === 'arms') this.lose(e, 'a', q.dir, 180, true); else { Melee39.mark(e, { hx: cx, hy: cy, dir: q.dir, melee: true }); this.snd('stab39', 0.9); } }
+    if (q.b === 1 && T > 0.62) { q.b = 2; if (q.kind === 'arms') { this.lose(e, 'b', -q.dir, 160, true); g.hitstop(0.04); g.shake(3); } }
+    if (T >= 1) this.finish(pl, q);
+  },
+  finish(pl, q) {
+    const e = q.e, g = G, d = q.dir, cx = e.x + e.w / 2, cy = e.y + e.h * 0.4, kind = q.kind, n0 = g.corpses.length ? g.corpses[g.corpses.length - 1] : null; pl.glory40 = null; e.g40 = null; pl.meleeCD = 0.16; pl.meleeT = 0.2; pl.iframes = Math.max(pl.iframes, 0.35);
+    this.whole = kind === 'head' || kind === 'hurl' || kind === 'lift'; Melee39.kill = kind === 'halves' ? 'halves' : kind === 'waist' || kind === 'arms' ? 'waist' : kind === 'pulp' || kind === 'stomp' ? 'pulp' : null; e.hp = 1; e.shield = e.type === 'shield' ? 0 : e.shield; e.ward19 = 0;
+    try { damageEnemy(e, 9999, { hx: cx, hy: cy, dir: d, knock: 300, src: 'player', kind: 'melee', melee: true, finisher: true }); } finally { this.whole = false; Melee39.kill = null; }
+    const c = g.corpses[g.corpses.length - 1]; if (e.dead && c && c !== n0 && c.type === e.type) {
+      if (kind === 'head' && this.gore()) { const hq = this.fling(c, 'h', Math.cos(pl.aim) * 540, Math.sin(pl.aim) * 540 - 60); if (hq) { hq.hot40 = 1; hq.vr = d * 22; } c.headless = true; c.pump38 = 1.7; c.stand38 = 0.7; c.x = e.x; c.y = e.y; c.vx = c.vy = 0; c.rot = 0; for (const k of ['meat2', 'bone2']) Grit38.chunk(k, cx, e.y + 3, d, 90); }
+      else if (kind === 'hurl' || kind === 'lift') { c.vx = d * 560; c.vy = -190; c.mine40 = true; }
+    }
+    Floaters.add(cx, e.y - 14, { arms: 'TORN APART', waist: 'CUT DOWN', head: 'OFF WITH IT', hurl: 'HURLED', halves: 'SPLIT', pulp: 'PULPED', lift: 'SKEWERED', stomp: 'STOMPED' }[kind], '#ff5050', 11, 0.9); pl.hp = Math.min(pl.maxHp, pl.hp + 4); pl.rush40 = 2.5; g.hitstop(0.07); g.shake(6); g.camKick(d * 5, 2); this.snd('rip40', 1); this.snd('splat40', 0.9);
+    if (this.gore()) { pl.blood25 = Math.min(1, (pl.blood25 || 0) + 0.25); pl.gore39 = 1; for (let i = 0; i < 26; i++) { const a = -Math.PI / 2 + rand(-1.1, 1.1) + d * 0.35, v = rand(120, 380); Particles.spawn(cx, cy, Math.cos(a) * v, Math.sin(a) * v, rand(0.6, 1.2), i % 4 ? 1 : 2, i % 3 ? '#7a0c0c' : '#b01c1a', 'blood'); } }
+    Grid.query(cx - 46, cx + 46, _q); for (const o of _q.slice()) if (o !== e && !o.dead && !o.boss && !o.bot && !o.nest && o.type !== 'brute' && Math.abs(o.y - e.y) < 30) { o.vx = (Math.sign(o.x + o.w / 2 - cx) || d) * 210; o.windup = 0; o.flinch = 0.15; }
+  },
+
+  // ---------------- blasts ----------------
+  blast(x, y, r, o) {
+    const g = G; if (!g) return; const R = r * 1.5, S = Math.min(620, 260 + r * 4);
+    for (const q of F20.gibs) { const dx = q.x - x, dy = q.y - 6 - y, d = Math.hypot(dx, dy) || 1; if (d > R) continue; const k = (1 - d / R) * S; q.still = false; q.vx += dx / d * k; q.vy += dy / d * k - k * 0.5; q.vr = rand(-16, 16); q.b = 0; }
+    for (const c of g.corpses.slice()) { if (!c.doll || c.stand38 > 0) continue; const h = c.doll.p.hip, dx = h.x - x, dy = h.y - 8 - y, d = Math.hypot(dx, dy) || 1; if (d > R || c.doll.t < 0.1) continue; const k = (1 - d / R) * S, dir = Math.sign(dx) || 1;
+      if (d < r * 0.5 && this.gore() && F20.tear(c, dir, 260)) { g.corpses.splice(g.corpses.indexOf(c), 1); continue; } this.kick(c, x, y, dx / d * k * 1.6, dy / d * k - k * 0.9, R * 1.6); c.mine40 = c.mine40 || o.src === 'player'; for (const l of 'abfk') if (Math.random() < 0.3 * (1 - d / R)) this.sever(c, l, dir, 180); }
+    if (!this.pve(g)) return; Grid.query(x - r, x + r, _q); for (const e of _q.slice()) { if (e.dead || e.boss || e.bot || e.nest || e.type === 'brute' || e.elite || e.emerge > 0) continue; const ex = e.x + e.w / 2, d = dist(x, y, ex, e.y + e.h / 2); if (d > r) continue; const k = 1 - d / r * 0.6, dir = Math.sign(ex - x) || 1; e.vx += dir * 130 * k; e.vy = Math.min(e.vy, -260 * k); if (o.src === 'player') e.thr19 = Math.max(e.thr19 || 0, 0.7); this.tumble(e, dir); }
+  },
+};
+
+// ---------------- sounds ----------------
+{ const _l = F20.list; F20.list = function () { const L = _l.call(this), S = Snd91;
+  L.rip40 = [3, 0.8, 0.06, i => { const d = S.mk(0.34); for (let k = 0; k < 16; k++) S.add(d, S.amp(S.filt(S.nz(0.03), 700 + S.rnd() * 1900, 2.5, 'bp'), S.ex(120)), 0.01 + k * 0.012 + S.rnd() * 0.01, 0.9); S.add(d, S.amp(S.filt(S.nz(0.3), t => 1500 * Math.exp(-t * 9) + 220 + i * 40, 1.4, 'bp'), S.ex(11)), 0, 1); S.add(d, S.sweep(0.2, 120, 38, 18, S.ex(16)), 0.14, 1.2); return S.norm(S.sat(d, 2)); }];
+  L.splat40 = [3, 0.75, 0.06, i => { const d = S.mk(0.4); S.add(d, S.sweep(0.18, 130 - i * 10, 34, 22, S.ex(18)), 0, 1.4); S.add(d, S.amp(S.filt(S.nz(0.3), t => 1900 * Math.exp(-t * 18) + 260, 1.2, 'bp'), S.ex(14)), 0, 1.2); for (let k = 0; k < 6; k++) S.add(d, S.amp(S.filt(S.nz(0.05), 500 + S.rnd() * 700, 2, 'bp'), S.ex(60)), 0.08 + S.rnd() * 0.22, 0.45); return S.norm(S.sat(d, 1.8)); }];
+  return L;
+}; }
+
+// ---------------- hits and deaths ----------------
+{ const _de = damageEnemy; damageEnemy = function (e, dmg, o = {}) {
+  if (!G || !e || e.dead || e.boss || e.bot || !Butcher.pve(G) || o.lt || !['player', 'turret', 'sentry', 'vehicle'].includes(o.src)) return _de(e, dmg, o);
+  const h0 = e.hp, r = _de(e, dmg, o); if (!e.dead && h0 - e.hp > 0 && Butcher.gore()) try { Butcher.hitLimb(e, h0 - e.hp, o); } catch (er) { console.warn('butcher40', er); } return r;
+}; }
+{ const _t = F20.tear; F20.tear = function (c, dir, force, headOnly) { if (Butcher.whole && !headOnly) return false; return _t.apply(this, arguments); }; }
+{ const _ok = Session.prototype.onKill; Session.prototype.onKill = function (e, o) { // runs before anything tears the body, so it comes apart with the right pieces
+  const c = this.corpses[this.corpses.length - 1]; if (c && e && o && c.type === e.type && Math.abs(c.x - e.x) < 2) { if (e.lim40) c.lim40 = e.lim40; c.k40 = { dir: o.dir, hy: o.hy, knock: o.knock, kind: o.kind }; c.mine40 = o.src === 'player'; } return _ok.apply(this, arguments);
+}; }
+{ const _l = C19.legs; C19.legs = function (e) { const q = Butcher.gore() && Butcher.body(e) ? { ...e } : null, r = _l.apply(this, arguments); if (r && q) { const d = Math.sign(q.vx) || 1; for (const k of 'fk') Butcher.fling(q, k, d * rand(40, 170) + rand(-60, 60), -rand(100, 210)); e.lim40 = ''; e.bl40 = 2.4; Butcher.snd('rip40', 0.9); } return r; }; }
+{ const _h = Zombie.prototype.hitTarget; Zombie.prototype.hitTarget = function (t, m = 1) { const L = this.type === 'crawler' ? '' : this.lim40 || '', n = (L.includes('a') ? 1 : 0) + (L.includes('b') ? 1 : 0); return _h.call(this, t, m * (n === 2 ? 0.4 : n ? 0.7 : 1)); }; }
+{ const _u = Zombie.prototype.update; Zombie.prototype.update = function (dt) {
+  if (this.g40) { const q = this.g40.glory40; if (q && q.e === this && !this.g40.dead) { this.t += dt; if (this.flash > 0) this.flash -= dt; return; } this.g40 = null; }
+  if (this.bl40 > 0) { this.bl40 -= dt; if (Math.random() < dt * 26) Particles.spawn(this.x + this.w / 2, this.y + this.h * (this.type === 'crawler' ? 0.5 : 0.34), rand(-60, 60) - this.facing * 30, -rand(20, 130), rand(0.4, 0.8), 1, Math.random() < 0.4 ? '#b01c1a' : '#7a0c0c', 'blood'); }
+  const r = _u.apply(this, arguments); if (this.tm40 > 0) { this.tm40 -= dt; this.tr40 += this.tv40 * dt; if (this.onGround && this.tm40 < 0.75) this.tm40 = 0; } return r;
+}; }
+{ const _d = Zombie.prototype.draw; Zombie.prototype.draw = function (ctx, cx, cy) { // thrown zombies turn over in the air
+  if (!(this.tm40 > 0) || this.onGround) return _d.call(this, ctx, cx, cy); const x = Math.round(this.x + this.w / 2 - cx), y = Math.round(this.y + this.h / 2 - cy); ctx.save(); ctx.translate(x, y); ctx.rotate(this.tr40); ctx.translate(-x, -y); try { _d.call(this, ctx, cx, cy); } finally { ctx.restore(); }
+}; }
+
+// ---------------- bodies ----------------
+{ const _uc = Session.prototype.updateCorpses; Session.prototype.updateCorpses = function (dt) {
+  const B = Butcher, live = [], most = this.enemies.length > 45 ? 5 : 10; let n = 0;
+  for (const c of this.corpses) { if (!c.doll) { if (c.stand38 > 0 || c.settled || !(c.life > 0) || n >= most || c.nd40 || !B.body(c)) { if (n >= most) c.nd40 = true; continue; } try { B.make(c); } catch (e) { c.doll = null; c.nd40 = true; console.warn('butcher40', e); continue; } } if (!c.settled) { live.push(c); n++; } }
+  B.active = n; B.bud = 10; if (live.length) this.corpses = this.corpses.filter(c => !live.includes(c)); _uc.call(this, dt);
+  if (live.length) { B.acc = Math.min(0.05, (B.acc || 0) + dt); let k = 0; while (B.acc >= 1 / 60 - 1e-6 && k++ < 3) { B.acc -= 1 / 60; for (const c of live) if (!c.settled) { B.step(c); B.slam(c); } }
+    for (const c of live) { c.life -= dt; if (c.pump38 > 0 && B.gore()) { c.pump38 -= dt; if (Math.random() < dt * 40) { const p = c.doll.p, dx = p.head.x - p.sh.x, dy = p.head.y - p.sh.y, d = Math.hypot(dx, dy) || 1, v = 150 * c.pump38 / 1.7; Particles.spawn(p.sh.x + dx / d * 2, p.sh.y + dy / d * 2, dx / d * v + rand(-25, 25), dy / d * v + rand(-25, 25), 0.7, 1, '#a81614', 'blood'); } } if (B.gore() && Math.hypot(c.vx, c.vy) > 110 && Math.random() < 0.5) Particles.spawn(c.doll.p.hip.x, c.doll.p.hip.y, c.vx * 0.2, c.vy * 0.2, 0.6, 1.5, '#7a1010', 'blood'); if (c.life > 0) this.corpses.push(c); } }
+}; }
+{ const _g = F20.gibStep; F20.gibStep = function (dt) {
+  const pl = G.player, run = pl && !pl.dead && !pl.vehicle && Math.abs(pl.vx) > 120;
+  for (const q of this.gibs) { if (q.vy < 0 && !q.still && solidAt(q.x, q.y - 3) && !solidAt(q.x, q.y + 3)) { q.vy *= -0.35; Particles.blood(q.x, q.y, 0, 3, '#7a0e0e'); }
+    if (run && q.still && Math.abs(q.x - pl.x - pl.w / 2) < 6 && Math.abs(q.y - pl.y - pl.h) < 7) { q.still = false; q.vx = pl.vx * rand(0.6, 1); q.vy = -rand(60, 130); q.vr = Math.sign(pl.vx) * rand(6, 14); q.b = 1; } // boot it
+    if (q.hot40 && Math.abs(q.vx) + Math.abs(q.vy) > 200) for (const e of G.enemies) if (!e.dead && !e.boss && !e.nest && !e.burrowed && !(e.emerge > 0) && q.x > e.x - 3 && q.x < e.x + e.w + 3 && q.y > e.y - 3 && q.y < e.y + e.h + 3) { q.hot40 = 0; const d = Math.sign(q.vx) || 1; q.vx *= -0.3; q.vy = -120; damageEnemy(e, Math.max(20, e.maxHp * (e.elite || e.type === 'brute' ? 0.1 : 0.45)), { src: 'player', kind: 'bowl', dir: d, knock: 160, stagger: 0.5, lt: true, tag19: 'HEAD SHOT PUT' }); Butcher.snd('bone38', 1); break; } }
+  return _g.call(this, dt);
+}; }
+{ const _s = Proj.step; Proj.step = function (p, dt) { // the dead can be shot apart
+  const x = p.x, y = p.y, r = _s.call(this, p, dt); if (!G || (p.type !== 'bullet' && p.type !== 'pellet') || p.src !== 'player' || !G.corpses.length) return r;
+  const vx = p.x - x, vy = p.y - y, L = Math.hypot(vx, vy); if (L < 1) return r;
+  for (const c of G.corpses) { const D = c.doll; if (!D || c.stand38 > 0 || D.t < 0.12 || D.sh40 > G.time) continue; const h = D.p.hip, t0 = ((h.x - x) * vx + (h.y - y) * vy) / (L * L); if (t0 < -0.3 || t0 > 1.3 || Math.abs((h.x - x) * vy - (h.y - y) * vx) / L > 26) continue;
+    for (const n in D.p) { const q = D.p[n], t = ((q.x - x) * vx + (q.y - y) * vy) / (L * L); if (t < 0 || t > 1 || Math.abs((q.x - x) * vy - (q.y - y) * vx) / L > 3.2) continue; D.sh40 = G.time + 0.03; const k = Math.min(300, 90 + (p.dmg || 20) * 2.2); Butcher.kick(c, q.x, q.y, vx / L * k, vy / L * k - 90, 16); if (Butcher.gore()) { Particles.blood(q.x, q.y, Math.sign(vx), 6, '#8a1212'); const l = Butcher.LIMB[n]; if (l && Math.random() < 0.2 + (p.dmg || 20) / 160) Butcher.sever(c, l, Math.sign(vx) || 1, k * 0.7); } break; } }
+  return r;
+}; }
+{ const _ex = explode; explode = function (x, y, r, dmg, o = {}) { const z = _ex.apply(this, arguments); if (!o || !o.visual) try { Butcher.blast(x, y, r, o || {}); } catch (e) { console.warn('butcher40', e); } return z; }; }
+
+// ---------------- the player ----------------
+{ const _m = Player.prototype.doMelee; Player.prototype.doMelee = function (M) {
+  if (G && Butcher.pve(G) && !G.stealth && this === G.player && !M.continuous && !this.glory40 && !this.core19 && !this.vehicle && !this.mounted && !this.climbing && !(G.bombs19 && G.bombs19())) { const e = Butcher.target(this, M); if (e && Butcher.start(this, e)) return; } return _m.apply(this, arguments);
+}; }
+{ const _u = Player.prototype.update; Player.prototype.update = function (dt) {
+  if (this.rush40 > 0) this.rush40 -= dt; if (this.glory40) { if (this.dead || this.vehicle || !G || this !== G.player) this.glory40 = null; else { for (const k of ['fireCD', 'swapT', 'dashCD', 'flash']) if (this[k] > 0) this[k] -= dt; Butcher.gloryStep(this, dt); return; } } return _u.apply(this, arguments);
+}; }
+{ const _i = Session.prototype.init; Session.prototype.init = function () { Butcher.acc = 0; Butcher.active = 0; Butcher.whole = false; return _i.apply(this, arguments); }; }
 
 </script>
 <script>/* ib:js/sted.js */
