@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="ironbolt-build" content="088f0e4d6576909591e2500d3257b0f7771662864f6d6152fa89707eaea417eb">
-<!-- Deadline-Operation-1801 v38.0 - STUDY EDITION single-file build 2026-12-21 -->
+<meta name="ironbolt-build" content="002af61c0237e609c5a794a11e0d0a9992f213d9d3e3b99aa6924b90febb1a11">
+<!-- Deadline-Operation-1801 v39.0 - STUDY EDITION single-file build 2026-12-21 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadline: Study Edition</title>
@@ -7471,7 +7471,7 @@ UI.toggleMut = function (k) { const a = this.modeCfg.mutators = this.modeCfg.mut
 // POLISH: What's New newsletter, smoother camera & movement, sharper scaling,
 // lighting / shadows / vignette / color grading, and a few secrets.
 // =====================================================================================
-const GAME_VERSION = '38.0';
+const GAME_VERSION = '39.0';
 
 // ---------------- WHAT'S NEW (newsletter) ----------------
 const NEWS = [
@@ -16989,6 +16989,7 @@ NEWS.unshift({ v: '35.0', date: 'December 2026', title: 'Quarantine Zone: cars, 
 NEWS.unshift({ v: '36.0', date: 'December 2026', title: 'Your topic picks count everywhere', tag: 'LATEST', items: [['🎯', 'Topics you turn off stay off', 'The Quiz Topics picker on the Game Modes screen now counts in every mode, not just Quiz Combat. Mistake Hunt, briefings, focus topics and Quarantine Zone all skip the topics you turned off.'], ['💾', 'Saved picks', 'Your topic picks are remembered the next time you open the game.']] });
 NEWS.unshift({ v: '37.0', date: 'December 2026', title: 'Quarantine Zone: fairer zombies', tag: 'LATEST', items: [['🧟', 'Slower and weaker', 'Zombies walk slower, hit softer, bite less often and give up the chase sooner. Fewer of them are runners.'], ['👀', 'Shorter sight', 'They see less far and need you more in front of them, so sneaking past works.'], ['🩸', 'Less bleeding', 'Fewer hits leave wounds, wounds bleed much less, and bites infect less often.'], ['🌙', 'Gentler nights', 'Night still makes them faster, but only a little.']] });
 NEWS.unshift({ v: '38.0', date: 'December 2026', title: 'Grit', tag: 'LATEST', items: [['🎯', 'Guns answer every click', 'Clicks and keys pressed while your gun is cycling, or during the tiny freeze on a hit, are no longer lost. You can shoot out of the end of a melee swing, and weapons swap faster.'], ['🧟', 'Point-blank shots land', 'Bullets used to start at the end of the barrel and could skip a zombie pressed against you. Fixed.'], ['🩸', 'Wounds that stay', 'Holes open up where you hit, bleed, and tear wider if you keep hitting the same spot.'], ['💀', 'Messier deaths', 'Headless bodies may stand for a moment while the neck pumps. Bodies burst into ribs, bones and guts, and pools spread across the floor. Walk through one and you leave red footprints.'], ['🔥', 'Gun grit', 'Barrels glow and smoke when hot, casings stay on the floor, bullets leave holes, and big hits sound deeper. The gore switch in Settings still turns the blood off.']] });
+NEWS.unshift({ v: '39.0', date: 'December 2026', title: 'Cold Steel', tag: 'LATEST', items: [['🗡️', 'Every melee weapon hits its own way', 'Machete, katana and scythe slice heads off and cut bodies in two. The axe splits them down the middle. The sledgehammer and gauntlets crush. The knife and spear stab in and come out red.'], ['🪚', 'A meaner chainsaw', 'It holds a zombie in place and grinds through, spraying blood back at you.'], ['💥', 'Swings with weight', 'The blade stops for an instant in the body, the camera kicks with the swing, and machete, katana and scythe swings alternate down and up.'], ['🩸', 'Bloody blades', 'Cuts show on the body, blood flies off the blade, and your weapon stays red.'], ['🔊', 'New sounds', 'Slices, stabs, chops, crunches and a clang with sparks when you hit a wall.']] });
 NEWS.forEach((n, i) => { if (i > 0 && n.tag === 'LATEST') n.tag = ''; });
 
 </script>
@@ -23481,6 +23482,7 @@ Art.melee29 = function (ctx, P, p, shX, shY, uni, skin, white) {
   let a, R = 6, smear = 0, from = 0;
   const swing = (w0, w1, tw, ts) => { if (t < tw) a = lerp(0.5, w0, ez(t / tw)); else if (t < tw + ts) { const k = (t - tw) / ts; a = lerp(w0, w1, ez(k)); smear = 1 - k * 0.3; from = Math.max(w0, a - 1.5); } else { const k = (t - tw - ts) / (1 - tw - ts); a = lerp(w1, w1 - 0.35, ez(k)); smear = Math.max(0, 0.6 - k * 1.5); from = a - 1.3 * (1 - k); } };
   if (id === 'knife') { if (t < 0.22) { a = lerp(0.3, 0.45, t / 0.22); R = lerp(6, 2, t / 0.22); } else if (t < 0.45) { const k = ez((t - 0.22) / 0.23); a = lerp(0.45, 0.02, k); R = lerp(2, 10, k); } else { a = 0.02 + (t - 0.45) * 0.4; R = lerp(10, 6, (t - 0.45) / 0.55); } }
+  else if (id === 'spear' || id === 'gauntlets') { const far = id === 'spear' ? 13 : 12, back = id === 'spear' ? -3 : 2; if (t < 0.2) { a = 0.05; R = lerp(6, back, ez(t / 0.2)); } else if (t < 0.42) { a = 0; R = lerp(back, far, ez((t - 0.2) / 0.22)); } else { a = 0; R = lerp(far, 6, (t - 0.42) / 0.58); } }
   else if (id === 'chainsaw') { a = 0.15 + Math.sin(t * 70) * 0.05; R = 7; }
   else if (id === 'sledge') swing(-2.9, 1.5, 0.38, 0.17);
   else if (id === 'axe') swing(-2.6, 1.3, 0.28, 0.18);
@@ -23490,7 +23492,8 @@ Art.melee29 = function (ctx, P, p, shX, shY, uni, skin, white) {
   const hx = shX + Math.cos(a) * R, hy = shY + Math.sin(a) * R;
   if (two) P.line(shX - 2, shY + 1, hx - Math.cos(a) * 1, hy - Math.sin(a) * 1, 2, shade(uni, -18));
   // the swoosh: a curved smear behind the blade
-  if (smear > 0 && !white && id !== 'chainsaw') {
+  if (smear > 0 && !white && id !== 'chainsaw' && typeof Melee39 !== 'undefined' && Melee39.who) Melee39.sm = { a, from, r0: R + 3, r1: R + m.len + 3, k: smear }; // drawn cleanly on top by melee39.js
+  else if (smear > 0 && !white && id !== 'chainsaw') {
     const r0 = R + 3, r1 = R + m.len + 3, n = Math.max(3, Math.round((a - from) / 0.09));
     for (let i = 0; i <= n; i++) { const aa = from + (a - from) * i / n, k = i / n; ctx.globalAlpha = smear * (0.15 + 0.7 * k * k); const col = k > 0.75 ? '#ffffff' : '#d8e4ee';
       for (let rr = r0 + (1 - k) * (m.len * 0.5); rr <= r1; rr += 1.2) P.r(shX + Math.cos(aa) * rr - 0.5, shY + Math.sin(aa) * rr - 0.5, 1, 1, col); }
@@ -24518,6 +24521,8 @@ const Grit38 = {
     const w = z.w || T.w, h = z.h || T.h, X = Math.round(z.x + w / 2), Y = Math.round(z.y + h), f = z.facing < 0 ? -1 : 1;
     const px = (x, y, c) => { if (fr && m !== 1) { const u = Math.round(x + fr.ax), v = Math.round(y + fr.ay); if (u < 0 || v < 0 || u >= fr.c.width || v >= fr.c.height || m[(v * fr.c.width + u) * 4 + 3] < 128) return; } else if (Math.abs(x) > w * 0.32) return; ctx.fillStyle = c; ctx.fillRect(X + x, Y + y, 1, 1); };
     for (const q of z.w38) { const cx = q.dx * f, cy = -q.dy, R = Math.ceil(q.r);
+      if (q.cut) { for (let i = -q.len; i <= q.len; i++) { const y = cy + Math.round(i * q.cut), e = Math.abs(i) >= q.len - 1; px(i, y, e ? '#8e1413' : '#2c0304'); if (!e) { px(i, y + 1, '#a81c1a'); px(i, y - 1, '#6a0c0c'); } } }
+      else
       for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const d = Math.hypot(i, j) + hash2(q.s + i, j + 7) * 0.9; if (d > q.r) continue; const deep = d < q.r * 0.5; px(cx + i, cy + j, deep ? (q.r > 2.4 && (j & 1) === 0 && hash2(i + q.s, 3) < 0.7 ? '#d2c3a0' : '#2c0304') : d < q.r * 0.8 ? '#8e1413' : '#560808'); }
       const n = Math.min(q.run, Math.max(0, (G ? G.time - q.t0 : 9) * 5)); for (let k = 1; k <= n; k++) px(cx + (q.s & 1 ? 0 : -1), cy + R - 1 + k, k > n - 1 ? '#9c1a18' : '#6a0c0c'); }
   },
@@ -24613,7 +24618,7 @@ const Grit38 = {
 // ---------------- hits ----------------
 { const _de = damageEnemy; damageEnemy = function (e, dmg, o = {}) {
   if (!G || !e || e.dead || e.boss || e.bot || o.hx === undefined) return _de(e, dmg, o); const h0 = e.hp, bul = o.kind === 'bullet', mel = o.melee || o.kind === 'melee';
-  if ((bul || mel) && Grit38.gore() && !(e.frozen > 0)) Grit38.wound(e, o.hx, o.hy, mel ? 2.6 : clamp(1 + dmg / 32, 1.2, 3.2)); // before the hit, so the body keeps the last one too
+  if ((bul || mel) && Grit38.gore() && !(e.frozen > 0)) { if (mel && typeof Melee39 !== 'undefined') Melee39.mark(e, o); else Grit38.wound(e, o.hx, o.hy, mel ? 2.6 : clamp(1 + dmg / 32, 1.2, 3.2)); } // before the hit, so the body keeps the last one too
   const r = _de(e, dmg, o), hit = h0 - e.hp; if (!(hit > 0) || !(bul || mel) || !['player', 'turret', 'sentry', 'vehicle'].includes(o.src)) return r;
   const f = hit / Math.max(1, e.maxHp), pl = G.player, mine = o.src === 'player' && bul; if (mine && f > 0.3) Grit38.snd('thud38', 0.4);
   if (Grit38.gore() && !(e.frozen > 0)) { // out the far side, along the shot
@@ -24629,7 +24634,7 @@ const Grit38 = {
   const n = this.gibs.length, r = _t.apply(this, arguments); if (!r) return r; const x = c.x + c.w / 2;
   if (headOnly) { for (const k of ['skull', 'brain', 'eye', 'meat2']) if (k !== 'eye' || Math.random() < 0.6) Grit38.chunk(k, x, c.y + 3, dir, force * 0.7); Grit38.snd('bone38', 0.9); return r; }
   const G5 = this.gibs.slice(-5); for (const k of ['ribs', 'gut', 'bone', 'bone2', 'meat', 'meat', 'meat2']) if (k === 'ribs' || Math.random() < 0.75) Grit38.chunk(k, x, c.y + c.h * 0.45, dir, force * 0.8);
-  if (n >= 0 && G5.length === 5 && Math.random() < 0.6) { G5[1].rope = G5[3]; G5[1].ropeL = 34 + Math.random() * 16; } // guts still hold the two halves together
+  if (this.SPLIT.length === 5 && G5.length === 5 && Math.random() < 0.6) { G5[1].rope = G5[3]; G5[1].ropeL = 34 + Math.random() * 16; } // guts still hold the two halves together
   Grit38.pool(x, c.y + c.h, rand(16, 26)); Grit38.snd('bone38', 0.8); return r;
 }; }
 { const _g = F20.gibStep; F20.gibStep = function (dt) {
@@ -24683,6 +24688,134 @@ window.addEventListener('mousedown', e => { if (e.button === 0 && typeof Zone !=
   return r;
 }; }
 { const _d = Zone.drawZ; Zone.drawZ = function (c, z, X, Y) { const r = _d.apply(this, arguments); if (z.w38 && z.hp > 0 && Grit38.gore()) { const a = z.ang; for (let i = 0; i < z.w38; i++) { const u = [-2, 1, -3, 0, -1][i], v = [-3, 2, 1, -1, 3][i]; c.fillStyle = i % 2 ? '#8e1413' : '#4a0606'; c.fillRect(Math.round(X + Math.cos(a) * u - Math.sin(a) * v), Math.round(Y + Math.sin(a) * u + Math.cos(a) * v), 2, 2); } } return r; }; }
+// the gore switch turns off every drop, not only stains and chunks
+{ const _s = Particles.spawn; Particles.spawn = function (x, y, vx, vy, life, size, color, type) { if ((type === 'blood' || type === 'gib') && G && !Env8.gore()) return; return _s.apply(this, arguments); }; }
+
+</script>
+<script>/* ib:js/melee39.js */
+// =====================================================================================
+// 39.0 COLD STEEL: every melee weapon hits, sounds and kills its own way
+//   Blades slice (long cuts, heads off, bodies cut in two), axes split, hammers and fists crush,
+//   knives and spears go in and come out red, the chainsaw holds a zombie and grinds through it.
+//   Swings alternate, freeze on the bite, throw blood off the blade, and spark on walls.
+//   Looks, sounds and feel only: damage, speed and reach are unchanged.
+// =====================================================================================
+const Melee39 = {
+  // how: kind of hit · bite: swing time (0-1) where it lands · stop: freeze · cam: camera kick · snd / sw: hit and swing sounds
+  P: {
+    knife: { how: 'stab', bite: 0.36, stop: 0.03, cam: 1.5, snd: 'stab39', sw: 'light39' }, machete: { how: 'cut', bite: 0.3, stop: 0.05, cam: 3, snd: 'cut39', sw: 'light39', alt: 1 },
+    katana: { how: 'cut', bite: 0.22, stop: 0.045, cam: 2.5, snd: 'cut39', sw: 'light39', alt: 1, clean: 1 }, scythe: { how: 'cut', bite: 0.3, stop: 0.06, cam: 4, snd: 'cut39', sw: 'heavy39', alt: 1, clean: 1 },
+    axe: { how: 'chop', bite: 0.38, stop: 0.075, cam: 5, snd: 'chop39', sw: 'heavy39' }, sledge: { how: 'crush', bite: 0.5, stop: 0.1, cam: 8, snd: 'crush39', sw: 'heavy39' },
+    gauntlets: { how: 'crush', bite: 0.36, stop: 0.065, cam: 5, snd: 'crush39', sw: 'light39' }, spear: { how: 'stab', bite: 0.36, stop: 0.055, cam: 3.5, snd: 'stab39', sw: 'light39' }, chainsaw: { how: 'saw', bite: 0, stop: 0, cam: 1, snd: 'saw39' },
+  },
+  WAIST: [[0, 0.5, 0.5, 0], [0.5, 1, 0.25, 0], [0.5, 1, 0.75, 1]], HALVES: [[0.001, 1, 0.25, 0], [0.001, 1, 0.75, 1]],
+  cur: null, kill: null, mute: false,
+  has: n => !!(F20.raw[n] && F20.L && F20.raw[n].length >= F20.L[n][0]),
+  // ---- the mark a hit leaves on the body
+  mark(e, o) {
+    const c = this.cur, how = c ? c.p.how : 'cut', x = o.hx, y = o.hy + rand(-2, e.h * 0.25);
+    if (how === 'stab') return Grit38.wound(e, x, y, 1.7); if (how === 'crush') { Grit38.wound(e, x, y, 2.9); return Grit38.wound(e, x, y + 4, 2); } if (how === 'saw') return Grit38.wound(e, x, y, 1.6);
+    Grit38.wound(e, x, y, 1.2); if (e.boss || e.bot || !e.w38 || !Grit38.gore()) return; if (e.w38.length >= 8) e.w38.shift();
+    e.w38.push({ dx: 0, dy: clamp(Math.round(e.y + e.h - y), 5, e.h - 3), r: 1, cut: how === 'chop' ? 1.5 : c && c.flip ? -0.55 : 0.55, len: Math.max(3, Math.round(e.w * 0.42)), s: Math.random() * 999 | 0, t0: G.time, run: 4 + Math.random() * 5 });
+  },
+  // ---- blood thrown along the path of the weapon
+  fling(pl, c) {
+    if (!Grit38.gore()) return; const M = c.M, f = pl.facing, how = c.p.how, g = G; const at = () => [pl.x + pl.w / 2, pl.y + Math.min(8, pl.h * 0.4)];
+    if (how === 'stab') { g.timers.push({ t: 0.07, fn: () => { const [x, y] = at(); for (let i = 0; i < 8; i++) Particles.spawn(x + f * M.range * 0.8, y + rand(-1, 2), -f * rand(20, 130), rand(-90, 10), rand(0.4, 0.8), 1, i % 3 ? '#8a1010' : '#b81e1c', 'blood'); } }); return; }
+    if (how === 'crush') { const [x, y] = at(); for (let i = 0; i < 14; i++) { const a = rand(-2.6, 0.5); Particles.spawn(x + f * M.range * 0.75, y + 2, Math.cos(a) * rand(60, 230) * (Math.random() < 0.7 ? f : -f), Math.sin(a) * rand(60, 220), rand(0.5, 0.9), i % 4 ? 1 : 2, i % 3 ? '#7a0c0c' : '#a81a18', 'blood'); } for (let i = 0; i < 3; i++) Particles.spawn(x + f * M.range * 0.75, y, f * rand(40, 190), -rand(80, 200), 1, 1, '#e6dcc0', 'gib'); return; }
+    const s = c.flip ? -1 : 1; for (let i = 0; i < 7; i++) g.timers.push({ t: 0.012 * i, fn: () => { const [x, y] = at(), a = (-0.7 + i * 0.33) * s, r = 8 + M.len, v = rand(120, 240); for (let k = 0; k < 2; k++) Particles.spawn(x + f * Math.cos(a) * r, y + Math.sin(a) * r, f * (Math.cos(a) * v * 0.7 - Math.sin(a) * s * v * 0.5), Math.sin(a) * v * 0.4 + Math.cos(a) * s * v * 0.6, rand(0.4, 0.9), 1, k ? '#6a0a0a' : '#a81614', 'blood'); } });
+  },
+  // ---- steel on concrete
+  clang(pl, c) {
+    if (G.time < (pl.clang39 || 0)) return; const f = pl.facing, cx = pl.x + pl.w / 2, y = pl.y + pl.h * 0.4; let hit = 0; for (let d = 6; d <= c.M.range; d += 3) if (solidAt(cx + f * d, y)) { hit = d; break; } if (!hit) return;
+    pl.clang39 = G.time + 0.1; const x = cx + f * hit, soft = c.p.how === 'crush'; Audio.play(this.has('clang39') ? (soft ? 'thud38' : 'clang39') : 'armor', 0.5); G.shake(soft ? 3 : 1.5); Particles.burst(x - f * 2, y, soft ? 4 : 9, 170, soft ? '#8a8272' : '#ffd070', soft ? 'debris' : 'spark', 0.3, 1);
+    const L = G.lv.lctx; if (L) { L.fillStyle = 'rgba(14,12,10,0.7)'; for (let i = -3; i <= 3; i++) L.fillRect(Math.round(x) + (f > 0 ? 0 : -1) + (i & 1 ? f : 0), Math.round(y) + i, 1, 1); }
+  },
+  crack(x, gy) { const L = G.lv && G.lv.lctx; if (!L || !Grit38.floor(x, gy)) return; L.fillStyle = 'rgba(12,10,9,0.75)'; for (const s of [-1, 1]) { let d = 0; for (let i = 0; i < 13; i++) { if (Math.random() < 0.35) d = Math.min(4, d + 1); if (!solidAt(x + s * i, gy + d + 1)) break; L.fillRect(Math.round(x + s * i), Math.round(gy) + d, 1, 1); } } },
+};
+
+{ const _l = F20.list; F20.list = function () {
+  const L = _l.call(this), S = Snd91, n = (len, f, q, m, d) => S.amp(S.filt(S.nz(len), f, q, m), S.ex(d)), done = (d, k = 1.8) => S.norm(S.sat(d, k));
+  const swoosh = (len, lo, hi) => S.norm(S.amp(S.filt(S.nz(len), t => lo + (hi - lo) * Math.sin(Math.min(1, t / len) * Math.PI), 1.6, 'bp'), t => Math.pow(Math.sin(Math.min(1, t / len) * Math.PI), 1.7)));
+  L.light39 = [3, 0.34, 0.05, i => swoosh(0.15, 700, 3300 + i * 350)]; L.heavy39 = [3, 0.5, 0.08, i => swoosh(0.3, 170, 1000 + i * 130)];
+  L.cut39 = [4, 0.8, 0.03, i => { const d = S.mk(0.3); S.add(d, n(0.07, 5200 - i * 450, 1.1, 'bp', 50), 0, 1.1); S.add(d, n(0.26, t => 2500 * Math.exp(-t * 17) + 260, 1.8, 'bp', 17), 0.012, 1.4); S.add(d, S.sweep(0.1, 210, 70, 36, S.ex(30)), 0.008, 0.7); return done(d); }];
+  L.stab39 = [4, 0.75, 0.03, i => { const d = S.mk(0.28); S.add(d, n(0.05, 1500 + i * 200, 1, 'lp', 80), 0, 1.5); S.add(d, S.sweep(0.1, 170 + i * 12, 62, 40, S.ex(32)), 0, 1); S.add(d, S.amp(S.filt(S.nz(0.13), t => 500 + t * 9000, 2.4, 'bp'), S.ex(20)), 0.075, 0.6); return done(d); }];
+  L.chop39 = [3, 0.95, 0.04, i => { const d = S.mk(0.4); S.add(d, S.sweep(0.2, 200 - i * 14, 46, 28, S.ex(18)), 0, 1.4); S.add(d, n(0.05, 2700, 0.9, 'lp', 70), 0, 1.5); for (let k = 0; k < 6; k++) S.add(d, n(0.02, 1300 + S.rnd() * 2000, 4, 'bp', 220), 0.008 + S.rnd() * 0.07, 1.3); S.add(d, n(0.3, t => 1300 * Math.exp(-t * 15) + 190, 1.8, 'bp', 14), 0.03, 0.9); return done(d, 2.2); }];
+  L.crush39 = [3, 1, 0.04, i => { const d = S.mk(0.5); S.add(d, S.sweep(0.36, 135 - i * 10, 30, 18, S.ex(10)), 0, 1.9); S.add(d, n(0.09, 900, 0.8, 'lp', 40), 0, 1.4); for (let k = 0; k < 13; k++) S.add(d, n(0.022, 700 + S.rnd() * 2300, 3.5, 'bp', 190), S.rnd() * S.rnd() * 0.16, 1.2); S.add(d, n(0.36, 420, 1.3, 'lp', 11), 0.03, 0.7); return done(d, 2.5); }];
+  L.saw39 = [4, 0.6, 0.065, i => { const d = S.mk(0.16); S.add(d, S.amp(S.filt(S.nz(0.16), 1500 + i * 330, 1.6, 'bp'), t => (0.45 + 0.55 * Math.sin(t * 6.28 * 92)) * Math.exp(-t * 11)), 0, 1.5); S.add(d, n(0.12, 420, 1.4, 'lp', 20), 0, 1); return done(d, 2.4); }];
+  L.clang39 = [3, 0.42, 0.08, i => { const d = S.mk(0.5); for (const [f, a, k] of [[1870, 1, 11], [2930, 0.7, 15], [4410, 0.45, 23]]) S.add(d, S.mk(0.45, t => Math.sin(t * 6.283 * f * (1 + i * 0.05)) * a * Math.exp(-t * k)), 0, 0.6); S.add(d, n(0.03, 3800, 1, 'bp', 110), 0, 1.3); return done(d, 1.4); }];
+  return L;
+}; }
+{ const _p = Audio.play; Audio.play = function (n) { if (Melee39.mute && (n === 'slash' || n === 'swing')) { this._pan = 0; this._dist = 1; return; } return _p.apply(this, arguments); }; }
+
+// ---------------- the swing ----------------
+{ const _m = Player.prototype.doMelee; Player.prototype.doMelee = function (M) {
+  const id = this.melee, p = Melee39.P[id]; if (!p || !G) return _m.apply(this, arguments); const g = G, f = this.facing, cx = this.x + this.w / 2, saw = p.how === 'saw';
+  this.n39 = g.time - (this.at39 || -9) < 0.9 ? (this.n39 || 0) + 1 : 0; this.at39 = g.time; const flip = !!p.alt && this.n39 % 2 === 1; this.flip39 = flip; const c = { id, p, M, pl: this, flip, hits: 0, kills: 0 };
+  // a small step toward a zombie that is just out of reach
+  if (!saw && this.onGround && !this.sprinting) { const near = g.enemies.some(e => !e.dead && !e.burrowed && Math.abs(e.y + e.h - this.y - this.h) < 20 && (d => d > M.range - 4 && d < M.range + 24)((e.x + e.w / 2 - cx) * f)); if (near) this.vx = f * Math.max(150, Math.abs(this.vx)); }
+  const ready = Melee39.has(p.snd) && (saw || Melee39.has(p.sw)); Melee39.cur = c; Melee39.mute = ready; let r; try { r = _m.apply(this, arguments); } finally { Melee39.cur = null; Melee39.mute = false; }
+  if (ready && !saw) Audio.play(p.sw, 1); if (!c.hits) { Melee39.clang(this, c); if (id === 'sledge' && this.onGround) Melee39.crack(cx + f * 16, Math.round(this.y + this.h)); return r; }
+  if (ready) Audio.play(p.snd, c.kills ? 1 : 0.8); this.gore39 = Math.min(1, (this.gore39 || 0) + (saw ? 0.06 : 0.3));
+  if (saw) { g.shake(1.8); g.camKick(rand(-1.2, 1.2), rand(-0.8, 0.8)); if (Grit38.gore()) { for (let i = 0; i < 5; i++) Particles.spawn(cx + f * rand(14, 24), this.y + 9 + rand(-2, 3), -f * rand(20, 190), -rand(60, 260), rand(0.5, 1), i ? 1 : 2, i % 3 ? '#7a0c0c' : '#b01c1a', 'blood'); this.blood25 = Math.min(1, (this.blood25 || 0) + 0.008); } return r; }
+  this.meleeT = Math.min(this.meleeT, 1 - p.bite); // hold the frame where the weapon is in the body
+  g.hitstop(Math.min(g.pvp ? 0.03 : 0.13, p.stop + (c.kills ? 0.02 : 0) + Math.min(0.02, (c.hits - 1) * 0.007))); g.shake(p.cam * 0.8 + (c.kills ? 1.2 : 0)); g.camKick(f * p.cam, (p.how === 'stab' ? 0 : flip ? -0.5 : 0.6) * p.cam); Melee39.fling(this, c); if (id === 'sledge' && this.onGround) Melee39.crack(cx + f * 16, Math.round(this.y + this.h));
+  return r;
+}; }
+
+// ---------------- hits and kills ----------------
+{ const _de = damageEnemy; damageEnemy = function (e, dmg, o = {}) {
+  const c = Melee39.cur; if (!c || !o.melee || !e || e.dead) return _de(e, dmg, o); c.hits++; const r = _de(e, dmg, o); if (e.dead) { c.kills++; return r; } if (e.boss || e.bot) return r;
+  if (c.p.how === 'saw') { if (e.type !== 'brute') { e.vx *= 0.25; e.staggerT = Math.max(e.staggerT || 0, 0.12); } e.flinch = 0.08; } else e.flinch = Math.max(e.flinch || 0, 0.12); return r;
+}; }
+{ const _t = F20.tear; F20.tear = function (c, dir, force, headOnly) {
+  const s = Melee39.kill; if (!s || headOnly) return _t.apply(this, arguments); const old = this.SPLIT; if (s === 'waist') this.SPLIT = Melee39.WAIST; else if (s === 'halves') this.SPLIT = Melee39.HALVES; try { return _t.call(this, c, dir, s === 'pulp' ? force * 1.35 : force * 0.75, false); } finally { this.SPLIT = old; }
+}; }
+{ const _ke = killEnemy; killEnemy = function (e, o = {}) {
+  const c = Melee39.cur; if (!c || !o.melee || !G || !e || e.dead || e.boss || e.bot || e.nest) return _ke(e, o);
+  const g = G, how = c.p.how, last = g.corpses[g.corpses.length - 1], ground = e.onGround, ice = e.frozen > 0, crawl = e.type === 'crawler', dir = o.dir || c.pl.facing;
+  Melee39.kill = how === 'cut' || how === 'saw' ? 'waist' : how === 'chop' ? 'halves' : how === 'crush' ? 'pulp' : null; try { _ke(e, o); } finally { const s = Melee39.kill; Melee39.kill = null; if (e.dead && !ice && Grit38.gore()) try { after(s); } catch (er) { console.warn('melee39', er); } }
+  function after(style) {
+    const b = g.corpses[g.corpses.length - 1]; if (!b || b === last || b.type !== e.type) return; const roll = Math.random(); // still in one piece
+    const off = () => { if (crawl || b.headless || !F20.tear({ ...b, headless: false }, dir, how === 'crush' ? 260 : 130, true)) return false; b.headless = true; b.pump38 = 1.7; if (ground && how !== 'crush') { b.stand38 = rand(0.35, 0.75); b.x = e.x; b.y = e.y; b.vx = b.vy = 0; b.rot = 0; } return true; };
+    const apart = () => { Melee39.kill = style; let t; try { t = F20.tear(b, dir, 150); } finally { Melee39.kill = null; } if (t) g.corpses.splice(g.corpses.indexOf(b), 1); };
+    if (how === 'cut') { if (roll < 0.5) off(); else if (roll < (c.p.clean ? 1 : 0.8)) apart(); } else if (how === 'chop') { if (roll < 0.3) off(); else apart(); } else if (how === 'crush') { if (c.id === 'sledge' && roll < 0.5) apart(); else off(); } else if (how === 'saw') apart();
+    else if (!crawl) { b.pump38 = 1.3; if (ground && roll < 0.6) { b.stand38 = rand(0.25, 0.5); b.x = e.x; b.y = e.y; b.vx = b.vy = 0; b.rot = 0; } }
+  }
+}; }
+
+// ---------------- drawing: back-hand swings and a weapon that stays bloody ----------------
+{ const _d = Player.prototype.draw; Player.prototype.draw = function (ctx, cx, cy) { Melee39.who = this; Melee39.sm = null; try { return _d.apply(this, arguments); } finally { Melee39.who = null; if (Melee39.sm && !this.dead && !this.vehicle) Melee39.slash(ctx, this, Melee39.sm, cx, cy); } }; }
+// the slash: a thin bright crescent, wide at the blade and tapering off behind it
+Melee39.slash = function (ctx, pl, q, cx, cy) {
+  const spr = Arms8.meleeSprite(pl.meleeId, false, 0); if (spr) q.r1 = Math.max(q.r1, q.r0 - 3 + spr.c.width - spr.hx + 1); // reach past the tip of the blade
+  const X = pl.x + pl.w / 2 - cx, Y = pl.y + Math.min(8, pl.h * 0.4) - cy, f = pl.facing < 0 ? -1 : 1, s = pl.flip39 && (this.P[pl.meleeId] || {}).alt ? -1 : 1, red = Grit38.gore() ? pl.gore39 || 0 : 0, seen = new Set(), span = Math.max(0.01, q.a - q.from), n = Math.ceil(span * q.r1 * 1.3);
+  for (let i = n; i >= 0; i--) { const k = i / n, a = q.from + span * k, inner = q.r1 - (q.r1 - q.r0) * 0.75 * k - 0.8; for (let r = q.r1; r >= inner; r -= 0.7) { const x = Math.round(X + f * Math.cos(a) * r), y = Math.round(Y + s * Math.sin(a) * r), id = x * 4096 + y; if (seen.has(id)) continue; seen.add(id); const edge = r > q.r1 - 1.3; ctx.globalAlpha = Math.min(1, q.k * (0.15 + 0.95 * k) * (edge ? 1 : 0.6)); ctx.fillStyle = edge ? '#ffffff' : hash2(i, r * 3 | 0) < red * 0.6 ? '#c0302a' : '#dfe9f0'; ctx.fillRect(x, y, 1, 1); } }
+  ctx.globalAlpha = 1;
+};
+{ const _a = Art.melee29; Art.melee29 = function (ctx, P, p, shX, shY) {
+  const w = Melee39.who, q = Melee39.P[p.meleeId]; if (!w || !w.flip39 || !q || !q.alt || w.meleeId !== p.meleeId) return _a.apply(this, arguments);
+  const y = P.oy + shY; ctx.save(); ctx.translate(0, 2 * y); ctx.scale(1, -1); try { return _a.apply(this, arguments); } finally { ctx.restore(); }
+}; }
+{ const _w = Arms8.drawMelee; Arms8.drawMelee = function (ctx, id, sx, sy, ang, f, white) {
+  const r = _w.apply(this, arguments), w = Melee39.who, g = w && w.gore39 || 0; if (!r || white || g < 0.05 || !Grit38.gore() || !MELEE[id]) return r; const s = this.meleeSprite(id, false, 0), m = s && Grit38.mask(s.c); if (!m || m === 1) return r;
+  ctx.save(); ctx.translate(Math.round(sx), Math.round(sy)); if (f > 0) ctx.rotate(ang); else { ctx.rotate(Math.PI - ang); ctx.scale(1, -1); }
+  const W0 = s.c.width, x0 = Math.round(s.hx + 3); for (let y = 0; y < s.c.height; y++) for (let x = x0; x < W0; x++) if (m[(y * W0 + x) * 4 + 3] > 128 && hash2(x + 3, y + 11) < g * (0.25 + 0.6 * (x - x0) / Math.max(1, W0 - x0))) { ctx.fillStyle = hash2(y, x) < 0.3 ? '#b01c1a' : '#6e0b0b'; ctx.fillRect(x - s.hx, y - s.hy, 1, 1); }
+  ctx.restore(); return r;
+}; }
+{ const _u = Player.prototype.update; Player.prototype.update = function (dt) { if (this.gore39 > 0) this.gore39 = Math.max(0, this.gore39 - dt * 0.025); return _u.apply(this, arguments); }; }
+
+// ---------------- Quarantine Zone ----------------
+{ const Z = { knife: ['stab39', 0.03], hammer: ['crush39', 0.05], bat: ['crush39', 0.06], axe: ['chop39', 0.07] };
+  const _s = Zone.step; Zone.step = function (dt) { if (this.stop39 > 0) { this.stop39 -= dt; return; } return _s.apply(this, arguments); };
+  const _w = Zone.swing; Zone.swing = function (s) {
+    const q = s && Z[s.k], ready = q && Melee39.has(q[0]), t = {}; this.sw39 = t; Melee39.mute = !!ready; let r; try { r = _w.apply(this, arguments); } finally { Melee39.mute = false; this.sw39 = null; } if (ready) Audio.play(s.k === 'knife' ? 'light39' : 'heavy39', 0.6);
+    if (!t.n) return r; if (ready) Audio.play(q[0], 0.8); this.stop39 = q ? q[1] : 0.03; this.shake = Math.min(7, this.shake + (q ? q[1] * 60 : 1)); if (!Grit38.gore()) return r;
+    const x = this.gx, pl = this.pl, blunt = s && (s.k === 'bat' || s.k === 'hammer'); for (let i = 0; i < 16; i++) { const a = pl.aim + (blunt ? rand(-1.4, 1.4) : -0.9 + i * 0.12), d = rand(16, blunt ? 34 : 26), X = pl.x + Math.cos(a) * d, Y = pl.y + Math.sin(a) * d; if (this.solidAt(X, Y)) continue; x.fillStyle = blunt && i % 5 === 0 ? '#d8ccb0' : i % 3 ? '#5a0808' : '#8e1413'; x.fillRect(Math.round(X), Math.round(Y), 1 + (i & 1), 1); }
+    return r;
+  };
+  const _h = Zone.hitZ; Zone.hitZ = function () { if (this.sw39) this.sw39.n = (this.sw39.n || 0) + 1; return _h.apply(this, arguments); };
+}
 
 </script>
 <script>/* ib:js/sted.js */
