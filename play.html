@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- Deadline-Operation-1801 v43.3 - single-file build 2026-12-21 -->
-<meta name="ironbolt-build" content="537e41f0e21912697c054803a0db46042b55fc86bd5505ae690b67655a62da1d">
+<!-- Deadline-Operation-1801 v44.0 - single-file build 2026-12-21 -->
+<meta name="ironbolt-build" content="aace910c17570529ef7c66b9da219e4089b922071245c4b931bf6f78354084ef">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadline: Operation 1801</title>
@@ -7178,7 +7178,7 @@ UI.toggleMut = function (k) { const a = this.modeCfg.mutators = this.modeCfg.mut
 // POLISH: What's New newsletter, smoother camera & movement, sharper scaling,
 // lighting / shadows / vignette / color grading, and a few secrets.
 // =====================================================================================
-const GAME_VERSION = '43.3';
+const GAME_VERSION = '44.0';
 
 // ---------------- WHAT'S NEW (newsletter) ----------------
 const NEWS = [
@@ -16557,6 +16557,7 @@ NEWS.unshift({ v: '42.1', date: 'December 2026', title: 'The dead stay put', tag
 NEWS.unshift({ v: '43.0', date: 'December 2026', title: 'Live Rounds', tag: 'LATEST', items: [['🔫', 'Recorded guns', 'Pistols, SMGs, rifles, machine guns, shotguns, snipers and explosions have new recorded sounds, with the old bass still underneath. Made with ElevenLabs.'], ['🔁', 'Classic guns are still here', 'Settings > Gun Sounds switches between Recorded and Classic any time, and plays a sample when you click it.']] });
 NEWS.unshift({ v: '43.1', date: 'December 2026', title: 'Let it ring', tag: 'LATEST', items: [['🎯', 'New sniper and shotgun shots', 'Both were recorded again: a sharp crack, a deep boom and a real echo.'], ['🔫', 'Guns ring out', 'Every gun and explosion now fades away naturally instead of stopping short.']] });
 NEWS.unshift({ v: '43.3', date: 'December 2026', title: 'Guns put back', tag: 'LATEST', items: [['🔫', 'Gun sounds from 43.1', 'The sharper guns from 43.2 sounded worse, so the fuller ones that ring out are back.']] });
+NEWS.unshift({ v: '44.0', date: 'December 2026', title: 'Bosses come apart', tag: 'LATEST', items: [['🦾', 'Break the boss', 'Every boss has three parts with their own health. Aim for one, break it off, and the boss is stunned.'], ['🚫', 'Parts matter', 'A boss that loses a part loses or weakens the attack that used it. Shoot off the gun arm and Colonel Rot cannot shoot.'], ['🔪', 'Boss finishers', 'A beaten boss drops to its knees. Get close and melee it for a finisher made for that boss.'], ['🩸', 'It shows', 'Bosses are torn open more and more as the fight goes on.'], ['📚', 'Study Edition', 'Right answers crack boss parts and stun the boss. On a streak they break one off.']] });
 NEWS.forEach((n, i) => { if (i > 0 && n.tag === 'LATEST') n.tag = ''; });
 
 </script>
@@ -18086,7 +18087,7 @@ const Studio = (() => {
     if (o.spit) { put(mx + 1, my + 1, '#b8ff40', 1); put(mx + 1, my + 2, '#8fd030', 1); }
     if (type === 'spitter' && !o.spit && (o.ph % 2) < 1) put(mx, my + open, '#9cd34a', 1);
     if (S.deco) S.deco(put, P, o, at, H, toneAt);
-    if (S.claws) for (const A of P.arms) { const d = dirA(A.a); const tip = add(A.h, mul(d, (S.fist || S.ar) + 1.2)); put(tip[0], tip[1], '#e8e0c8', 1); put(tip[0] - d[1], tip[1] + d[0] * 0.9 + 0.6, '#cfc6aa', 1); }
+    if (S.claws) for (const A of P.arms) { if (cut.includes(A === P.arms[0] ? "a" : "b")) continue; const d = dirA(A.a); const tip = add(A.h, mul(d, (S.fist || S.ar) + 1.2)); put(tip[0], tip[1], '#e8e0c8', 1); put(tip[0] - d[1], tip[1] + d[0] * 0.9 + 0.6, '#cfc6aa', 1); }
     if (type === 'exploder' && o.pulse) { const m = add(P.hip, mul(P.up, S.torso * 0.5)); put(m[0] + 1.5, m[1] + 1, '#f4ffb0'); }
   }
   function buildCrawler(S, o, mats, cap, ell, box, parts, look, seed) {
@@ -19486,26 +19487,27 @@ const Extract11 = (() => {
 // =====================================================================================
 const Bosses11 = (() => {
   if (typeof Studio === 'undefined' || typeof BOSSES === 'undefined') return null;
+  const gone = (o, id) => !!o.off && (',' + o.off + ',').includes(',' + id + ','); // parts broken off in the fight (js/boss44.js)
   const K = Studio.kit, { add, mul, dirA, hash } = K, PI = Math.PI, TAU = PI * 2;
   const cap = (...a) => K.cap(...a), ell = (...a) => K.ell(...a), box = (...a) => K.box(...a), tri = (...a) => K.tri(...a);
   // ---------------- man-shaped bosses: recipes for the zombie skeleton ----------------
   const H = {
     behemoth: { h: 58, pal: { skin: '#6b7d58', cloth: '#6b7d58', pants: '#3a3a30' }, mats: { __grain: 2 }, rage: { skin: '#8a5a4a' }, leg: 19, torso: 23, tw: 12.5, head: 5.6, hunch: 0.62, ua: 12.5, fa: 12, lr: 5.2, ar: 4.4, fist: 6.0, stride: 6, lift: 2.4, gait: 'stomp', top: 'none', hair: 'bald', looks: 1, cw: 150, ch: 100, eyeR: 2, eye: '#ffea30', noRibs: 1,
-      extra(layer, P, k, o) { if (layer !== 'body') return; for (let i = 0; i < 5; i++) { const b0 = add(P.hip, mul(P.up, 23 * (0.3 + i * 0.17))); const back = add(b0, [-12 * Math.cos(P.lean) * 0.92, -12 * Math.sin(P.lean) * 0.92]); box(add(back, [-1.5, -1.5]), 3.2, 2.2, P.lean - 0.6, 'metal', 3, { keep: 1, bias: 0.2 }); } },
+      extra(layer, P, k, o) { if (layer !== 'body' || gone(o, 'spikes')) return; for (let i = 0; i < 5; i++) { const b0 = add(P.hip, mul(P.up, 23 * (0.3 + i * 0.17))); const back = add(b0, [-12 * Math.cos(P.lean) * 0.92, -12 * Math.sin(P.lean) * 0.92]); box(add(back, [-1.5, -1.5]), 3.2, 2.2, P.lean - 0.6, 'metal', 3, { keep: 1, bias: 0.2 }); } },
       deco(put, P, o, at) { for (let i = 0; i < 9; i++) { const q = add(P.sh, [-9 + i * 2.2, 3 + i * 2.2]); put(q[0], q[1], i % 2 ? '#8a8a8a' : '#4e4e4e'); } } },
     colossus: { h: 124, pal: { skin: '#5a6a4a', cloth: '#4a3a2a', pants: '#3a3226' }, mats: { __grain: 3 }, rage: { skin: '#8a5a4a' }, leg: 44, torso: 48, tw: 25, head: 10, hunch: 0.34, ua: 29, fa: 27, lr: 11, ar: 9, fist: 11, stride: 10, lift: 4, gait: 'stomp', top: 'brute', hair: 'bald', looks: 1, cw: 250, ch: 176, eyeR: 3, eye: '#ff3020', noRibs: 1,
-      extra(layer, P, k, o) { if (layer !== 'body') return; const c = add(P.hip, mul(P.up, 30)); box(add(c, [-6, 0]), 9, 7, P.lean, 'metal', 3, { bias: 0.15, tx: (u, v) => (Math.abs(Math.abs(u) - 7) < 0.8 && Math.abs(Math.abs(v) - 5) < 0.8) ? { t: 4 } : null }); ell(add(c, [10, 10]), 6, 3.5, P.lean, 'gore', 3, {}); },
+      extra(layer, P, k, o) { if (layer !== 'body') return; const c = add(P.hip, mul(P.up, 30)); if (!gone(o, 'plate')) box(add(c, [-6, 0]), 9, 7, P.lean, 'metal', 3, { bias: 0.15, tx: (u, v) => (Math.abs(Math.abs(u) - 7) < 0.8 && Math.abs(Math.abs(v) - 5) < 0.8) ? { t: 4 } : null }); ell(add(c, [10, 10]), 6, 3.5, P.lean, 'gore', 3, {}); },
       deco(put, P, o) { const c = add(P.hip, mul(P.up, 14)); for (let i = 0; i < 9; i++) { put(c[0] - 2 + i * 2, c[1], '#2a1a14'); if (i % 2 === 0) { put(c[0] - 2 + i * 2, c[1] - 1, '#2a1a14'); put(c[0] - 2 + i * 2, c[1] + 1, '#2a1a14'); } } } },
     specimen: { h: 30, pal: { skin: '#c9c4d6', cloth: '#c9c4d6', pants: '#8a86a0' }, mats: { glow: '#58e6ff', strap: '#3a3a44' }, rage: { glow: '#ff4df0' }, leg: 13, torso: 9.5, tw: 3.2, head: 3, hunch: 0.55, ua: 6.2, fa: 6.2, lr: 1.5, ar: 1.2, stride: 4.5, lift: 3, gait: 'prowl', top: 'none', hair: 'bald', claws: 1, looks: 1, cw: 70, ch: 56, eye: '#58e6ff', rageEye: '#ff4df0', noRibs: 1,
-      extra(layer, P, k, o) { if (layer !== 'body') return; for (let i = 0; i < 3; i++) { const b0 = add(P.hip, mul(P.up, 9.5 * (0.25 + i * 0.28))); const back = add(b0, [-3.4 * Math.cos(P.lean), -3.4 * Math.sin(P.lean)]); cap(back, add(back, [-2.2, -0.8 + i * 0.6]), 0.7, 0.55, 'glow', 3, { keep: 1 }); } const n = add(P.sh, [0.4, 0.3]); cap(add(n, [-2.6, 0]), add(n, [2.2, 0.4]), 0.6, 0.6, 'strap', 3, {}); } },
+      extra(layer, P, k, o) { if (layer !== 'body') return; if (!gone(o, 'spines')) for (let i = 0; i < 3; i++) { const b0 = add(P.hip, mul(P.up, 9.5 * (0.25 + i * 0.28))); const back = add(b0, [-3.4 * Math.cos(P.lean), -3.4 * Math.sin(P.lean)]); cap(back, add(back, [-2.2, -0.8 + i * 0.6]), 0.7, 0.55, 'glow', 3, { keep: 1 }); } const n = add(P.sh, [0.4, 0.3]); cap(add(n, [-2.6, 0]), add(n, [2.2, 0.4]), 0.6, 0.6, 'strap', 3, {}); } },
     colonel: { h: 34, pal: { skin: '#7a8f68', cloth: '#4a5a3a', pants: '#3d4a30' }, mats: { gold: '#c9a23a', vest: '#2f3a24' }, leg: 14, torso: 11.5, tw: 4.6, head: 3.2, hunch: 0.12, ua: 5.8, fa: 5.4, lr: 2.0, ar: 1.7, stride: 3, lift: 1.4, gait: 'shamble', top: 'army', hair: 'short', looks: 1, cw: 76, ch: 62, eye: '#ff3030', holdGun: 1,
-      extra(layer, P, k, o, hc, Hh) { if (layer !== 'body') return; const t = add(hc, [-Hh * 0.15, -Hh * 0.75]); ell(t, Hh * 1.15, Hh * 0.55, -0.1, 'cloth', 5, { bias: 0.1 }); cap(add(t, [-Hh * 0.2, Hh * 0.45]), add(t, [Hh * 1.45, Hh * 0.55]), 0.6, 0.5, 'vest', 5, {}); for (const s of [-1, 1]) ell(add(P.sh, [s * 3.6, 0.2]), 2.2, 1.0, 0, 'gold', 6, { bias: 0.2 }); },
-      deco(put, P, o, at, Hh) { const t = at(-Hh * 0.1, -Hh * 0.85); put(t[0], t[1], '#e8c860'); put(t[0] + 1, t[1], '#c9a23a'); const m = add(P.sh, [1.5, 4]); put(m[0], m[1], '#c83a2a'); put(m[0] + 1, m[1], '#3a6ac8'); put(m[0], m[1] + 1, '#e0c040'); put(m[0] + 1, m[1] + 1, '#e0c040'); } },
+      extra(layer, P, k, o, hc, Hh) { if (layer !== 'body') return; const t = add(hc, [-Hh * 0.15, -Hh * 0.75]); if (!gone(o, 'cap')) { ell(t, Hh * 1.15, Hh * 0.55, -0.1, 'cloth', 5, { bias: 0.1 }); cap(add(t, [-Hh * 0.2, Hh * 0.45]), add(t, [Hh * 1.45, Hh * 0.55]), 0.6, 0.5, 'vest', 5, {}); } for (const s of [-1, 1]) ell(add(P.sh, [s * 3.6, 0.2]), 2.2, 1.0, 0, 'gold', 6, { bias: 0.2 }); },
+      deco(put, P, o, at, Hh) { const t = at(-Hh * 0.1, -Hh * 0.85); if (!gone(o, 'cap')) { put(t[0], t[1], '#e8c860'); put(t[0] + 1, t[1], '#c9a23a'); } const m = add(P.sh, [1.5, 4]); put(m[0], m[1], '#c83a2a'); put(m[0] + 1, m[1], '#3a6ac8'); put(m[0], m[1] + 1, '#e0c040'); put(m[0] + 1, m[1] + 1, '#e0c040'); } },
     necro: { h: 32, pal: { skin: '#cfc6b0', cloth: '#1e2a1e', pants: '#141c14' }, mats: { glow: '#77ff77', wood: '#5a4a30', trim: '#4a8a4a' }, leg: 13, torso: 11, tw: 3.8, head: 3, hunch: 0.08, ua: 6, fa: 5.5, lr: 1.8, ar: 1.4, stride: 2.2, lift: 0.6, gait: 'glide', top: 'gown', hair: 'hood', holdStaff: 1, looks: 1, cw: 72, ch: 62, eye: '#7f7', noRibs: 1,
       extra(layer, P, k, o, hc, Hh) {
         if (layer === 'body') { const w = P.hip; tri([add(w, [-4.2, -1]), add(w, [4.4, -1]), [6.4, 0]], [-0.1, -0.1], 'cloth', 4, {}); tri([add(w, [-4.2, -1]), [-6.2, 0], [6.4, 0]], [-0.1, 0.1], 'cloth', 4, { tx: (u, v) => v < 1.2 ? { m: 'trim', t: 2 } : null }); }
-        if (layer === 'front') { const h = P.arms[0].h; cap([h[0] + 1.2, 0], [h[0] + 1.6, -26], 0.75, 0.7, 'wood', 8, {}); ell([h[0] + 1.6, -27.5], 2.6, 2.4, 0, 'skin', 8, { bias: 0.1 }); } },
-      deco(put, P, o) { const h = P.arms[0].h; put(h[0] + 2.4, -28, o.windup ? '#ffffff' : '#7f7'); put(h[0] + 0.6, -28, '#2a2418'); } },
+        if (layer === 'front' && !gone(o, 'a')) { const h = P.arms[0].h; cap([h[0] + 1.2, 0], [h[0] + 1.6, -26], 0.75, 0.7, 'wood', 8, {}); ell([h[0] + 1.6, -27.5], 2.6, 2.4, 0, 'skin', 8, { bias: 0.1 }); } },
+      deco(put, P, o) { if (gone(o, 'a')) return; const h = P.arms[0].h; put(h[0] + 2.4, -28, o.windup ? '#ffffff' : '#7f7'); put(h[0] + 0.6, -28, '#2a2418'); } },
   };
   // the Colonel holds his gun out; the Necromancer holds his staff upright
   const _pose = Studio.pose;
@@ -19518,35 +19520,35 @@ const Bosses11 = (() => {
       const P0 = [-27, -3], P1 = [-24, -32 - rise], P2 = [5, -36 - rise]; const pt = (s) => [(1 - s) * (1 - s) * P0[0] + 2 * (1 - s) * s * P1[0] + s * s * P2[0], (1 - s) * (1 - s) * P0[1] + 2 * (1 - s) * s * P1[1] + s * s * P2[1]];
       for (let i = 0; i < 4; i++) { const a = pt(0.12 + i * 0.22); cap(add(a, [0, 2]), add(a, [3 + Math.sin(T + i) * 3, 9]), 0.9, 0.4, 'bone', 1, { keep: 1 }); }
       for (let i = 0; i < 8; i++) { const s = i / 7, c = add(pt(s), [Math.sin(T + i) * 1.6, 0]); const r = 8.2 - s * 2.2; ell(c, r * 1.05, r, 0.3 - s * 0.9, 'skin', 2 + i, { tx: (u, v) => u > r * 0.45 ? { m: 'belly' } : Math.abs(v) > r * 0.8 ? { d: -1 } : null }); }
-      const hc = add(P2, [8, -3]); ell(hc, 12.5, 9.5, -0.15, 'skin', 12, { tx: (u, v) => v > 4 ? { m: 'belly' } : null }); ell(add(hc, [-6, -6]), 5, 3, -0.5, 'skin', 12, { bias: 0.25 });
-      const open = o.open ? 6 : 2.2; ell(add(hc, [8.5, 3]), 4.2, open, 0, 'mouth', 13, { keep: 1 });
-      return R(K.parts, 130, 90, 62, 84, o.f, m, (put) => { for (let i = 0; i < 5; i++) { put(hc[0] + 6 + i * 1.4, hc[1] + 3 - open, '#f0e0c0'); if (o.open) put(hc[0] + 6 + i * 1.4, hc[1] + 3 + open - 1, '#f0e0c0'); } for (const [ex, ey] of [[0, -4], [4, -5], [7, -3.5]]) { put(hc[0] + ex, hc[1] + ey, o.windup ? '#ff3020' : '#ffcc00'); put(hc[0] + ex + 1, hc[1] + ey, o.windup ? '#ff7050' : '#fff2a0'); } }); },
+      const hc = add(P2, [8, -3]); ell(hc, 12.5, 9.5, -0.15, 'skin', 12, { tx: (u, v) => v > 4 ? { m: 'belly' } : null }); if (!gone(o, 'plates')) ell(add(hc, [-6, -6]), 5, 3, -0.5, 'skin', 12, { bias: 0.25 });
+      const open = o.open ? 6 : 2.2; const jaw = gone(o, 'jaw'); ell(add(hc, [8.5, 3]), jaw ? 5.4 : 4.2, jaw ? 5.5 : open, 0, 'mouth', 13, { keep: 1 });
+      return R(K.parts, 130, 90, 62, 84, o.f, m, (put) => { if (!jaw) for (let i = 0; i < 5; i++) { put(hc[0] + 6 + i * 1.4, hc[1] + 3 - open, '#f0e0c0'); if (o.open) put(hc[0] + 6 + i * 1.4, hc[1] + 3 + open - 1, '#f0e0c0'); } for (const [ex, ey] of [[0, -4], [4, -5], [7, -3.5]]) { put(hc[0] + ex, hc[1] + ey, o.windup ? '#ff3020' : '#ffcc00'); put(hc[0] + ex + 1, hc[1] + ey, o.windup ? '#ff7050' : '#fff2a0'); } }); },
     brood(b, o) { const sk = o.rage ? '#8a4a6a' : '#6a5a7a'; const m = { skin: sk, leg: '#4a3e58', sac: o.pulse ? '#d8ff6a' : '#8ab03a', bone: '#e8d0b0' }; K.parts = []; const ph = o.ph;
       const leg = (x0, i, g, bias) => { const lp = Math.sin(ph * 2 + i * 2) * 4; const k1 = [x0 + 2, -30 - Math.abs(Math.sin(ph * 2 + i)) * 2], ft = [x0 + 9 + lp, 0]; cap([x0, -18], k1, 1.6, 1.2, 'leg', g, { bias }); cap(k1, ft, 1.2, 0.6, 'leg', g, { bias }); };
-      for (let i = 0; i < 3; i++) leg(-14 + i * 12, i, 1, -0.25);
+      const legs = gone(o, 'legs') ? 2 : 3; for (let i = 0; i < legs; i++) leg(-14 + i * 12, i, 1, -0.25);
       ell([-15, -18], 18, 12.5, 0.08, 'skin', 3, { tx: (u, v) => Math.floor((u + 40) / 5) % 2 && v < 6 ? { d: -1 } : null });
-      for (let i = 0; i < 6; i++) ell([-26 + i * 5, -22 + (i % 2) * 7], 2.2, 2.2, 0, 'sac', 4, { keep: 1, bias: 0.4 });
+      if (!gone(o, 'sacs')) for (let i = 0; i < 6; i++) ell([-26 + i * 5, -22 + (i % 2) * 7], 2.2, 2.2, 0, 'sac', 4, { keep: 1, bias: 0.4 });
       ell([5, -18], 8.5, 7.5, 0, 'skin', 5, {}); ell([18, -19], 7.5, 6.5, 0, 'skin', 6, {});
-      cap([22, -15], [28, -9], 1.1, 0.5, 'bone', 7, { keep: 1 }); cap([22, -18], [30, -17], 1.1, 0.5, 'bone', 7, { keep: 1 });
-      for (let i = 0; i < 3; i++) leg(-10 + i * 12, i + 1.5, 8, 0);
+      if (!gone(o, 'fangs')) { cap([22, -15], [28, -9], 1.1, 0.5, 'bone', 7, { keep: 1 }); cap([22, -18], [30, -17], 1.1, 0.5, 'bone', 7, { keep: 1 }); }
+      for (let i = 0; i < legs; i++) leg(-10 + i * 12, i + 1.5, 8, 0);
       return R(K.parts, 120, 66, 58, 60, o.f, m, (put) => { for (const [ex, ey] of [[20, -22], [23, -21], [21, -19.5]]) put(ex, ey, o.windup ? '#ff2020' : '#ffcc00'); }); },
     sky(b, o) { const bone = o.rage ? '#c08a8a' : '#b8b0a0'; const m = { bone, mem: o.rage ? '#6a1a2a' : '#4a3a4a', mouth: '#300' }; K.parts = []; const fl = o.flap;
       const wing = (g, bias, sh) => { const root = [0, -15], el = [-11 + sh * 0.5, -25 - fl * 10], tip = [-31 + sh, -16 - fl * 19], t1 = [-25 + sh, -8 - fl * 5], t2 = [-9, -10]; tri([root, el, t2], [0, -0.25], 'mem', g, { bias }); tri([el, t1, t2], [0, -0.1], 'mem', g, { bias }); tri([el, tip, t1], [0, -0.25], 'mem', g, { bias, tx: (u, v) => Math.floor(u + v) % 4 === 0 ? { d: -1 } : null }); cap(root, el, 1.4, 1.1, 'bone', g, { bias }); cap(el, tip, 1.1, 0.4, 'bone', g, { bias }); cap(el, t1, 0.6, 0.3, 'bone', g, { bias }); };
       wing(1, -0.3, 6);
-      cap([-10, -14], [-26, -9 + Math.sin(o.tq * TAU / 12) * 3], 1.6, 0.5, 'bone', 3, {}); ell([0, -14], 11.5, 4.6, 0, 'bone', 3, { tx: (u, v) => v > 0.5 && Math.floor(u + 20) % 3 === 0 ? { d: -2 } : null });
+      if (!gone(o, 'tail')) cap([-10, -14], [-26, -9 + Math.sin(o.tq * TAU / 12) * 3], 1.6, 0.5, 'bone', 3, {}); ell([0, -14], 11.5, 4.6, 0, 'bone', 3, { tx: (u, v) => v > 0.5 && Math.floor(u + 20) % 3 === 0 ? { d: -2 } : null });
       cap([-2, -11], [-4, -3], 0.9, 0.6, 'bone', 2, {}); cap([6, -11], [8, -3], 0.9, 0.6, 'bone', 2, {});
-      cap([9, -16], [14, -18.5], 2.0, 1.6, 'bone', 4, {}); ell([16.5, -18.5], 4.8, 3.6, -0.15, 'bone', 4, {}); tri([[19, -17], [25, -16.5], [19, -15]], [0.3, 0.4], 'bone', 4, {});
-      wing(6, 0.05, 0);
+      cap([9, -16], [14, -18.5], 2.0, 1.6, 'bone', 4, {}); ell([16.5, -18.5], 4.8, 3.6, -0.15, 'bone', 4, {}); if (!gone(o, 'beak')) tri([[19, -17], [25, -16.5], [19, -15]], [0.3, 0.4], 'bone', 4, {});
+      if (gone(o, 'wing')) cap([0, -15], [-6, -20], 1.4, 0.6, 'bone', 6, {}); else wing(6, 0.05, 0);
       return R(K.parts, 110, 76, 52, 52, o.f, m, (put) => { put(17.5, -19.5, o.windup ? '#ffffff' : '#ff2020'); put(18.5, -19.5, o.windup ? '#ffe0e0' : '#ff7050'); put(19.5, -16.2, '#300'); }); },
     maw(b, o) { const rust = o.rage ? '#7a3a2a' : '#6a5a46'; const m = { rust, flesh: '#8a4a4a', tread: '#2a2a2a', metal: '#7a7a78', gold: '#d8b02a' }; K.parts = []; const off = o.tq % 4;
       box([0, -5], 24.5, 5.2, 0, 'tread', 2, { tx: (u, v) => Math.floor((u + 40 + off) / 2.5) % 2 ? { d: -1 } : null }); for (let i = 0; i < 4; i++) ell([-17 + i * 11.3, -5], 3.2, 3.2, 0, 'metal', 3, { bias: 0.1 });
-      cap([-18, -33], [-18, -47], 1.9, 1.7, 'metal', 1, {}); cap([-12, -33], [-12, -45], 1.9, 1.7, 'metal', 1, {});
+      if (!gone(o, 'stacks')) { cap([-18, -33], [-18, -47], 1.9, 1.7, 'metal', 1, {}); cap([-12, -33], [-12, -45], 1.9, 1.7, 'metal', 1, {}); }
       box([-2, -22], 20.5, 12.5, 0, 'rust', 4, { tx: (u, v) => Math.abs(v + 9) < 0.7 && Math.floor(u + 30) % 5 === 0 ? { t: 4 } : v > 9 ? { m: 'gold', t: Math.floor((u + 40) / 4) % 2 ? 3 : 1 } : hash(Math.floor(u / 3), Math.floor(v / 3), 4) > 0.8 ? { d: -1 } : null });
       ell([-14, -23], 4.5, 5.5, 0, 'flesh', 5, {}); ell([7, -20], 5.5, 3.5, 0.2, 'flesh', 5, {}); cap([14, -24], [28, -20], 2.2, 2, 'rust', 6, {});
-      ell([16, -38], 8.2, 6.5, 0, 'flesh', 7, {}); box([16, -44], 7.5, 2.2, 0, 'rust', 7, { bias: 0.2 });
+      ell([16, -38], 8.2, 6.5, 0, 'flesh', 7, {}); if (!gone(o, 'plate')) box([16, -44], 7.5, 2.2, 0, 'rust', 7, { bias: 0.2 });
       return R(K.parts, 120, 80, 60, 74, o.f, m, (put) => { put(19, -40, o.windup ? '#ffffff' : '#ff3020'); put(20, -40, o.windup ? '#ffffff' : '#ff3020'); put(19, -39, '#7a0a0a'); for (let i = 0; i < 4; i++) put(15 + i * 2, -34, '#e8dcc0'); }); },
     amalgam(b, o) { const sk = o.stage === 3 ? '#8a2a3a' : o.stage === 2 ? '#7a4a5a' : '#6a6a5a'; const m = { skin: sk, vein: '#4a1a24', mouth: '#2a0505', bone: '#e8dcc0' }; K.parts = []; const T = o.tq * TAU / 12;
-      for (let i = 0; i < 4; i++) { const ba = -2.4 + i * 0.6 + Math.sin(T + i) * 0.3; let p = [-30 + i * 20, -40]; for (let s = 0; s < 6; s++) { const n = [p[0] + Math.cos(ba + s * 0.15) * 7 * (i < 2 ? 1 : -1), p[1] + Math.sin(ba + Math.sin(T * 1.5 + s) * 0.4) * 6]; cap(p, n, 3.2 - s * 0.4, 2.8 - s * 0.4, 'skin', 1, { bias: -0.2, tx: (u) => Math.floor(u) % 3 === 0 ? { d: -1 } : null }); p = n; } }
+      if (!gone(o, 'tent')) for (let i = 0; i < 4; i++) { const ba = -2.4 + i * 0.6 + Math.sin(T + i) * 0.3; let p = [-30 + i * 20, -40]; for (let s = 0; s < 6; s++) { const n = [p[0] + Math.cos(ba + s * 0.15) * 7 * (i < 2 ? 1 : -1), p[1] + Math.sin(ba + Math.sin(T * 1.5 + s) * 0.4) * 6]; cap(p, n, 3.2 - s * 0.4, 2.8 - s * 0.4, 'skin', 1, { bias: -0.2, tx: (u) => Math.floor(u) % 3 === 0 ? { d: -1 } : null }); p = n; } }
       for (let i = 0; i < 8; i++) ell([Math.sin(T + i) * 2, -12 - i * 10.4], 45 - i * 3.6, 10, 0, 'skin', 2 + i, { tx: (u, v) => hash(Math.floor((u + 60) / 4), i, 3) > 0.82 && v < 2 ? { m: 'vein' } : null });
       return R(K.parts, 230, 150, 115, 136, o.f, m, (put) => { for (let i = 0; i < 7; i++) { const ax = -40 + i * 13, ay = -20 - (i * 37 % 60); put(ax + 1, ay + 1, '#3a1a1a'); put(ax + 2, ay + 1, '#d8ff6a'); put(ax + 1, ay + 2, '#a8cf4a'); put(ax + 2, ay + 2, '#3a1a1a'); }
         for (const [mx, my] of [[-34, -26], [14, -46], [-16, -58], [24, -22]]) { for (let k = 0; k < 9; k++) { put(mx + k, my, '#2a0505'); put(mx + k, my + 1, '#2a0505'); } for (let k = 0; k < 4; k++) put(mx + 1 + k * 2, my, '#e8dcc0'); } }); },
@@ -19568,8 +19570,9 @@ const Bosses11 = (() => {
     if (H[ty]) { const q = q12(b.phase || 0, TAU); o = { ph: q * TAU / STEPS, q, f, look: 0, windup, strike: atk, rage, ice, hat: hat && ty !== 'necro', helmet: 0, shield: 0 }; k = [ty, q, f, rage, windup, atk, ice, o.hat].join('|'); }
     else { const t = b.t || 0; const tq = q12(t, ty === 'burrower' ? TAU / 3 : TAU / 2); const flap = ty === 'sky' ? Math.round(Math.sin(t * (b.attack === 'swoop' ? 4 : 11)) * 4) / 4 : 0; const rise = Math.round(b.riseT || 0);
       o = { f, tq, rage, windup, open: windup || b.atkT > 0, ph: q12(b.phase || 0, TAU) * TAU / STEPS, pulse: Math.sin(t * 5) > 0, flap, rise, stage: b.stage || 1 }; k = [ty, f, tq, rage, windup, o.open, o.ph, o.pulse, flap, rise, o.stage].join('|'); }
+    const w44 = typeof Boss44 !== 'undefined'; o.off = b.off44 || ''; o.cut = w44 && b.off44 && Boss44.gore() ? b.off44.split(',').filter(p => p.length === 1).join('') : ''; if (w44) k += Boss44.key(b);
     let fr = cache.get(k); if (fr) return fr; if (cache.size > 900) cache.clear();
-    fr = H[ty] ? Studio.build(ty, o) : C[ty](b, o); cache.set(k, fr); return fr;
+    fr = H[ty] ? Studio.build(ty, o) : C[ty](b, o); if (w44) fr = Boss44.wound(fr, b, f); delete fr.img; cache.set(k, fr); return fr;
   }
   const tints = new WeakMap();
   function tint(fr, col) { let m = tints.get(fr); if (!m) tints.set(fr, m = {}); if (m[col]) return m[col]; const c = document.createElement('canvas'); c.width = fr.c.width; c.height = fr.c.height; const x = c.getContext('2d'); x.drawImage(fr.c, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); return (m[col] = c); }
@@ -19588,10 +19591,10 @@ const Bosses11 = (() => {
     const fr = frame(b); let dx = 0; if (b.flash > 0) dx = -f;
     blit(ctx, fr, Math.round(fx - fr.ax + dx), Math.round(fy - fr.ay), b);
     // live parts on top
-    if (b.type === 'colonel') { let la = b.aim; if (f < 0) la = PI - la; la = Math.atan2(Math.sin(la), Math.cos(la)); la = Math.max(-1.2, Math.min(1.2, la)); ctx.save(); ctx.translate(Math.round(fx + f * 3), Math.round(fy - 22)); ctx.scale(f, 1); ctx.rotate(la); ctx.drawImage(weaponSprite('lmg').c, -6, -7); ctx.restore();
+    if (b.type === 'colonel') { const armed = !gone({ off: b.off44 }, 'a'); let la = b.aim; if (f < 0) la = PI - la; la = Math.atan2(Math.sin(la), Math.cos(la)); la = Math.max(-1.2, Math.min(1.2, la)); if (armed) { ctx.save(); ctx.translate(Math.round(fx + f * 3), Math.round(fy - 22)); ctx.scale(f, 1); ctx.rotate(la); ctx.drawImage(weaponSprite('lmg').c, -6, -7); ctx.restore(); }
       if (b.shieldUp > 0) { ctx.fillStyle = 'rgba(120,200,255,0.25)'; ctx.fillRect(fx + f * 12 - 3, fy - 44, 5, 44); ctx.fillStyle = 'rgba(180,230,255,0.7)'; ctx.fillRect(fx + f * 12 - 3, fy - 44, 5, 2); } }
     if (b.type === 'necro' && b.shieldUp > 0) for (let i = 0; i < 6; i++) { const a = t * 3 + i * 1.05; ctx.fillStyle = '#cfc6b0'; ctx.fillRect(Math.round(fx + Math.cos(a) * 18 - 2), Math.round(fy - 16 + Math.sin(a) * 18 - 2), 4, 4); ctx.fillStyle = '#7f7'; ctx.fillRect(Math.round(fx + Math.cos(a) * 18 - 1), Math.round(fy - 16 + Math.sin(a) * 18 - 1), 1, 1); }
-    if (b.type === 'maw') { const white = b.flash > 0, sx = fx + f * 30, sy = fy - 20, rr = 11; ctx.save(); ctx.translate(Math.round(sx), Math.round(sy)); ctx.rotate(t * (b.attack === 'saw' ? 30 : 8)); ctx.fillStyle = white ? '#fff' : '#9a9a9a'; ctx.beginPath(); ctx.arc(0, 0, rr - 1, 0, 7); ctx.fill(); ctx.fillStyle = white ? '#fff' : '#d8d8d8'; for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; ctx.fillRect(Math.round(Math.cos(a) * rr) - 1, Math.round(Math.sin(a) * rr) - 1, 3, 3); } ctx.fillStyle = '#c8c8c8'; ctx.fillRect(-rr + 2, -1, rr * 2 - 4, 1); ctx.fillStyle = '#444'; ctx.fillRect(-3, -3, 6, 6); ctx.restore(); if (Math.sin(t * 9) > 0) { ctx.fillStyle = 'rgba(160,160,160,0.6)'; ctx.fillRect(Math.round(fx - f * 18 - 1), Math.round(fy - 50), 3, 3); } }
+    if (b.type === 'maw') { const white = b.flash > 0, sx = fx + f * 30, sy = fy - 20, rr = 11, off = { off: b.off44 }; if (!gone(off, 'saw')) { ctx.save(); ctx.translate(Math.round(sx), Math.round(sy)); ctx.rotate(t * (b.attack === 'saw' ? 30 : 8)); ctx.fillStyle = white ? '#fff' : '#9a9a9a'; ctx.beginPath(); ctx.arc(0, 0, rr - 1, 0, 7); ctx.fill(); ctx.fillStyle = white ? '#fff' : '#d8d8d8'; for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; ctx.fillRect(Math.round(Math.cos(a) * rr) - 1, Math.round(Math.sin(a) * rr) - 1, 3, 3); } ctx.fillStyle = '#c8c8c8'; ctx.fillRect(-rr + 2, -1, rr * 2 - 4, 1); ctx.fillStyle = '#444'; ctx.fillRect(-3, -3, 6, 6); ctx.restore(); } if (!gone(off, 'stacks') && Math.sin(t * 9) > 0) { ctx.fillStyle = 'rgba(160,160,160,0.6)'; ctx.fillRect(Math.round(fx - f * 18 - 1), Math.round(fy - 50), 3, 3); } }
     if (b.type === 'amalgam') { const eY = fy - 70; ctx.fillStyle = b.flash > 0 ? '#fff' : '#120808'; ctx.fillRect(Math.round(fx - 13), Math.round(eY - 11), 26, 22); ctx.fillStyle = b.flash > 0 ? '#fff' : '#e8e0d0'; ctx.fillRect(Math.round(fx - 12), Math.round(eY - 10), 24, 20); ctx.fillStyle = '#c8c0b0'; ctx.fillRect(Math.round(fx - 12), Math.round(eY + 6), 24, 4); const pdx = Math.cos(b.aim) * 5 * f, pdy = Math.sin(b.aim) * 4; ctx.fillStyle = b.windup > 0 ? '#ff2020' : '#c01020'; ctx.fillRect(Math.round(fx - 5 + pdx), Math.round(eY - 5 + pdy), 10, 10); ctx.fillStyle = '#000'; ctx.fillRect(Math.round(fx - 2 + pdx), Math.round(eY - 2 + pdy), 4, 4); ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(fx - 4 + pdx), Math.round(eY - 4 + pdy), 2, 2);
       for (const wp of b.weak || []) if (wp.hp > 0) { const X = fx + wp.lx * f, Y = fy + wp.ly, pulse = Math.sin(t * 8 + wp.i) > 0; ctx.fillStyle = '#3a0a0a'; ctx.fillRect(Math.round(X - 5), Math.round(Y - 5), 11, 11); ctx.fillStyle = pulse ? '#ff6a3a' : '#ff9a4a'; ctx.fillRect(Math.round(X - 4), Math.round(Y - 4), 9, 9); ctx.fillStyle = '#ffe0a0'; ctx.fillRect(Math.round(X - 2), Math.round(Y - 2), 5, 5); } }
     if ((b.stunnedBoss > 0 || b.stunned > 0)) for (let i = 0; i < 3; i++) { ctx.fillStyle = '#ffe066'; ctx.fillRect(Math.round(fx + Math.cos(t * 6 + i * 2) * 10 - 1), Math.round(fy - b.h - 8 + Math.sin(t * 6 + i * 2) * 3), 3, 3); }
@@ -24924,6 +24927,213 @@ const Snd43 = {
 { const _s = F20.sample; F20.sample = function (A, n) { const b = Snd43.on() && Snd43.ctx === A.ctx && Snd43.buf[n]; if (!b) return _s.call(this, A, n); b.i = (b.i + 1 + (Math.random() * (b.a.length - 1) | 0)) % b.a.length; Snd43.used++; return b.a[b.i]; }; }
 { const _p = Audio.play; Audio.play = function () { if (this.ctx && this.ctx.state === 'running' && Snd43.ctx !== this.ctx && F20.ready) Snd43.start(this); return _p.apply(this, arguments); }; }
 { const _ss = UI.settingsScreen; UI.settingsScreen = function () { const v = Snd43.on(); return _ss.call(this).replace('<div class="setting saveblock">', `<div class="setting"><label>Gun Sounds<small style="display:block;color:var(--dim);font-size:11px;margin-top:2px">Recorded, or the classic ones. Clicking plays a sample.</small></label><button class="btn small ${v ? 'on' : ''}" onclick="Snd43.flip()">${v ? 'RECORDED' : 'CLASSIC'}</button></div><div class="setting saveblock">`); }; }
+
+</script>
+<script>/* ib:js/boss44.js */
+// =====================================================================================
+// 44.0 BOSSES COME APART
+//   Every boss has three parts that take damage of their own. Break one and it comes off, the
+//   boss is stunned, and it loses (or weakens) the attack that part was for.
+//   The more a boss is hurt, the more of it is torn open.
+//   At zero health a boss drops to its knees: melee it for a finisher made for that boss.
+//   Study Edition: a right answer cracks a part and stuns the boss.
+//   Settings > Gore & Bodies off: parts still break, but nothing is torn, bleeds or stays behind.
+// =====================================================================================
+const Boss44 = {
+  // id, name, x forward of the middle, y up from the feet, size, share of the boss's health, attacks lost, what it says
+  // one-letter ids are real arms (Sprite Studio's own missing-arm drawing); the rest are drawn in bosses11.js
+  PARTS: {
+    behemoth: [['spikes', 'BACK PLATES', -11, 38, 11, 0.1, [], 'ARMOR GONE'], ['a', 'ARM', 20, 23, 9, 0.13, ['throw'], 'NO MORE ROCKS'], ['b', 'ARM', 27, 33, 9, 0.13, [], 'WEAKER SLAMS']],
+    specimen: [['spines', 'SPINES', -4, 20, 6, 0.12, ['blink'], 'NO MORE TELEPORTS'], ['a', 'CLAW', 12, 19, 5, 0.13, [], 'WEAKER SLASHES'], ['b', 'CLAW', 14, 27, 5, 0.13, [], 'WEAKER SLASHES']],
+    colonel: [['cap', 'RADIO CAP', 1, 32, 6, 0.1, ['radio'], 'NO REINFORCEMENTS'], ['a', 'GUN ARM', 8, 21, 7, 0.14, ['burst'], 'DISARMED'], ['b', 'ARM', -1, 19, 6, 0.12, ['nade'], 'NO GRENADES']],
+    burrower: [['plates', 'SKULL PLATE', 4, 46, 8, 0.1, [], 'ARMOR GONE'], ['jaw', 'JAW', 21, 36, 9, 0.13, [], 'HALF THE ACID'], ['hide', 'BELLY', -22, 22, 12, 0.13, [], 'SLOWED']],
+    brood: [['sacs', 'EGG SACS', -15, 20, 13, 0.13, ['brood'], 'NO MORE YOUNG'], ['fangs', 'FANGS', 25, 14, 6, 0.1, ['mortar'], 'NO MORE ACID'], ['legs', 'FRONT LEGS', 13, 12, 8, 0.12, ['spines'], 'NO MORE SPIKES']],
+    sky: [['wing', 'WING', -14, 24, 11, 0.13, ['swoop'], 'CAN\'T DIVE'], ['beak', 'BEAK', 21, 17, 5, 0.1, ['volley'], 'NO MORE SPIT'], ['tail', 'TAIL', -20, 11, 7, 0.1, [], 'SLOWED']],
+    maw: [['stacks', 'EXHAUSTS', -15, 40, 8, 0.1, ['maws'], 'NO MORE BOMBS'], ['saw', 'SAW', 30, 20, 11, 0.14, ['saw'], 'NO MORE SAW'], ['plate', 'HEAD ARMOR', 16, 42, 8, 0.1, [], 'ARMOR GONE']],
+    amalgam: [['eye', 'EYE', 0, 70, 13, 0.12, ['laser'], 'NO MORE BEAM'], ['tent', 'TENTACLES', -8, 90, 22, 0.1, ['spikes'], 'NO MORE SPIKES'], ['maw', 'MOUTH', 20, 46, 10, 0.1, ['vomit'], 'NO MORE ACID']],
+    necro: [['a', 'STAFF ARM', 7, 18, 7, 0.14, ['raise'], 'THE DEAD STAY DOWN'], ['b', 'ARM', 5, 25, 5, 0.12, ['bonewall'], 'NO MORE SHIELD'], ['ribs', 'RIBCAGE', 0, 14, 6, 0.12, ['blinkn'], 'NO MORE TELEPORTS']],
+    wyrm: [['jaw', 'JAWS', 8, 16, 10, 0.13, [], 'NO MORE ACID'], ['hide', 'HIDE', -8, 14, 10, 0.12, [], 'ARMOR GONE'], ['tail', 'TAIL', -40, 12, 14, 0.12, [], 'SLOWED']],
+    colossus: [['plate', 'CHEST PLATE', 4, 72, 14, 0.1, [], 'ARMOR GONE'], ['a', 'ARM', 34, 82, 16, 0.13, ['hurl'], 'NO MORE BOULDERS'], ['b', 'ARM', 32, 48, 15, 0.13, ['clap'], 'NO MORE CLAPS']],
+  },
+  ARMOR: new Set(['spikes', 'plates', 'plate', 'hide', 'cap']), // covering parts: the boss takes more damage once they are off
+  gore: () => Env8.gore(),
+  live: b => b && b.boss && !b.dead && !!Boss44.PARTS[b.type],
+  has: (b, id) => (',' + (b.off44 || '') + ',').includes(',' + id + ','),
+  list(b) {
+    if (!b.parts44) b.parts44 = (this.PARTS[b.type] || []).map(([id, n, x, y, r, f, no, say]) => ({ id, n, x, y, r, no, say, hp: b.maxHp * f, max: b.maxHp * f, dead: false, t: 0 }));
+    return b.parts44;
+  },
+  spot(b, p) { return [b.x + b.w / 2 + p.x * (b.facing < 0 ? -1 : 1), b.y + b.h - p.y]; },
+  say(b, t, c, s) { Floaters.add(b.x + b.w / 2, b.y - 12, t, c || '#ff9a6a', s || 11, 1.2); },
+
+  // ---------------- taking damage ----------------
+  hurt(b, hit, o) {
+    const L = this.list(b).filter(p => !p.dead); if (!L.length || !(hit > 0)) return;
+    if (o.kind === 'explosive' || o.hx === undefined) { for (const p of L) this.wear(b, p, hit * 0.45, o); return; }
+    // a shot lands on the edge of the boss's box, so height says more about what it hit than distance does
+    let best = null, bd = 1e9; for (const p of L) { const [x, y] = this.spot(b, p), dy = Math.abs(o.hy - y), d = Math.hypot((o.hx - x) * 0.35, dy); if (dy < p.r + 6 && d < bd) { bd = d; best = p; } }
+    if (best) this.wear(b, best, hit, o);
+  },
+  wear(b, p, n, o) { p.hp -= n; p.t = 0.12; if (p.hp <= 0 && !p.dead) this.snap(b, p, (o && o.dir) || Math.sign(b.x + b.w / 2 - G.player.x) || 1); },
+  snap(b, p, dir, quiet) {
+    if (p.dead) return; const real = p.id.length > 1 || this.gore(), before = real ? this.pic(b) : null; p.dead = true; p.hp = 0; b.off44 = (b.off44 ? b.off44 + ',' : '') + p.id;
+    const [x, y] = this.spot(b, p), g = G, soft = !this.metal(b, p); if (real) this.throwOff(b, before, p, dir);
+    if (this.gore() && soft) { Carnage.mist(x, y, dir, 34, 8); for (const k of ['meat', 'meat2', 'bone', 'bone2', 'gut']) if (Math.random() < 0.8) Grit38.chunk(k, x, y, dir, 170); Butcher.snd('rip40', 1); Butcher.snd('burst41', 0.9); }
+    if (!soft) { Particles.burst(x, y, 24, 260, '#ffd060', 'spark', 0.6); Audio.play('clang39', 0.9); Audio.play('explosion', 0.6); }
+    g.shake(9); g.camKick(dir * 5, -2); b.flash = 0.1; if (quiet) return;
+    g.hitstop(0.09); this.stun(b, 1.6); Floaters.add(x, y - 10, p.n + (this.ARMOR.has(p.id) ? ' BROKEN' : ' TORN OFF'), '#ff5a4a', 13, 1.4); this.say(b, p.say, '#ffe066', 10); Audio.play('roar', 0.7);
+    b.hp = Math.max(1, b.hp - b.maxHp * 0.02); if (!g.pvp && typeof Feel29 !== 'undefined') { Feel29.orb(g, x, y, 'h', 3); Feel29.orb(g, x, y, 'a', 2); }
+  },
+  metal: (b, p) => b.type === 'maw' || p.id === 'spikes' || (p.id === 'plate' && b.type === 'colossus'),
+  stun(b, t) { if (b.burrowed || b.fin44) return; b.stunnedBoss = Math.max(b.stunnedBoss || 0, t); b.attack = null; b.windup = 0; b.atkT = 0; b.cd = Math.max(b.cd, 0.8); if (b.gmul) b.gmul = 1; },
+  power(b) { let k = 1; for (const p of this.list(b)) if (p.dead && !this.ARMOR.has(p.id)) k *= 0.82; return k; },
+
+  // ---------------- pictures of the boss, for the pieces ----------------
+  PW: 300, PH: 230,
+  pic(b) { // the boss as it looks right now, from the same drawing code, with where its middle and feet are
+    const cv = document.createElement('canvas'), w = cv.width = this.PW, h = cv.height = this.PH, x = cv.getContext('2d', { willReadFrequently: true }), nx = w / 2 - b.w / 2, ny = h - 24 - b.h, q = Object.assign(Object.create(Object.getPrototypeOf(b)), b, { x: nx, y: ny, flash: 0, burn: 0, frozen: 0, stunnedBoss: 0, stunned: 0, shieldUp: 0, windup: 0, burrowed: false });
+    try { Art.boss(x, q); } catch (e) { return null; } return x.getImageData(0, 0, w, h);
+  },
+  crop(im, on) { // the marked pixels as a picture of their own
+    const w = im.width, h = im.height; let x0 = w, y0 = h, x1 = -1, y1 = -1, n = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (on[y * w + x]) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } if (n < 6) return null;
+    const W = x1 - x0 + 1, H = y1 - y0 + 1, out = new ImageData(W, H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = (y + y0) * w + x + x0; if (!on[k]) continue; const a = k * 4, c = (y * W + x) * 4; for (let i = 0; i < 3; i++) out.data[c + i] = im.data[a + i]; out.data[c + 3] = 255; }
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.getContext('2d').putImageData(out, 0, 0); cv.px41 = out; return { cv, w: W, h: H, dx: x0 + W / 2 - w / 2, dy: y0 + H / 2 - (h - 24) };
+  },
+  throwOff(b, a, p, dir) { // what the picture lost when the part went is the piece that flies
+    const z = a && this.pic(b); if (!z) return; const N = a.width * a.height, on = new Uint8Array(N); for (let k = 0; k < N; k++) if (a.data[k * 4 + 3] > 200 && z.data[k * 4 + 3] < 100) on[k] = 1;
+    const q = this.crop(a, on); if (!q) return; const cx = b.x + b.w / 2 + q.dx, cy = b.y + b.h + q.dy, many = ['spikes', 'plate', 'plates', 'sacs', 'stacks', 'tent'].includes(p.id), L = many ? Carnage.shatter(q.cv, 4) : [{ cv: q.cv, w: q.w, h: q.h, dx: 0, dy: 0 }];
+    for (const s of L) { const e = Carnage.gib({ cv: s.cv, w: s.w, h: s.h, x: cx + s.dx, y: cy + s.dy, vx: dir * rand(110, 260) + s.dx * 4, vy: -rand(220, 380), vr: dir * rand(3, 9) }); if (this.gore() && !this.metal(b, p) && Math.max(s.w, s.h) > 9) Carnage.rope({ g: e }, 6); }
+  },
+
+  // ---------------- wounds: painted onto the boss's own frames (called from bosses11.js) ----------------
+  level: b => Boss44.gore() ? Math.min(5, Math.floor((1 - Math.max(0, b.hp) / b.maxHp) * 6)) : 0,
+  key(b) { return '|' + (b.off44 || '') + '|' + this.level(b) + (this.gore() ? 'g' : ''); },
+  wound(fr, b, f) {
+    const lv = this.level(b), w = fr.c.width, h = fr.c.height, B = BOSSES[b.type]; if (!this.gore() || !B || (!lv && !b.off44)) return fr;
+    const x = fr.c.getContext('2d'), im = fr.img && fr.img.width === w ? fr.img : x.getImageData(0, 0, w, h), d = im.data, S = [], rnd = i => { const v = Math.sin(i * 91.7 + b.type.length * 13.1) * 43758.5; return v - Math.floor(v); }, steel = b.type === 'maw';
+    for (let i = 0; i < lv * 2; i++) S.push([(rnd(i) - 0.5) * B.w * 0.75, B.h * (0.22 + rnd(i + 40) * 0.62), Math.min(9, 1.6 + B.h / 26 + rnd(i + 80) * B.h / 34) * (0.7 + lv * 0.08)]);
+    for (const p of this.list(b)) if (p.dead && p.id.length > 1 && !['wing', 'tail', 'saw', 'stacks', 'tent', 'legs', 'eye'].includes(p.id)) S.push([p.x * 0.85, p.y, p.r * 0.6]);
+    for (let y = 1; y < h - 1; y++) for (let X = 1; X < w - 1; X++) {
+      const k = (y * w + X) * 4; if (d[k + 3] < 200 || d[k] + d[k + 1] + d[k + 2] < 60) continue; const u = (X - fr.ax + 0.5) * f, v = fr.ay - y; let m = 9;
+      for (let i = 0; i < S.length; i++) { const s = S[i], q = Math.hypot(u - s[0], v - s[1]) / s[2] + (rnd(Math.floor(u) * 7 + Math.floor(v) * 31 + i) - 0.5) * 0.45; if (q < m) m = q; } if (m > 1) continue;
+      const bone = !steel && m < 0.5 && ((Math.floor(v) % 4 + 4) % 4) === 0, c = m > 0.78 ? (steel ? [38, 26, 20] : [66, 10, 12]) : bone ? [212, 196, 156] : m < 0.42 ? (steel ? [92, 26, 20] : [98, 14, 18]) : [152, 34, 32]; d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2];
+    }
+    x.putImageData(im, 0, 0); return fr;
+  },
+
+  // ---------------- finishers ----------------
+  // when, where the player is (-1 near side, 0 on top of it, 1 far side), height off the floor, what happens, what it says
+  FIN: {
+    behemoth: { n: 'BEATEN WITH ITS OWN ARM', b: [[0.3, -1, 0, 'a'], [0.7, -1, 0, 'hit'], [1.0, -1, 14, 'hit'], [1.4, -0.3, 44, 'head']] },
+    specimen: { n: 'EXPERIMENT TERMINATED', b: [[0.25, -1, 0, 'spines'], [0.55, 1, 0, 'a'], [0.85, -1, 0, 'b'], [1.2, 0, 24, 'head']] },
+    colonel: { n: 'SHOT WITH HIS OWN GUN', b: [[0.3, -1, 0, 'a'], [0.65, -1, 0, 'gun'], [0.8, -1, 0, 'gun'], [0.95, -1, 0, 'gun'], [1.3, -1, 0, 'head']] },
+    burrower: { n: 'JAWS RIPPED OPEN', b: [[0.3, -1, 8, 'hit'], [0.7, -0.6, 22, 'jaw'], [1.05, -0.4, 34, 'hit'], [1.45, -0.2, 40, 'head']] },
+    brood: { n: 'HIVE EXTERMINATED', b: [[0.3, -1, 0, 'fangs'], [0.65, 0, 30, 'sacs'], [0.95, 0, 30, 'hit'], [1.35, 0, 30, 'hit']] },
+    sky: { n: 'GROUNDED', b: [[0.3, -0.5, 14, 'wing'], [0.65, 0.5, 14, 'tail'], [0.95, 0, 34, 'hit'], [1.25, 0, 14, 'head']] },
+    maw: { n: 'FED TO ITS OWN SAW', b: [[0.35, -1, 0, 'saw'], [0.7, -0.6, 20, 'spark'], [1.0, -0.4, 34, 'plate'], [1.4, -0.4, 34, 'boom']] },
+    amalgam: { n: 'TORN OPEN FROM INSIDE', b: [[0.35, -0.8, 46, 'hit'], [0.7, -0.2, 62, 'eye'], [0.95, 0, 62, 'hide'], [1.3, 0, 50, 'hit'], [1.6, 0, 40, 'hit'], [1.95, 0, 40, 'boom']] },
+    necro: { n: 'LAID TO REST', b: [[0.3, -1, 0, 'a'], [0.65, -1, 0, 'ribs'], [0.95, 1, 0, 'b'], [1.3, -1, 0, 'head']] },
+    wyrm: { n: 'BLOWN OPEN FROM INSIDE', b: [[0.3, -1, 6, 'jaw'], [0.6, 0, 10, 'hide'], [0.95, 0, 10, 'hit'], [1.25, 0, 10, 'hit'], [1.65, 0, 10, 'boom']] },
+    colossus: { n: 'TITAN FALL', b: [[0.35, -0.7, 40, 'plate'], [0.75, -0.4, 74, 'a'], [1.1, 0.3, 90, 'b'], [1.45, 0, 112, 'hit'], [1.85, 0, 112, 'head']] },
+  },
+  kneel(b) {
+    const g = G, p = g.player, far = Math.abs(p.x - b.x) > 320; b.fin44 = far ? 3.5 : 5; b.hp = 1; b.burrowed = false; b.attack = null; b.windup = 0; b.atkT = 0; b.vx = 0; b.stunnedBoss = 0; b.shieldUp = 0; b.gmul = 1; if (b.type !== 'amalgam') b.grav = true; if (b.vy < 0) b.vy = 0;
+    g.hitstop(0.12); g.shake(10); Audio.play('roar', 0.9); g.popup('FINISH ' + b.name, '#ff5050', 2.5); if (this.gore()) Carnage.mist(b.x + b.w / 2, b.y + b.h * 0.5, 1, 30, 10);
+    for (let i = Proj.list.length - 1; i >= 0; i--) if (Proj.list[i].owner === 'enemy') Proj.list.splice(i, 1);
+  },
+  fall(b, o) { // it really dies here, and leaves pieces of itself behind
+    const n = b.w * b.h > 5000 ? 18 : b.w * b.h > 1800 ? 14 : 9, dir = (o && o.dir) || 1, a = this.gore() && !b.pvp ? this.pic(b) : null; b.done44 = true; b.fin44 = 0; b.hp = 0;
+    if (a) { const on = new Uint8Array(a.width * a.height); for (let k = 0; k < on.length; k++) on[k] = a.data[k * 4 + 3] > 200 ? 1 : 0; const q = this.crop(a, on), cx = b.x + b.w / 2, fy = b.y + b.h;
+      if (q) for (const s of Carnage.shatter(q.cv, n)) { const e = Carnage.gib({ cv: s.cv, w: s.w, h: s.h, x: cx + q.dx + s.dx, y: fy + q.dy + s.dy, vx: s.dx * rand(4, 8) + dir * rand(0, 90), vy: s.dy * 3 - rand(140, 360), vr: rand(-7, 7) }); if (Math.random() < 0.45) Carnage.rope({ g: e }, 8 + (Math.random() * 5 | 0)); }
+      for (let i = 0; i < 3; i++) for (const k of Carnage.ORG) if (Math.random() < 0.75) Grit38.chunk(k, cx + rand(-b.w / 3, b.w / 3), b.y + b.h * rand(0.2, 0.7), Math.random() < 0.5 ? -1 : 1, 240);
+      for (let i = 0; i < 4; i++) Carnage.mist(cx + rand(-b.w / 3, b.w / 3), b.y + b.h * rand(0.2, 0.7), i % 2 ? 1 : -1, 34, 10); Grit38.pool(cx, fy, 60); Butcher.snd('burst41', 1); Butcher.snd('guts41', 1); }
+    killEnemy(b, o || {});
+  },
+  near(pl) { const b = G && G.boss; if (!b || !(b.fin44 > 0) || b.dead || pl.glory44) return null; const dx = Math.abs(b.x + b.w / 2 - pl.x - pl.w / 2); return dx < b.w / 2 + 46 && pl.y + pl.h > b.y - 30 && pl.y < b.y + b.h + 30 ? b : null; },
+  begin(pl, b) {
+    const side = Math.sign(pl.x + pl.w / 2 - b.x - b.w / 2) || -1; pl.glory44 = { b, t: 0, i: 0, side, x: pl.x, y: pl.y, fx: pl.x, fy: pl.y }; b.fin44 = 99; b.facing = side; pl.glory40 = null; pl.vx = pl.vy = 0; pl.meleeId = pl.melee; pl.meleeT = 1; Audio.play('dash', 0.9); return true;
+  },
+  act(pl, q, k) {
+    const b = q.b, g = G, d = -q.side, x = b.x + b.w / 2, y = clamp(pl.y + pl.h * 0.4, b.y + 4, b.y + b.h - 4), p = this.list(b).find(z => z.id === k), gore = this.gore(); pl.meleeT = 1;
+    g.hitstop(0.05); g.shake(7); g.camKick(d * 5, 2);
+    if (p && !p.dead) { this.snap(b, p, d, true); Floaters.add(x, b.y - 14, p.n + '!', '#ff5a4a', 12, 0.7); return; }
+    if (k === 'hide') { pl.hide44 = true; k = 'hit'; }
+    if (k === 'gun') { const m = pl.x + pl.w / 2 + d * 14; Audio.play('heavy', 1); Particles.spawn(m, y, 0, 0, 0.06, 12, '#fff0b0', 'flash'); g.addLight(m, y, 120, 0.08, '#ffd890'); }
+    else if (k === 'boom') { explode(x, y, 50, 0, { visual: true, big: true }); return; }
+    else if (k === 'spark') { Audio.play('chainsaw', 0.9); Particles.burst(x, y, 50, 320, '#ffd060', 'spark', 0.7); }
+    else { Audio.play('slash', 0.9); Butcher.snd(k === 'head' ? 'skull41' : 'stab39', 1); Butcher.snd('splat40', 0.9); }
+    if (gore && b.type !== 'maw') { Carnage.mist(x, y, d, k === 'head' ? 60 : 24, k === 'head' ? 14 : 5); for (const c of k === 'head' ? ['jaw', 'shard1', 'shard2', 'brainL', 'brainR', 'teeth', 'eye', 'eye', 'skull'] : ['meat', 'bone2']) Grit38.chunk(c, x, y, d, 200); pl.gore39 = 1; }
+  },
+  step(pl, dt) {
+    const q = pl.glory44, b = q.b, F = this.FIN[b.type], g = G; if (b.dead || !F) { this.stop(pl); return; } q.t += dt; pl.iframes = Math.max(pl.iframes || 0, 0.4); pl.vx = pl.vy = 0; pl.meleeT = Math.max(0.15, pl.meleeT - dt * 3.2); pl.meleeCD = 0.3;
+    const B = F.b[q.i], cx = b.x + b.w / 2, sx = z => cx + (z < 0 ? q.side : -q.side) * Math.abs(z) * (b.w / 2 + 9) - pl.w / 2;
+    if (!B) { if (q.t > F.b[F.b.length - 1][0] + 0.18) { const o = { src: 'player', dir: -q.side, kind: 'melee', melee: true, wid: pl.melee }; this.stop(pl); this.say(b, F.n, '#ff4040', 15); pl.hp = Math.min(pl.maxHp, pl.hp + 40); if (!g.pvp && typeof Feel29 !== 'undefined') { Feel29.orb(g, cx, b.y + b.h / 2, 'a', 6); Feel29.orb(g, cx, b.y + b.h / 2, 'm', 6); } g.hitstop(0.14); g.shake(14); this.fall(b, o); } return; }
+    const t0 = q.i ? F.b[q.i - 1][0] : 0, k = clamp((q.t - t0) / Math.max(0.08, (B[0] - t0) * 0.7), 0, 1), e = k * k * (3 - 2 * k), tx = sx(B[1]), ty = b.y + b.h - pl.h - B[2], hop = Math.abs(ty - q.fy) > 6 || Math.abs(tx - q.fx) > 40 ? Math.sin(Math.PI * e) * 14 : 0;
+    const nx = q.fx + (tx - q.fx) * e, ny = q.fy + (ty - q.fy) * e - hop; if (boxFree(nx, ny, pl.w, pl.h)) { pl.x = nx; pl.y = ny; } pl.facing = Math.sign(cx - pl.x - pl.w / 2) || -q.side; pl.aim = pl.facing > 0 ? 0 : Math.PI;
+    if (q.t >= B[0]) { q.i++; q.fx = pl.x; q.fy = pl.y; this.act(pl, q, B[3]); }
+  },
+  stop(pl) { const q = pl.glory44; pl.glory44 = null; pl.hide44 = false; if (!q) return; if (!boxFree(pl.x, pl.y, pl.w, pl.h)) { pl.x = q.x; pl.y = q.y; } pl.vy = -170; pl.vx = q.side * 90; pl.iframes = Math.max(pl.iframes || 0, 1); pl.meleeCD = 0.3; },
+
+  // ---------------- Study Edition: right answers hurt the boss ----------------
+  crack(streak) {
+    const b = G && G.boss; if (!this.live(b) || b.fin44 || G.pvp) return ''; const L = this.list(b).filter(p => !p.dead).sort((a, c) => a.hp / a.max - c.hp / c.max), p = L[0], dir = Math.sign(b.x - G.player.x) || 1;
+    if (!p) { this.stun(b, 1.8); b.hp = Math.max(1, b.hp - b.maxHp * 0.04); b.flash = 0.1; this.say(b, 'STUNNED', '#ffe066'); return 'boss stunned'; }
+    if (b.burrowed) { p.hp = Math.max(1, p.hp - p.max * 0.55); return p.n.toLowerCase() + ' cracked'; }
+    p.hp -= p.max * (streak >= 3 ? 1 : 0.55); if (p.hp <= 0) { this.snap(b, p, dir); return p.n.toLowerCase() + ' broken'; } p.t = 0.3; this.stun(b, 1.4); const [x, y] = this.spot(b, p); Particles.burst(x, y, 16, 180, '#ffe066', 'spark', 0.5); Floaters.add(x, y - 8, p.n + ' CRACKED', '#ffe066', 11, 1.2); return p.n.toLowerCase() + ' cracked, boss stunned';
+  },
+
+  // ---------------- on screen ----------------
+  marks(b, ctx, cx, cy) {
+    if (b.fin44 > 0) { if (G.player.glory44) return; const x = Math.round(b.x + b.w / 2 - cx), y = Math.round(b.y - cy) - 12 - (Math.sin(G.time * 8) > 0 ? 1 : 0), t = this.near(G.player) ? 'MELEE TO FINISH' : 'GET CLOSE TO FINISH'; ctx.save(); ctx.font = '7px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = '#1a0606'; ctx.fillText(t, x + 1, y + 1); ctx.fillStyle = Math.sin(G.time * 12) > 0 ? '#ffb040' : '#ff5a3a'; ctx.fillText(t, x, y); ctx.fillStyle = '#300'; ctx.fillRect(x - 20, y + 2, 40, 2); ctx.fillStyle = '#ff5a3a'; ctx.fillRect(x - 20, y + 2, Math.round(40 * clamp(b.fin44 / 5, 0, 1)), 2); ctx.restore(); return; }
+    if (b.burrowed) return; for (const p of this.list(b)) { if (p.dead) continue; const f = p.hp / p.max; if (f > 0.97 && !(p.t > 0)) continue; const [wx, wy] = this.spot(b, p), x = Math.round(wx - cx), y = Math.round(wy - cy), r = Math.max(4, Math.round(p.r * 0.75)); ctx.fillStyle = p.t > 0 ? '#ffffff' : f < 0.4 ? '#ff5a3a' : '#ffb040'; ctx.globalAlpha = p.t > 0 ? 1 : 0.7;
+      for (const [a, c] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { ctx.fillRect(x + a * r - (a > 0 ? 2 : 0), y + c * r, 3, 1); ctx.fillRect(x + a * r, y + c * r - (c > 0 ? 2 : 0), 1, 3); } ctx.globalAlpha = 1; }
+  },
+};
+
+// ---------------- damage and death ----------------
+{ const _de = damageEnemy; damageEnemy = function (e, dmg, o = {}) {
+  if (!G || !e || !Boss44.live(e)) return _de(e, dmg, o); if (e.fin44 > 0) return 0; if (e.burrowed) return _de(e, dmg, o);
+  let k = 1; for (const p of Boss44.list(e)) if (Boss44.ARMOR.has(p.id)) k *= p.dead ? 1.12 : 0.9; const h0 = e.hp, r = _de(e, dmg * k, o); if (!e.dead && !e.fin44) try { Boss44.hurt(e, h0 - e.hp, o); } catch (er) { console.warn('boss44', er); } return r;
+}; }
+{ const _ke = killEnemy; killEnemy = function (e, o = {}) {
+  if (!G || !e || e.dead || e.done44 || !Boss44.live(e)) return _ke(e, o); if (e.fin44 > 0) return; const p = G.player;
+  if (G.pvp || !p || p.dead || p.vehicle || p.mounted || G.boss !== e || G.state !== 'play') { Boss44.fall(e, o); return; } Boss44.kneel(e);
+}; }
+
+// ---------------- the boss ----------------
+{ const _u = Boss.prototype.update; Boss.prototype.update = function (dt) {
+  if (!Boss44.live(this)) return _u.apply(this, arguments); for (const p of Boss44.list(this)) if (p.t > 0) p.t -= dt;
+  if (this.fin44 > 0) { this.t += dt; if (this.flash > 0) this.flash -= dt; const pl = G.player; if (this.type !== 'amalgam') { const y0 = this.y; this.vx = 0; moveBody(this, dt); if (this.trail) for (const s of this.trail) s.y += this.y - y0; } if (this.type === 'wyrm') { this.wx = this.x; this.wy = this.y; }
+    if (Boss44.gore() && this.type !== 'maw' && Math.random() < dt * 22) Particles.spawn(this.x + this.w * rand(0.25, 0.75), this.y + this.h * rand(0.2, 0.6), rand(-70, 70), -rand(30, 150), rand(0.4, 0.8), 1, '#8a1212', 'blood');
+    if (pl.glory44 && pl.glory44.b === this) { if (pl.dead) { Boss44.stop(pl); this.fin44 = 1; } return; } this.fin44 -= dt; if (this.fin44 > 10) this.fin44 = 1; if (this.fin44 <= 0) { this.fin44 = 0; Boss44.fall(this, { src: 'player', dir: Math.sign(this.x - pl.x) || 1 }); } return; }
+  const L = Proj.list, n0 = L.length, k = Boss44.power(this), slow = Boss44.has(this, 'tail') || (this.type === 'burrower' && Boss44.has(this, 'hide')); _u.call(this, slow ? dt * 0.82 : dt); if (this.dead) return;
+  const nojaw = Boss44.has(this, 'jaw'); for (let i = L.length - 1; i >= n0; i--) { const p = L[i]; if (!p || p.owner !== 'enemy') continue; if (nojaw && p.type === 'acid' && (this.type === 'wyrm' || i % 2)) { L.splice(i, 1); continue; } p.dmg *= k; }
+  if (this.hp <= 0 && !this.dead) killEnemy(this, { src: 'player', dir: 1 }); // burned to death
+}; }
+{ const _ex = Boss.prototype.execute; Boss.prototype.execute = function () { // reaching for something that is no longer there
+  if (Boss44.live(this) && this.attack && Boss44.list(this).some(p => p.dead && p.no.includes(this.attack))) { this.attack = null; this.atkT = 0; this.cd = Math.max(this.cd, 0.9); if (!(this.miss44 > G.time)) { this.miss44 = G.time + 4; Boss44.say(this, 'ATTACK LOST', '#ffe066', 9); } return; } return _ex.apply(this, arguments);
+}; }
+{ const _h = Boss.prototype.hitPlayer; Boss.prototype.hitPlayer = function (d, k) { return _h.call(this, Boss44.live(this) ? d * Boss44.power(this) : d, k); }; }
+{ const _d = Boss.prototype.draw; Boss.prototype.draw = function (ctx, cx, cy) {
+  if (!Boss44.live(this)) return _d.apply(this, arguments);
+  if (this.fin44 > 0) { const x = Math.round(this.x + this.w / 2 - cx), y = Math.round(this.y + this.h - cy); ctx.save(); ctx.translate(x + (Math.sin(G.time * 34) > 0.3 ? 1 : 0), y); ctx.scale(1, this.type === 'amalgam' ? 0.96 : 0.86); ctx.translate(-x, -y); _d.apply(this, arguments); ctx.restore(); } else _d.apply(this, arguments);
+  Boss44.marks(this, ctx, cx, cy);
+}; }
+{ const _b = Art.boss; Art.boss = function (ctx, b) { // parts that are drawn live, or drawn by more than one frame
+  if (b && b.type === 'wyrm' && b.trail && Boss44.has(b, 'tail')) b = Object.assign(Object.create(Object.getPrototypeOf(b)), b, { trail: b.trail.slice(0, 7) });
+  const r = _b.apply(this, arguments.length > 1 ? [ctx, b, ...[].slice.call(arguments, 2)] : arguments); if (!b || !b.off44 || !Boss44.gore() || b.flash > 0) return r; const f = b.facing < 0 ? -1 : 1, x = b.x + b.w / 2, y = b.y + b.h, R = (u, v, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x + u * f - w / 2), Math.round(y - v - h / 2), w, h); };
+  if (b.type === 'amalgam' && Boss44.has(b, 'eye')) { R(0, 70, 26, 22, '#3a0a0c'); R(1, 70, 20, 16, '#7a1a1c'); R(-3, 72, 9, 7, '#a83a36'); R(5, 65, 4, 8, '#5a0c10'); R(-8, 60, 3, 12, '#8a1a1c'); }
+  if (b.type === 'wyrm') { const hy = b.h / 2; if (Boss44.has(b, 'jaw')) { R(8, hy, 11, 11, '#3a0a0c'); R(9, hy - 3, 8, 5, '#98221f'); R(5, hy + 4, 3, 2, '#d8c8a0'); } if (Boss44.has(b, 'hide')) { R(-6, hy + 4, 10, 7, '#4a0c0e'); R(-6, hy + 4, 7, 4, '#a03432'); R(-5, hy + 5, 5, 1, '#d8c8a0'); } }
+  return r;
+}; }
+
+// ---------------- the player ----------------
+{ const _m = Player.prototype.doMelee; Player.prototype.doMelee = function (M) { if (G && this === G.player && !this.vehicle && !this.mounted && !this.dead) { if (this.glory44) return; const b = Boss44.near(this); if (b) { Boss44.begin(this, b); return; } } return _m.apply(this, arguments); }; }
+{ const _u = Player.prototype.update; Player.prototype.update = function (dt) {
+  if (this.glory44) { if (this.dead || this !== (G && G.player)) { this.glory44 = null; this.hide44 = false; } else { for (const k of ['fireCD', 'swapT', 'dashCD', 'flash']) if (this[k] > 0) this[k] -= dt; Boss44.step(this, dt); return; } } return _u.apply(this, arguments);
+}; }
+{ const _d = Player.prototype.draw; Player.prototype.draw = function () { if (this.hide44) return; return _d.apply(this, arguments); }; }
+window.addEventListener('load', () => { if (typeof StudyEd === 'undefined') return; const _p = StudyEd.pay; StudyEd.pay = function () { const r = _p.apply(this, arguments); let s = ''; try { s = Boss44.crack(this.streak); } catch (e) { console.warn('boss44', e); } return s ? r + ', ' + s : r; }; });
 
 </script>
 <script>/* ib:js/guard23.js */
