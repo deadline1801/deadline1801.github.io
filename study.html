@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="ironbolt-build" content="bd54a18e75365948f60dcfed644ffe4b2bd13117cc38106effb0a8a06de55305">
-<!-- Deadline-Operation-1801 v42.0 - STUDY EDITION single-file build 2026-12-21 -->
+<meta name="ironbolt-build" content="d7b3c76f232a4ba39ed2a6aca2ea331ae9f4cf10bdd4d1d4778fffa02072279e">
+<!-- Deadline-Operation-1801 v42.1 - STUDY EDITION single-file build 2026-12-21 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadline: Study Edition</title>
@@ -3606,7 +3606,7 @@ function killEnemy(e, o) {
   // ragdoll corpse
   const kv = (o.kind === 'explosive' ? 1 : 0.4);
   G.corpses.push({ type: e.type, x: e.x, y: e.y, w: e.w, h: e.h, vx: e.vx + (o.dir || 0) * (o.knock || 40) * kv * 1.4, vy: o.kind === 'explosive' ? rand(-380, -220) : e.vy - rand(40, 120), rot: 0, vr: (o.dir || 1) * rand(4, 9), facing: e.facing, phase: e.phase, seed: e.seed, life: 6, onGround: false, frozen: e.frozen, burn: 0, helmet: 0, shield: 0, windup: 0, strikeT: 0, t: 0, headless: o.crit });
-  if (G.corpses.length > 70) G.corpses.shift();
+  if (G.corpses.length > 120) G.corpses.shift();
   if (o.crit) { Particles.blood(cx, e.y + 3, o.dir || 0, 14, '#8a1010'); Particles.burst(cx, e.y + 3, 5, 140, T.skin, 'gib', 0.9, 2); }
   else Particles.blood(cx, cy, o.dir || 0, 8);
   if (o.kind === 'explosive') Particles.burst(cx, cy, 8, 220, T.skin, 'gib', 1.0, 2);
@@ -7472,7 +7472,7 @@ UI.toggleMut = function (k) { const a = this.modeCfg.mutators = this.modeCfg.mut
 // POLISH: What's New newsletter, smoother camera & movement, sharper scaling,
 // lighting / shadows / vignette / color grading, and a few secrets.
 // =====================================================================================
-const GAME_VERSION = '42.0';
+const GAME_VERSION = '42.1';
 
 // ---------------- WHAT'S NEW (newsletter) ----------------
 const NEWS = [
@@ -14770,7 +14770,7 @@ Env8.gore = () => !(Save.data && Save.data.settings && Save.data.settings.gore =
     return r;
   }; }
   { const _uc = Session.prototype.updateCorpses; Session.prototype.updateCorpses = function (dt) {
-    if (Env8.gore()) for (const c of this.corpses) if (c.settled && !c._e8) { c._e8 = true; c.life += 14; const lv = this.lv; if (lv && lv.lctx) stain(lv.lctx, 'pool', c.x + c.w / 2, c.y + c.h, (c.seed || 3) | 0); }
+    if (Env8.gore()) for (const c of this.corpses) if (c.settled && !c._e8) { c._e8 = true; c.life += 85; const lv = this.lv; if (lv && lv.lctx) stain(lv.lctx, 'pool', c.x + c.w / 2, c.y + c.h, (c.seed || 3) | 0); }
     return _uc.call(this, dt);
   }; }
   // smoke columns over burning wrecks on the last stand
@@ -16994,6 +16994,7 @@ NEWS.unshift({ v: '39.0', date: 'December 2026', title: 'Cold Steel', tag: 'LATE
 NEWS.unshift({ v: '40.0', date: 'December 2026', title: 'Butcher', tag: 'LATEST', items: [['🩸', 'Limbs come off', 'Shoot, slash or blow the arms and legs off zombies that are still coming at you. One arm hits softer. No arms hits a lot softer. No legs means it crawls.'], ['💀', 'Glory kills are real kills now', 'Badly hurt and stunned zombies glow. Press melee near one and you dash in and finish it: heads ripped off and thrown, bodies split, skewered, stomped or hurled into the crowd. You cannot be hurt during it, you get health, and you move faster for a moment after.'], ['🤸', 'Bodies fall like bodies', 'Loose, jointed bodies that fold, tumble and fly from blasts. A body thrown hard enough flattens whoever it hits. Shoot the dead and they come apart.'], ['💥', 'Explosions throw everything', 'Survivors lose limbs and tumble through the air. Bodies and chunks on the floor go flying again.'], ['🏃', 'Faster on your feet', 'You move a little quicker in fights against zombies.'], ['⚙️', 'Gore & Bodies switch', 'Turn it off in Settings and there is no blood and nothing comes off. Bodies still fall and fly.']] });
 NEWS.unshift({ v: '41.0', date: 'December 2026', title: 'Carnage', tag: 'LATEST', items: [['🧠', 'Skulls burst', 'A high caliber round to the head no longer knocks it off. The skull bursts into pieces: jaw, teeth, bone, brain and eyes.'], ['💥', 'Bodies break apart', 'Hit the torso with something big and it comes apart, ribs and organs and all. Sometimes only the legs are left, still standing there.'], ['🪢', 'Guts', 'Zombies cut off at the waist drag their intestines behind them. Badly hurt ones walk around with theirs hanging out.'], ['🔨', 'Hammers too', 'Crushing weapons burst skulls and bodies the same way, and big rounds blow up the dead.'], ['⚙️', 'Gore & Bodies switch', 'Turn it off in Settings and none of this happens.']] });
 NEWS.unshift({ v: '42.0', date: 'December 2026', title: 'Sounds of Carnage', tag: 'LATEST', items: [['🔊', 'New gore sounds', 'Bursting skulls, bodies blown apart, limbs ripped off, snapping bones, splats, spilling guts and blades going in all have new recorded sounds. Made with ElevenLabs.']] });
+NEWS.unshift({ v: '42.1', date: 'December 2026', title: 'The dead stay put', tag: 'LATEST', items: [['🪦', 'Bodies stay longer', 'Bodies, limbs and guts now stay on the ground for about a minute and a half, and a lot more of them can pile up at once.']] });
 NEWS.forEach((n, i) => { if (i > 0 && n.tag === 'LATEST') n.tag = ''; });
 
 </script>
@@ -21530,7 +21531,7 @@ const F20 = {
     Art.zombie(x, { ...c, x: -c.w / 2, y: -c.h, flash: 0, windup: 0, onGround: true, headless: false });
     const T = h - 2 - c.h - 3, H = c.h + 3, out = headOnly ? [this.SPLIT[0]] : this.SPLIT;
     for (const [a, b, , half] of out) { const full = a === 0, sx = full ? 0 : half ? w / 2 : 0, sw = full ? w : w / 2, sy = full ? Math.max(0, T - 2) : T + H * a, sh = full ? H * b + 2 + T - sy : H * (b - a); this.gibs.push({ cv, sx: sx * S, sy: sy * S, sw: sw * S, sh: sh * S, w: sw, h: sh, x: c.x + c.w / 2 - w / 2 + sx + sw / 2, y: c.y - T - 0 + sy + sh / 2 - 3, vx: dir * force * rand(0.5, 1.15) + rand(-60, 60), vy: -rand(110, 250) - force * 0.25, rot: 0, vr: rand(-13, 13) + dir * 4, life: rand(6, 9), r: Math.max(2, Math.min(sh, sw) * 0.3), b: 0 }); }
-    while (this.gibs.length > 70) this.gibs.shift(); return true;
+    while (this.gibs.length > 220) this.gibs.shift(); return true;
   },
   gibStep(dt) { for (const q of this.gibs) { q.life -= dt; if (q.still) continue; q.vy += GRAV * 0.9 * dt; const nx = q.x + q.vx * dt, ny = q.y + q.vy * dt; if (solidAt(nx, q.y)) q.vx *= -0.4; else q.x = nx; const t = tileT(Math.floor(q.x / TILE), Math.floor((ny + q.r) / TILE)), top = Math.floor((ny + q.r) / TILE) * TILE; if (q.vy > 0 && (isSolidT(t) || (t === 2 && q.y + q.r <= top + 3))) { q.y = top - q.r; if (q.b++ < 3 && q.vy > 120) Particles.blood(q.x, q.y, 0, 2, '#6a0c0c'); q.vy *= -0.32; q.vx *= 0.55; q.vr *= 0.5; if (Math.abs(q.vy) < 45) { q.vy = 0; if (Math.abs(q.vx) < 14) q.still = true; } } else q.y = ny; q.rot += q.vr * dt; if (Math.random() < 0.22 && Math.hypot(q.vx, q.vy) > 90) Particles.spawn(q.x, q.y, q.vx * 0.2, q.vy * 0.2, 0.5, 2, '#7a1010', 'blood'); if (q.y > G.lv.h * TILE + 60) q.life = 0; } this.gibs = this.gibs.filter(q => q.life > 0); },
   gibDraw(ctx, cx, cy) { const s = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; for (const q of this.gibs) { const x = q.x - cx, y = q.y - cy; if (x < -40 || x > W + 40) continue; ctx.save(); ctx.globalAlpha = Math.min(1, q.life); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(q.rot); ctx.drawImage(q.cv, q.sx, q.sy, q.sw, q.sh, -q.w / 2, -q.h / 2, q.w, q.h); ctx.restore(); } ctx.imageSmoothingEnabled = s; },
@@ -24551,7 +24552,7 @@ const Grit38 = {
   },
   COL: { w: '#e2d6b8', b: '#bfae88', r: '#7a1010', d: '#3e0506', m: '#a3201e', p: '#b4605c', q: '#d08a80', k: '#101010' }, cvs: {},
   sprite(n) { if (this.cvs[n]) return this.cvs[n]; const A = this.ART[n], c = document.createElement('canvas'); c.width = Math.max(...A.map(a => a.length)); c.height = A.length; const x = c.getContext('2d'); A.forEach((row, y) => [...row].forEach((ch, i) => { if (this.COL[ch]) { x.fillStyle = this.COL[ch]; x.fillRect(i, y, 1, 1); } })); return this.cvs[n] = c; },
-  chunk(n, x, y, dir, force) { const cv = this.sprite(n), w = cv.width, h = cv.height; const q = { cv, sx: 0, sy: 0, sw: w, sh: h, w, h, x: x + rand(-3, 3), y: y + rand(-4, 4), vx: dir * force * rand(0.3, 1.2) + rand(-90, 90), vy: -rand(120, 300) - force * 0.2, rot: rand(0, 6), vr: rand(-16, 16), life: rand(8, 12), r: Math.max(1.5, h * 0.4), b: 0, k38: n }; F20.gibs.push(q); if (F20.gibs.length > 90) F20.gibs.shift(); return q; },
+  chunk(n, x, y, dir, force) { const cv = this.sprite(n), w = cv.width, h = cv.height; const q = { cv, sx: 0, sy: 0, sw: w, sh: h, w, h, x: x + rand(-3, 3), y: y + rand(-4, 4), vx: dir * force * rand(0.3, 1.2) + rand(-90, 90), vy: -rand(120, 300) - force * 0.2, rot: rand(0, 6), vr: rand(-16, 16), life: rand(8, 12), r: Math.max(1.5, h * 0.4), b: 0, k38: n }; F20.gibs.push(q); if (F20.gibs.length > 220) F20.gibs.shift(); return q; },
 
   // ---------------- blood on the floor ----------------
   floor(x, y) { const tx = Math.floor(x / TILE), ty = Math.floor((y + 1) / TILE), t = tileT(tx, ty); return (isSolidT(t) || t === 2) && !solidAt(x, y - 2); },
@@ -24866,7 +24867,7 @@ const Butcher = {
   },
   fling(z, k, vx, vy) {
     const q = this.part(z, k); if (!q) return null; const g = { cv: q.cv, sx: 0, sy: 0, sw: q.w, sh: q.h, w: q.w, h: q.h, x: q.x, y: q.y, vx, vy, rot: 0, vr: rand(-15, 15) + Math.sign(vx) * 4, life: rand(9, 14), r: Math.max(1.5, Math.min(q.w, q.h) * 0.42), b: 0, limb40: k };
-    F20.gibs.push(g); if (F20.gibs.length > 90) F20.gibs.shift(); return g;
+    F20.gibs.push(g); if (F20.gibs.length > 220) F20.gibs.shift(); return g;
   },
   // a whole body into its real pieces (used by F20.tear)
   parts(c, dir, force, headOnly) {
@@ -25093,7 +25094,7 @@ const Carnage = {
     });
     L.push(out); return out;
   },
-  gib(o) { const g = { sx: 0, sy: 0, sw: o.w, sh: o.h, rot: 0, vr: rand(-18, 18), life: rand(9, 14), r: Math.max(1.2, Math.min(o.w, o.h) * 0.42), b: 0, k38: 'bit', ...o }; F20.gibs.push(g); if (F20.gibs.length > 110) F20.gibs.shift(); return g; },
+  gib(o) { const g = { sx: 0, sy: 0, sw: o.w, sh: o.h, rot: 0, vr: rand(-18, 18), life: rand(9, 14), r: Math.max(1.2, Math.min(o.w, o.h) * 0.42), b: 0, k38: 'bit', ...o }; F20.gibs.push(g); if (F20.gibs.length > 220) F20.gibs.shift(); return g; },
   // throw the pieces of one part outward from its middle
   spill(c, k, n, dir, force) {
     const q = Butcher.part(c, k); if (!q) return null; const got = this.shatter(q.cv, n).map(s => { const d = Math.hypot(s.dx, s.dy) || 1, v = rand(90, 210) + force * 0.25; return this.gib({ cv: s.cv, w: s.w, h: s.h, x: q.x + s.dx, y: q.y + s.dy, vx: s.dx / d * v + dir * force * rand(0.35, 1.1), vy: s.dy / d * v * 0.8 - rand(90, 240) }); });
@@ -25149,8 +25150,8 @@ const Carnage = {
   // ---------------- intestines ----------------
   // a: { e } on a living zombie, { c } on a body, { g } on a loose piece, {} on nothing
   rope(a, n, loop) {
-    const p = this.at(a); if (!p || !this.gore()) return null; const L = this.ropes; if (L.length >= 16) { const i = L.findIndex(r => !r.a.e); L.splice(i < 0 ? 0 : i, 1); }
-    const r = { a, loop, life: 14, s: Math.random() * 9 | 0, p: [] }; for (let i = 0; i < n; i++) { const x = p[0] + rand(-1, 1) * i * 0.4, y = p[1] + i * 0.6; r.p.push({ x, y, px: x + rand(-1.4, 1.4), py: y + rand(0, 1.6) }); } L.push(r); return r;
+    const p = this.at(a); if (!p || !this.gore()) return null; const L = this.ropes; if (L.length >= 32) { const i = L.findIndex(r => !r.a.e); L.splice(i < 0 ? 0 : i, 1); }
+    const r = { a, loop, life: 40, z: 0, s: Math.random() * 9 | 0, p: [] }; for (let i = 0; i < n; i++) { const x = p[0] + rand(-1, 1) * i * 0.4, y = p[1] + i * 0.6; r.p.push({ x, y, px: x + rand(-1.4, 1.4), py: y + rand(0, 1.6) }); } L.push(r); return r;
   },
   at(a) { // where the end is tied, or null once there is nothing to be tied to
     if (a.g) return a.g.life > 0 && F20.gibs.includes(a.g) ? [a.g.x, a.g.y] : null; const z = a.e || a.c; if (!z) return null; if (a.e ? z.dead || !G.enemies.includes(z) : !(z.life > 0) || !G.corpses.includes(z)) return null;
@@ -25158,17 +25159,25 @@ const Carnage = {
     const cut = z.lim40 || ''; return a.e ? [x + f * S.tw * 0.75, z.y + z.h - S.leg - S.torso * 0.3] : [x + (cut.includes('t') ? f * S.tw * 0.5 : 0), z.y + z.h - S.leg];
   },
   stepRope(r) {
-    const P = r.p, g = GRAV * ((G && G.gravMul) || 1) / 3600, tie = this.at(r.a); if (!tie) r.a = {}; r.life -= tie && r.a.e ? 0 : 1 / 60;
+    const P = r.p, g = GRAV * ((G && G.gravMul) || 1) / 3600, tie = this.at(r.a); if (!tie && (r.a.c || r.a.g)) r.life = Math.min(r.life, 1.5); if (!tie) r.a = {}; r.life -= tie ? 0 : 1 / 60; // on a body they last as long as the body
+    if (r.z > 30) { if (!tie || Math.abs(tie[0] - P[0].x) + Math.abs(tie[1] - P[0].y) < 0.6) return; r.z = 0; } // lying still costs nothing
     for (const q of P) { let vx = (q.x - q.px) * 0.97, vy = (q.y - q.py) * 0.97; const v = Math.hypot(vx, vy); if (v > 9) { vx *= 9 / v; vy *= 9 / v; } q.px = q.x; q.py = q.y; q.x += vx; q.y += vy + g; }
     for (let k = 0; k < 4; k++) { if (tie) { P[0].x = tie[0]; P[0].y = tie[1]; if (r.loop && r.a.e) { const z = P[P.length - 1]; z.x = tie[0] - 3; z.y = tie[1] + 1.5; } }
       for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01; if (d < 2.6 && d > 1.4) continue; const m = (d - (d < 2 ? 1.4 : 2.6)) / d, w = tie && i === 1 ? 0 : 0.5; a.x += dx * m * w; a.y += dy * m * w; b.x -= dx * m * (1 - w); b.y -= dy * m * (1 - w); }
       for (let i = tie ? 1 : 0; i < P.length; i++) { const q = P[i], ty = Math.floor((q.y + 1) / TILE), t = tileT(Math.floor(q.x / TILE), ty), top = ty * TILE; if (!(isSolidT(t) || (t === 2 && q.py + 1 <= top + 2.5))) continue; if (q.py + 1 <= top + 3 || !solidAt(q.x, top - 2)) { q.y = top - 1; q.py = q.y; q.px = q.x - (q.x - q.px) * 0.6; q.f = 1; } else { q.x = q.px; q.y = q.py; } } }
+    let mv = 0; for (const q of P) mv = Math.max(mv, Math.abs(q.x - q.px) + Math.abs(q.y - q.py)); r.z = mv < 0.35 && !r.a.e ? r.z + 1 : 0;
     const e = P[P.length - 1]; if (tie && Math.hypot(e.x - tie[0], e.y - tie[1]) > P.length * 2.6 * 2.2) for (const q of P) { q.x = q.px = tie[0]; q.y = q.py = tie[1]; } // it was carried a long way at once
     const c = G.lv.lctx, m = P[1 + Math.random() * (P.length - 1) | 0]; if (c && m.f && Math.abs(m.x - m.px) > 0.25 && Grit38.floor(m.x, Math.round(m.y + 1))) { c.fillStyle = Math.random() < 0.5 ? 'rgba(104,8,8,0.6)' : 'rgba(74,4,4,0.6)'; c.fillRect(Math.round(m.x) - 1, Math.round(m.y + 1), 3, 1); } m.f = 0;
     if (tie && Math.random() < 0.05) Particles.spawn(e.x, e.y, rand(-8, 8), 10, 0.5, 1, '#7a0c0c', 'blood');
   },
   drawRopes(ctx, cx, cy) { // coils: the line wanders from side to side, and heaps up where it lies on the floor
-    if (!this.gore()) return; for (const r of this.ropes) { const P = r.p, x0 = P[0].x - cx; if (x0 < -50 || x0 > W + 50) continue; const dots = []; let run = r.s;
+    if (!this.gore()) return; for (const r of this.ropes) { const P = r.p, x0 = P[0].x - cx; if (x0 < -50 || x0 > W + 50) continue; if (r.z <= 30) r.pic = null; else { if (!r.pic) r.pic = this.still(r); ctx.globalAlpha = clamp(r.life, 0, 1) * (r.a.c ? clamp(r.a.c.life, 0, 1) : 1); ctx.drawImage(r.pic.cv, r.pic.x - cx, r.pic.y - cy); continue; } this.coil(ctx, r, cx, cy); } ctx.globalAlpha = 1;
+  },
+  still(r) { // guts at rest become one small picture
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const q of r.p) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); } x0 = Math.floor(x0) - 6; y0 = Math.floor(y0) - 8; const cv = document.createElement('canvas'); cv.width = Math.ceil(x1 - x0) + 7; cv.height = Math.ceil(y1 - y0) + 7; const l = r.life; r.life = 9; this.coil(cv.getContext('2d'), r, x0, y0); r.life = l; return { cv, x: x0, y: y0 };
+  },
+  coil(ctx, r, cx, cy) {
+    { const P = r.p, dots = []; let run = r.s;
       for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, n = Math.max(2, Math.ceil(d * 1.6)), flat = Math.abs(dy) < 0.6;
         for (let k = 0; k < n; k++) { run += 0.62; const s = Math.sin(run), w = i === 1 ? k / n : 1, ox = flat ? s * 1.1 : -dy / d * s * 1.7, oy = flat ? -(1 + Math.sin(run * 0.83 + r.s)) * 1.5 : dx / d * s * 1.7; dots.push(Math.round(a.x + dx * k / n + ox * w - cx), Math.round(a.y + dy * k / n + oy * w - cy)); } }
       ctx.globalAlpha = clamp(r.life, 0, 1); ctx.fillStyle = '#4a0f12'; for (let i = 0; i < dots.length; i += 2) { ctx.fillRect(dots[i] - 1, dots[i + 1], 3, 1); ctx.fillRect(dots[i], dots[i + 1] - 1, 1, 3); }
@@ -25228,7 +25237,7 @@ Object.assign(Grit38.ART, {
   return r;
 }; }
 { const _uc = Session.prototype.updateCorpses; Session.prototype.updateCorpses = function (dt) {
-  const r = _uc.call(this, dt), C = Carnage; C.bud = 4; if (!C.gore()) { C.ropes.length = 0; return r; }
+  const r = _uc.call(this, dt), C = Carnage; C.bud = 4; for (const q of F20.gibs) if (q.still && !q.long41) { q.long41 = true; q.life = rand(60, 90); } // pieces stay where they land if (!C.gore()) { C.ropes.length = 0; return r; }
   for (const c of this.corpses) if (c.spout41 > 0) { c.spout41 -= dt; if (Math.random() < dt * 50) { const p = C.at({ c }); if (p) Particles.spawn(p[0], p[1] - 1, rand(-45, 45), -190 * c.spout41 / 1.3 * rand(0.6, 1.1) - 20, rand(0.5, 0.9), Math.random() < 0.3 ? 2 : 1, Math.random() < 0.5 ? '#a81614' : '#7a0c0c', 'blood'); } }
   if (C.ropes.length) { C.acc = Math.min(0.05, C.acc + dt); while (C.acc >= 1 / 60 - 1e-6) { C.acc -= 1 / 60; for (const q of C.ropes) C.stepRope(q); } C.ropes = C.ropes.filter(q => q.life > 0 && q.p[0].y < this.lv.h * TILE + 80); } return r;
 }; }
