@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="ironbolt-build" content="89ae70d8879771e95c3744cd4db5fe073af65326b26da23d500090464a118f20">
-<!-- Deadline-Operation-1801 v40.0 - STUDY EDITION single-file build 2026-12-21 -->
+<meta name="ironbolt-build" content="ae0a8a4dcc2f82bb7e181c152aaabfbe8548997987edf679c1681c78c956006f">
+<!-- Deadline-Operation-1801 v41.0 - STUDY EDITION single-file build 2026-12-21 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadline: Study Edition</title>
@@ -7472,7 +7472,7 @@ UI.toggleMut = function (k) { const a = this.modeCfg.mutators = this.modeCfg.mut
 // POLISH: What's New newsletter, smoother camera & movement, sharper scaling,
 // lighting / shadows / vignette / color grading, and a few secrets.
 // =====================================================================================
-const GAME_VERSION = '40.0';
+const GAME_VERSION = '41.0';
 
 // ---------------- WHAT'S NEW (newsletter) ----------------
 const NEWS = [
@@ -16992,6 +16992,7 @@ NEWS.unshift({ v: '37.0', date: 'December 2026', title: 'Quarantine Zone: fairer
 NEWS.unshift({ v: '38.0', date: 'December 2026', title: 'Grit', tag: 'LATEST', items: [['🎯', 'Guns answer every click', 'Clicks and keys pressed while your gun is cycling, or during the tiny freeze on a hit, are no longer lost. You can shoot out of the end of a melee swing, and weapons swap faster.'], ['🧟', 'Point-blank shots land', 'Bullets used to start at the end of the barrel and could skip a zombie pressed against you. Fixed.'], ['🩸', 'Wounds that stay', 'Holes open up where you hit, bleed, and tear wider if you keep hitting the same spot.'], ['💀', 'Messier deaths', 'Headless bodies may stand for a moment while the neck pumps. Bodies burst into ribs, bones and guts, and pools spread across the floor. Walk through one and you leave red footprints.'], ['🔥', 'Gun grit', 'Barrels glow and smoke when hot, casings stay on the floor, bullets leave holes, and big hits sound deeper. The gore switch in Settings still turns the blood off.']] });
 NEWS.unshift({ v: '39.0', date: 'December 2026', title: 'Cold Steel', tag: 'LATEST', items: [['🗡️', 'Every melee weapon hits its own way', 'Machete, katana and scythe slice heads off and cut bodies in two. The axe splits them down the middle. The sledgehammer and gauntlets crush. The knife and spear stab in and come out red.'], ['🪚', 'A meaner chainsaw', 'It holds a zombie in place and grinds through, spraying blood back at you.'], ['💥', 'Swings with weight', 'The blade stops for an instant in the body, the camera kicks with the swing, and machete, katana and scythe swings alternate down and up.'], ['🩸', 'Bloody blades', 'Cuts show on the body, blood flies off the blade, and your weapon stays red.'], ['🔊', 'New sounds', 'Slices, stabs, chops, crunches and a clang with sparks when you hit a wall.']] });
 NEWS.unshift({ v: '40.0', date: 'December 2026', title: 'Butcher', tag: 'LATEST', items: [['🩸', 'Limbs come off', 'Shoot, slash or blow the arms and legs off zombies that are still coming at you. One arm hits softer. No arms hits a lot softer. No legs means it crawls.'], ['💀', 'Glory kills are real kills now', 'Badly hurt and stunned zombies glow. Press melee near one and you dash in and finish it: heads ripped off and thrown, bodies split, skewered, stomped or hurled into the crowd. You cannot be hurt during it, you get health, and you move faster for a moment after.'], ['🤸', 'Bodies fall like bodies', 'Loose, jointed bodies that fold, tumble and fly from blasts. A body thrown hard enough flattens whoever it hits. Shoot the dead and they come apart.'], ['💥', 'Explosions throw everything', 'Survivors lose limbs and tumble through the air. Bodies and chunks on the floor go flying again.'], ['🏃', 'Faster on your feet', 'You move a little quicker in fights against zombies.'], ['⚙️', 'Gore & Bodies switch', 'Turn it off in Settings and there is no blood and nothing comes off. Bodies still fall and fly.']] });
+NEWS.unshift({ v: '41.0', date: 'December 2026', title: 'Carnage', tag: 'LATEST', items: [['🧠', 'Skulls burst', 'A high caliber round to the head no longer knocks it off. The skull bursts into pieces: jaw, teeth, bone, brain and eyes.'], ['💥', 'Bodies break apart', 'Hit the torso with something big and it comes apart, ribs and organs and all. Sometimes only the legs are left, still standing there.'], ['🪢', 'Guts', 'Zombies cut off at the waist drag their intestines behind them. Badly hurt ones walk around with theirs hanging out.'], ['🔨', 'Hammers too', 'Crushing weapons burst skulls and bodies the same way, and big rounds blow up the dead.'], ['⚙️', 'Gore & Bodies switch', 'Turn it off in Settings and none of this happens.']] });
 NEWS.forEach((n, i) => { if (i > 0 && n.tag === 'LATEST') n.tag = ''; });
 
 </script>
@@ -18330,7 +18331,7 @@ const Studio = (() => {
       const [r, g, b] = hx(c); d[k * 4] = r; d[k * 4 + 1] = g; d[k * 4 + 2] = b; d[k * 4 + 3] = a;
     }
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.getContext('2d').putImageData(img, 0, 0);
-    return { c: cv, ax, ay };
+    return { c: cv, ax, ay, img };
   }
 
   // ---------------- skeleton ----------------
@@ -18407,6 +18408,7 @@ const Studio = (() => {
     if (type === 'runner' && look === 1) mats.cloth = '#2f4a7b';
     if (type === 'leaper') mats.cloth = '#4a4236';
     if (type === 'screamer') mats.cloth = look ? '#8d9aa3' : '#6a3a56';
+    if (o.guts && ZOMBIES[o.guts]) { mats.skin = ZOMBIES[o.guts].skin; mats.cloth = ZOMBIES[o.guts].cloth; } // still wearing what they had on
     if (o.ice) { for (const k of Object.keys(mats)) mats[k] = ICE[k]; for (const k of Object.keys(MAT)) mats[k] = ICE.other; mats.other = ICE.other; mats.sac = '#d8f4ff'; }
     const parts = []; const add_ = (p) => (parts.push(p), p); kit.parts = parts;
     const cap = (a, b, r0, r1, mat, g, ex) => add_(Object.assign({ k: 'cap', a, b, r0, r1, mat, g }, ex));
@@ -18419,6 +18421,7 @@ const Studio = (() => {
     const sleeve = { shirt: look !== 2, track: 1, army: 1, riot: 1, hood: 1, gown: 0, rags: 0, brute: 0, bloat: 0, none: 0 }[S.top];
     const legMat = 'pants';
     const arm = (A, g, back) => {
+      if (cut.includes('t')) return;
       if (cut.includes(back ? 'b' : 'a')) { stump(A.s, ar * 1.15, g); return; }
       const up = sleeve ? 'cloth' : skinCol;
       cap(A.s, A.e, ar * 1.05, ar * 0.92, up, g, { bias: back ? -0.15 : 0, tx: S.top === 'track' && sleeve ? (u, v) => Math.abs(v) < 0.35 ? { m: 'stripe', t: back ? 2 : 3 } : null : S.top === 'army' ? (u) => u < 0.9 ? { d: -1 } : null : null });
@@ -18492,6 +18495,10 @@ const Studio = (() => {
     arm(P.arms[0], 7, false);
     if (S.extra) S.extra('front', P, kit, o, headC, H);
     if (S.top === 'riot' && o.shield) { const h = P.arms[0].h; box(add(h, [0.8, -1.0]), 1.0, S.leg * 0.95, 0.05, 'shield', 8, { flat: 1, bias: 0.25, tx: (u, v) => Math.abs(u) > 0.5 || Math.abs(v) > S.leg * 0.95 - 0.8 ? { m: 'metal', t: 3 } : Math.abs(v + 2) < 0.5 ? { m: 'stripe', t: 3 } : null }); }
+    if (cut.includes('t') && !only) { // only the legs are left: a raw waist with the spine sticking out (js/carnage41.js)
+      for (let i = parts.length - 1; i >= 0; i--) if (parts[i].g !== 2 && parts[i].g !== 4 && !(parts[i].g === 3 && parts[i].mat === 'pants')) parts.splice(i, 1);
+      const w = add(P.hip, mul(P.up, 1)); ell(w, S.tw * 0.95, Math.max(1.3, S.lr), P.lean, 'gore', 5, { bias: 0.35 }); ell(add(w, [S.tw * 0.35, -0.6]), 1.1, 0.9, 0, 'blood', 5, { bias: 0.5 }); cap(w, add(w, mul(P.up, S.torso * 0.42)), 0.75, 0.5, 'bone', 6, { keep: 1 });
+    }
     if (only) { if (only.has(7)) stump(P.arms[0].s, ar, 7); if (only.has(1)) stump(P.arms[1].s, ar, 1); if (only.has(4)) stump(P.feet[0].hip, lr, 4); if (only.has(2)) stump(P.feet[1].hip, lr, 2); if (only.has(3)) { stump(P.sh, S.head * 0.5, 3); stump(P.hip, lr, 3); } for (let i = parts.length - 1; i >= 0; i--) if (!only.has(parts[i].g)) parts.splice(i, 1); }
     if (o.wn) for (const [u, v] of o.wn) ell(add(add(P.hip, mul(P.up, S.torso * v)), [u, 0]), 1.2, 1, 0, 'gore', 3, { keep: 1 });
     if (o.W) return render(parts, o.W, o.W, o.W >> 1, o.W >> 1, o.f, mats, only && !only.has(5) ? null : (put, toneAt) => deco(type, S, P, put, toneAt, o, headC, H, mats));
@@ -18526,11 +18533,12 @@ const Studio = (() => {
     const he1 = v2(back[0] - 1.5 - 1.5 * pull, -1.8), hh1 = v2(back[0] + 0.5 - 2.5 * pull, -0.6);
     cap(back, he1, 1.0, 0.95, 'cloth', 1, { bias: -0.15 }); cap(he1, hh1, 0.95, 0.8, 'skin', 1, { bias: -0.15 }); ell(hh1, 1.0, 0.8, 0, 'skin', 1, { bias: -0.15 });
     // legs drag behind
-    cap(hip, v2(-8.2, -1.4), 1.25, 1.05, 'pants', 2, { bias: -0.15 }); cap(v2(-8.2, -1.4), v2(-11.0, -0.9), 1.05, 0.9, 'pants', 2, { bias: -0.15 }); ell(v2(-11.7, -1.2), 0.8, 1.2, 0.2, 'shoe', 2, {});
+    if (!o.guts) { cap(hip, v2(-8.2, -1.4), 1.25, 1.05, 'pants', 2, { bias: -0.15 }); cap(v2(-8.2, -1.4), v2(-11.0, -0.9), 1.05, 0.9, 'pants', 2, { bias: -0.15 }); ell(v2(-11.7, -1.2), 0.8, 1.2, 0.2, 'shoe', 2, {}); }
     ell(add(hip, [0, 0.1]), 2.2, 1.6, 0.1, 'pants', 3, {});
     box(v2((hip[0] + sh[0]) / 2, (hip[1] + sh[1]) / 2), 4.6, 2.2, -0.12, 'cloth', 3, { tx: (u, v) => v > 0.8 && u > -1 && u < 3 ? { m: 'skin', d: Math.floor(u + 9) % 2 ? -2 : 0 } : hash(Math.floor(u), Math.floor(v), seed) > 0.85 ? { m: 'blood' } : null, cut: (u, v) => v > 1.3 && hash(Math.floor(u), 7, seed) > 0.5 });
-    cap(v2(-7.6, -2.1), v2(look ? -9.2 : -10.0, -2.4), 1.1, 0.95, 'pants', 4, {});
-    if (look) { cap(v2(-9.2, -2.4), v2(-10.4, -2.2), 0.55, 0.45, 'bone', 4, { keep: 1 }); ell(v2(-9.3, -2.4), 1.0, 1.0, 0, 'gore', 4, {}); } else { cap(v2(-10.0, -2.4), v2(-12.2, -1.8), 0.95, 0.85, 'pants', 4, {}); ell(v2(-12.9, -2.0), 0.8, 1.2, 0.2, 'shoe', 4, {}); }
+    if (o.guts) { ell(v2(-6.6, -2.8), 1.7, 1.9, 0.1, 'gore', 4, { bias: 0.35 }); ell(v2(-7.4, -1.6), 1.2, 0.8, 0.3, 'blood', 4, { bias: 0.4 }); cap(v2(-7.0, -3.5), v2(-10.6, -3.0), 0.75, 0.5, 'bone', 4, { keep: 1 }); ell(v2(-8.4, -2.4), 0.9, 0.6, 0.2, 'gore', 4, { bias: 0.2 }); } // torn off at the waist
+    else cap(v2(-7.6, -2.1), v2(look ? -9.2 : -10.0, -2.4), 1.1, 0.95, 'pants', 4, {});
+    if (o.guts) void 0; else if (look) { cap(v2(-9.2, -2.4), v2(-10.4, -2.2), 0.55, 0.45, 'bone', 4, { keep: 1 }); ell(v2(-9.3, -2.4), 1.0, 1.0, 0, 'gore', 4, {}); } else { cap(v2(-10.0, -2.4), v2(-12.2, -1.8), 0.95, 0.85, 'pants', 4, {}); ell(v2(-12.9, -2.0), 0.8, 1.2, 0.2, 'shoe', 4, {}); }
     const hc = v2(sh[0] + 3.2, sh[1] - 1.3 + 0.3 * pull); const H = S.head;
     if (o.headless) { cap(sh, add(sh, [1.4, -0.4]), 1.0, 0.9, 'skin', 5, { bias: -0.2 }); ell(add(sh, [1.6, -0.5]), 1.0, 0.9, 0, 'gore', 5, { bias: 0.2 }); } else {
     cap(sh, add(hc, [-1, 0.6]), 1.1, 1.0, 'skin', 5, { bias: -0.2 });
@@ -18569,15 +18577,15 @@ const Studio = (() => {
       helmet: z.type === 'armored' ? z.helmet > 0 || z.helmet === undefined && !!T.helmet : 0,
       shield: z.type === 'shield' ? (z.shield === undefined ? 1 : z.shield > 0) : 0,
       pulse: z.type === 'exploder' && Math.sin((z.t || 0) * 12) > 0,
-      ice: z.frozen > 0, cut: z.lim40 || '', big: !!(g && g.mutators && g.mutators.includes('bighead')),
+      ice: z.frozen > 0, cut: z.lim40 || '', guts: z.was41 || '', big: !!(g && g.mutators && g.mutators.includes('bighead')),
       hat: typeof Secrets !== 'undefined' && Secrets.festive && Secrets.festive(),
     };
   }
   function frame(type, o) {
-    const k = type + '|' + o.q + '|' + o.f + '|' + o.look + '|' + (o.air ? 1 : 0) + (o.windup ? 1 : 0) + (o.strike ? 1 : 0) + (o.scream ? 1 : 0) + (o.spit ? 1 : 0) + (o.helmet ? 1 : 0) + (o.shield ? 1 : 0) + (o.pulse ? 1 : 0) + (o.ice ? 1 : 0) + (o.big ? 1 : 0) + (o.hat ? 1 : 0) + (o.dead ? 'd' : '') + (o.headless ? 'h' : '') + (o.cut ? '|' + o.cut : '');
+    const k = type + '|' + o.q + '|' + o.f + '|' + o.look + '|' + (o.air ? 1 : 0) + (o.windup ? 1 : 0) + (o.strike ? 1 : 0) + (o.scream ? 1 : 0) + (o.spit ? 1 : 0) + (o.helmet ? 1 : 0) + (o.shield ? 1 : 0) + (o.pulse ? 1 : 0) + (o.ice ? 1 : 0) + (o.big ? 1 : 0) + (o.hat ? 1 : 0) + (o.dead ? 'd' : '') + (o.headless ? 'h' : '') + (o.cut ? '|' + o.cut : '') + (o.guts ? '|g' + o.guts : '');
     let fr = cache.get(k); if (fr) return fr;
     if (cache.size > 2400) cache.clear();
-    fr = build(type, o); built++; cache.set(k, fr); return fr;
+    fr = build(type, o); built++; delete fr.img; /* pixels are only kept for limbs (js/butcher40.js) */ cache.set(k, fr); return fr;
   }
   const tinted = new WeakMap();
   function tint(fr, col, key) {
@@ -24850,9 +24858,9 @@ const Butcher = {
   part(z, k) {
     const D = z.doll, o = { ...Studio.opts({ ...z, rot: undefined }), headless: false, cut: '', shield: 0, only: this.SET[k] }; let P = null; if (D) { P = this.pose(D, o.f); o.dead = true; } else P = Studio.pose(Studio.SPEC[z.type], o.ph, o);
     const key = D ? null : [z.type, k, o.q, o.f, o.look, o.ice ? 1 : 0, o.big ? 1 : 0, o.hat ? 1 : 0, o.air ? 1 : 0, o.windup ? 1 : 0, o.strike ? 1 : 0].join(), at = q => q && { cv: q.cv, w: q.w, h: q.h, x: (D ? D.p.hip.x : z.x + z.w / 2) + q.dx, y: (D ? D.p.hip.y : z.y + z.h) + q.dy }; if (key && this.cut.has(key)) return at(this.cut.get(key)); this.bud--;
-    o.P = P; o.W = 96; const fr = Studio.build(z.type, o), W = fr.c.width, d = fr.c.getContext('2d').getImageData(0, 0, W, W).data; let x0 = W, y0 = W, x1 = -1, y1 = -1;
+    o.P = P; o.W = D ? D.W : Math.min(96, 2 * Math.ceil(z.h + 11)); /* a tight frame is several times quicker to draw */ const fr = Studio.build(z.type, o), W = fr.c.width, d = fr.img.data; let x0 = W, y0 = W, x1 = -1, y1 = -1;
     for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-    if (x1 < 0) return null; const w = x1 - x0 + 1, h = y1 - y0 + 1, cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(fr.c, -x0, -y0);
+    if (x1 < 0) return null; const w = x1 - x0 + 1, h = y1 - y0 + 1, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const im = new ImageData(w, h); for (let y = 0; y < h; y++) im.data.set(d.subarray(((y + y0) * W + x0) * 4, ((y + y0) * W + x0 + w) * 4), y * w * 4); cv.getContext('2d').putImageData(im, 0, 0); cv.px41 = im; // reading a picture back is slow, so the pixels stay with it
     const q = { cv, w, h, dx: x0 + w / 2 - fr.ax, dy: y0 + h / 2 - fr.ay }; if (key) { if (this.cut.size > 900) this.cut.clear(); this.cut.set(key, q); } return at(q);
   },
   fling(z, k, vx, vy) {
@@ -24928,7 +24936,7 @@ const Butcher = {
   },
   draw(ctx, c, cx, cy) {
     if (c.stand38 > 0) return false; const D = c.doll, h = D.p.hip, x = h.x - cx, y = h.y - cy; if (x < -60 || x > W + 60 || y < -60 || y > H + 60) return true;
-    if (!D.fr || (!D.still && D.n++ % (this.active > 5 ? 3 : 2) === 0)) { const o = Studio.opts({ ...c, rot: 0 }); o.P = this.pose(D, D.f); o.f = D.f; o.W = D.W; o.wn = D.wn; o.shield = 0; D.fr = Studio.build(c.type, o); }
+    if (!D.fr || (!D.still && D.n++ % (this.active > 5 ? 3 : 2) === 0)) { const o = Studio.opts({ ...c, rot: 0 }); o.P = this.pose(D, D.f); o.f = D.f; o.W = D.W; o.wn = D.wn; o.shield = 0; D.fr = Studio.build(c.type, o); delete D.fr.img; }
     const a = ctx.globalAlpha; ctx.globalAlpha = a * clamp(c.life, 0, 1); const X = Math.round(x - D.fr.ax), Y = Math.round(y - D.fr.ay); if (D.still && typeof Sharp !== 'undefined') Sharp.sprite(ctx, D.fr.c, X, Y); else ctx.drawImage(D.fr.c, X, Y); ctx.globalAlpha = a; return true;
   },
   // a limb off a body on the floor (or in the air)
@@ -25047,6 +25055,184 @@ const Butcher = {
   if (this.rush40 > 0) this.rush40 -= dt; if (this.glory40) { if (this.dead || this.vehicle || !G || this !== G.player) this.glory40 = null; else { for (const k of ['fireCD', 'swapT', 'dashCD', 'flash']) if (this[k] > 0) this[k] -= dt; Butcher.gloryStep(this, dt); return; } } return _u.apply(this, arguments);
 }; }
 { const _i = Session.prototype.init; Session.prototype.init = function () { Butcher.acc = 0; Butcher.active = 0; Butcher.whole = false; return _i.apply(this, arguments); }; }
+
+</script>
+<script>/* ib:js/carnage41.js */
+// =====================================================================================
+// 41.0 CARNAGE
+//   High caliber kills depend on where the round lands: a skull bursts into pieces, a torso breaks
+//   apart (sometimes only the legs are left standing), a hip shot takes both legs off.
+//   Intestines are real ropes: they hang from open bellies and torn waists, swing, and drag behind.
+//   Pieces are cut out of the zombie's own artwork, so they match whoever they came from.
+//   Settings > Gore & Bodies off: none of this happens.
+// =====================================================================================
+const Carnage = {
+  bud: 4, K: null, shot: false, ropes: [], acc: 0, tagT: 0,
+  gore: () => Env8.gore(),
+  // is this hit from something that breaks bodies?
+  big(o, e) {
+    if (!['bullet', 'pellet'].includes(o.kind)) return false; const w = o.wid && WEAPONS[o.wid]; if (!w) return ['turret', 'sentry', 'vehicle'].includes(o.src) && (o.dmg || 0) >= 50;
+    if (w.pellets) return w.dmg * w.pellets >= 45 && !!e && Math.abs(e.x + e.w / 2 - G.player.x) < 130; return w.dmg >= 30;
+  },
+  zone(e, o) { if (o.crit) return 'head'; if (o.hy === undefined) return 'torso'; const at = (o.hy - e.y) / e.h; return at < 0.27 ? 'head' : at > 0.7 ? 'legs' : 'torso'; },
+
+  // ---------------- breaking a picture into jagged pieces ----------------
+  sets: new WeakMap(),
+  shatter(cv, n) {
+    let L = this.sets.get(cv); if (!L) this.sets.set(cv, L = []); if (L.length >= 3) return L[Math.random() * 3 | 0];
+    const w = cv.width, h = cv.height, d = (cv.px41 || cv.getContext('2d').getImageData(0, 0, w, h)).data, on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 0, seeds = [], id = new Int8Array(w * h).fill(-1);
+    for (let t = 0; seeds.length < n && t < 200; t++) { const x = Math.random() * w | 0, y = Math.random() * h | 0; if (on(x, y) && !seeds.some(s => Math.hypot(s[0] - x, s[1] - y) < Math.min(w, h) * (t < 100 ? 0.35 : 0.15))) seeds.push([x, y]); }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (on(x, y)) { let b = 1e9; seeds.forEach((s, i) => { const q = Math.hypot(s[0] - x, s[1] - y) + Math.random() * 0.9; if (q < b) { b = q; id[y * w + x] = i; } }); }
+    const out = []; seeds.forEach((s, i) => {
+      let x0 = w, y0 = h, x1 = -1, y1 = -1, m = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (id[y * w + x] === i) { m++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } if (m < 4) return;
+      const W = x1 - x0 + 1, H = y1 - y0 + 1, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), im = g.createImageData(W, H);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = x + x0, Y = y + y0, k = Y * w + X; if (id[k] !== i) continue; let raw = false; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (on(X + a, Y + b) && id[(Y + b) * w + X + a] !== i) raw = true;
+        const r = Math.random(), col = raw ? r < 0.22 ? [214, 200, 164] : r < 0.6 ? [150, 24, 22] : [88, 10, 12] : [d[k * 4], d[k * 4 + 1], d[k * 4 + 2]]; const j = (y * W + x) * 4; im.data[j] = col[0]; im.data[j + 1] = col[1]; im.data[j + 2] = col[2]; im.data[j + 3] = 255; }
+      g.putImageData(im, 0, 0); out.push({ cv: c, w: W, h: H, dx: x0 + W / 2 - w / 2, dy: y0 + H / 2 - h / 2 });
+    });
+    L.push(out); return out;
+  },
+  gib(o) { const g = { sx: 0, sy: 0, sw: o.w, sh: o.h, rot: 0, vr: rand(-18, 18), life: rand(9, 14), r: Math.max(1.2, Math.min(o.w, o.h) * 0.42), b: 0, k38: 'bit', ...o }; F20.gibs.push(g); if (F20.gibs.length > 110) F20.gibs.shift(); return g; },
+  // throw the pieces of one part outward from its middle
+  spill(c, k, n, dir, force) {
+    const q = Butcher.part(c, k); if (!q) return null; const got = this.shatter(q.cv, n).map(s => { const d = Math.hypot(s.dx, s.dy) || 1, v = rand(90, 210) + force * 0.25; return this.gib({ cv: s.cv, w: s.w, h: s.h, x: q.x + s.dx, y: q.y + s.dy, vx: s.dx / d * v + dir * force * rand(0.35, 1.1), vy: s.dy / d * v * 0.8 - rand(90, 240) }); });
+    q.got = got; return q;
+  },
+  mist(x, y, dir, n, spread) {
+    for (let i = 0; i < n; i++) { const a = (dir < 0 ? Math.PI : 0) + rand(-0.75, 0.75), v = rand(120, 460); Particles.spawn(x, y, Math.cos(a) * v, Math.sin(a) * v - rand(20, 120), rand(0.5, 1.2), i % 4 ? 1 : 2, i % 3 ? '#7a0c0c' : '#b01c1a', 'blood'); }
+    for (let i = 0; i < spread; i++) Particles.spawn(x + rand(-4, 4), y + rand(-4, 4), dir * rand(10, 80) + rand(-20, 20), rand(-30, 12), rand(0.25, 0.5), rand(2, 5), i % 2 ? '#7c1414' : '#5a0c0e', 'smoke', 0);
+  },
+  tag(x, y, t) { if (G.time < this.tagT && G.time > this.tagT - 1) return; this.tagT = G.time + 0.35; Floaters.add(x, y, t, '#ff5a4a', 10, 0.8); },
+
+  // ---------------- heads ----------------
+  popHead(c, dir, force, heavy) {
+    if (c.headless || (c.lim40 || '').includes('h')) return false; const q = this.spill(c, 'h', heavy ? 6 : 5, dir, force); if (!q) return false; const x = q.x, y = q.y;
+    for (const k of ['jaw', 'shard1', 'shard2', 'shard1', 'brainL', 'brainR', 'brain', 'teeth', 'eye', 'eye']) if (k === 'jaw' || Math.random() < 0.8) Grit38.chunk(k, x, y, dir, force * 0.7);
+    this.mist(x, y, dir, 26, 7); Butcher.snd('skull41', 1); this.tag(x, y - 14, 'SKULL BURST'); return true;
+  },
+
+  // ---------------- torsos ----------------
+  ORG: ['ribs', 'ribs', 'heart', 'lung', 'lung', 'liver', 'spine', 'gut', 'stomach', 'meat', 'meat2', 'bone'],
+  open(c, dir, force) { // the torso itself breaks up, and everything in it comes out
+    const q = this.spill(c, 't', c.type === 'brute' ? 9 : 6, dir, force); if (!q) return null; for (const k of this.ORG) if (Math.random() < 0.8) Grit38.chunk(k, q.x, q.y, dir, force * 0.75);
+    this.mist(q.x, q.y, dir, 38, 12); const g = q.got.slice().sort((a, b) => b.w * b.h - a.w * a.h); if (g[0]) this.rope({ g: g[0] }, 10); if (g[1]) this.rope({ g: g[1] }, 7); Butcher.snd('burst41', 1); return q;
+  },
+  burst(c, dir, force) { // nothing left
+    const cut = c.lim40 || ''; if (cut.includes('t')) return false; const q = this.open(c, dir, force); if (!q) return false;
+    if (!c.headless && Math.random() < 0.4) this.popHead(c, dir, force * 0.7); else if (!c.headless) Butcher.fling(c, 'h', dir * force * rand(0.3, 0.9), -rand(220, 380));
+    for (const k of 'abfk') if (!cut.includes(k)) Butcher.fling(c, k, dir * force * rand(0.2, 1.1) + rand(-130, 130), -rand(110, 300)); Grit38.pool(q.x, c.y + c.h, 34); this.tag(q.x, q.y - 22, 'BLOWN APART'); return true;
+  },
+  topOff(c, dir, force) { // the legs have not heard the news
+    const cut = c.lim40 || ''; if (cut.includes('t') || cut.includes('f') || cut.includes('k')) return false; const q = this.open(c, dir, force); if (!q) return false;
+    if (!c.headless) Butcher.fling(c, 'h', dir * force * rand(0.3, 0.9), -rand(240, 400)); for (const k of 'ab') if (!cut.includes(k)) Butcher.fling(c, k, dir * force * rand(0.3, 1.1) + rand(-90, 90), -rand(140, 320));
+    c.headless = true; c.lim40 = 'abt'; c.pump38 = 0; c.spout41 = 1.3; this.rope({ c }, 9); this.tag(q.x, q.y - 22, 'TOP HALF GONE'); return true;
+  },
+  legsOff(c, dir, force) {
+    const cut = c.lim40 || ''; if (cut.includes('f') || cut.includes('k')) return false; for (const k of 'fk') Butcher.fling(c, k, dir * force * rand(0.3, 1) + rand(-70, 70), -rand(100, 230)); c.lim40 = [...cut + 'fk'].sort().join('');
+    this.rope({ c }, 12); this.rope({ c }, 8); const x = c.x + c.w / 2, y = c.y + c.h * 0.6; for (const k of ['gut', 'meat', 'bone', 'bone2']) Grit38.chunk(k, x, y, dir, 120); this.mist(x, y, dir, 18, 5); Butcher.snd('burst41', 0.7); this.tag(x, y - 24, 'CUT IN HALF'); return true;
+  },
+
+  // ---------------- a high caliber kill ----------------
+  kill(e, c, o) {
+    const g = G, dir = o.dir || Math.sign(e.x - g.player.x) || 1, w = WEAPONS[o.wid], pow = w ? w.dmg * (w.pellets || 1) : o.dmg || 60, force = clamp(150 + pow * 0.9, 180, 400), blow = o.kind === 'explosive', z = blow ? null : this.zone(e, o), gone = () => { const i = g.corpses.indexOf(c); if (i >= 0) g.corpses.splice(i, 1); }, still = e.onGround;
+    if (this.bud-- <= 0) { if (F20.tear(c, dir, force)) gone(); return; }
+    const plant = t => { c.stand38 = t; c.x = e.x; c.y = e.y; c.vx = c.vy = 0; c.rot = 0; }, r = Math.random();
+    if (blow) { if (r < 0.5) { if (this.burst(c, dir * 0.6, force)) gone(); } else if (r < 0.8) { this.legsOff(c, dir, force); c.vx = dir * rand(120, 320); c.vy = -rand(240, 400); } else if (F20.tear(c, dir * 0.6, force)) gone(); }
+    else if (z === 'head') { c.headless = false; this.popHead(c, dir, force, pow >= 100); c.headless = true; c.pump38 = 1.7; if (still && r < 0.7) plant(rand(0.4, 0.8)); else c.vx += dir * force * 0.8; }
+    else if (z === 'legs' && this.legsOff(c, dir, force)) { c.vx = dir * rand(30, 90); c.vy = -rand(60, 130); }
+    else if (still && r < 0.42 && this.topOff(c, dir, force)) plant(rand(0.5, 0.9));
+    else if (this.burst(c, dir, force)) gone();
+    Audio.at(e.x + e.w / 2).play('gib20', 0.7); if (o.src === 'player' && !o.lt) { F20.stop(0.045); g.shake(4); g.camKick(dir * 3, -1); }
+  },
+
+  // ---------------- intestines ----------------
+  // a: { e } on a living zombie, { c } on a body, { g } on a loose piece, {} on nothing
+  rope(a, n, loop) {
+    const p = this.at(a); if (!p || !this.gore()) return null; const L = this.ropes; if (L.length >= 16) { const i = L.findIndex(r => !r.a.e); L.splice(i < 0 ? 0 : i, 1); }
+    const r = { a, loop, life: 14, s: Math.random() * 9 | 0, p: [] }; for (let i = 0; i < n; i++) { const x = p[0] + rand(-1, 1) * i * 0.4, y = p[1] + i * 0.6; r.p.push({ x, y, px: x + rand(-1.4, 1.4), py: y + rand(0, 1.6) }); } L.push(r); return r;
+  },
+  at(a) { // where the end is tied, or null once there is nothing to be tied to
+    if (a.g) return a.g.life > 0 && F20.gibs.includes(a.g) ? [a.g.x, a.g.y] : null; const z = a.e || a.c; if (!z) return null; if (a.e ? z.dead || !G.enemies.includes(z) : !(z.life > 0) || !G.corpses.includes(z)) return null;
+    if (z.doll) return [z.doll.p.hip.x, z.doll.p.hip.y]; const f = z.facing < 0 ? -1 : 1, x = z.x + z.w / 2; if (z.type === 'crawler') return [x - f * 6.5, z.y + z.h - 3]; const S = Studio.SPEC[z.type]; if (!S) return [x, z.y + z.h * 0.5];
+    const cut = z.lim40 || ''; return a.e ? [x + f * S.tw * 0.75, z.y + z.h - S.leg - S.torso * 0.3] : [x + (cut.includes('t') ? f * S.tw * 0.5 : 0), z.y + z.h - S.leg];
+  },
+  stepRope(r) {
+    const P = r.p, g = GRAV * ((G && G.gravMul) || 1) / 3600, tie = this.at(r.a); if (!tie) r.a = {}; r.life -= tie && r.a.e ? 0 : 1 / 60;
+    for (const q of P) { let vx = (q.x - q.px) * 0.97, vy = (q.y - q.py) * 0.97; const v = Math.hypot(vx, vy); if (v > 9) { vx *= 9 / v; vy *= 9 / v; } q.px = q.x; q.py = q.y; q.x += vx; q.y += vy + g; }
+    for (let k = 0; k < 4; k++) { if (tie) { P[0].x = tie[0]; P[0].y = tie[1]; if (r.loop && r.a.e) { const z = P[P.length - 1]; z.x = tie[0] - 3; z.y = tie[1] + 1.5; } }
+      for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01; if (d < 2.6 && d > 1.4) continue; const m = (d - (d < 2 ? 1.4 : 2.6)) / d, w = tie && i === 1 ? 0 : 0.5; a.x += dx * m * w; a.y += dy * m * w; b.x -= dx * m * (1 - w); b.y -= dy * m * (1 - w); }
+      for (let i = tie ? 1 : 0; i < P.length; i++) { const q = P[i], ty = Math.floor((q.y + 1) / TILE), t = tileT(Math.floor(q.x / TILE), ty), top = ty * TILE; if (!(isSolidT(t) || (t === 2 && q.py + 1 <= top + 2.5))) continue; if (q.py + 1 <= top + 3 || !solidAt(q.x, top - 2)) { q.y = top - 1; q.py = q.y; q.px = q.x - (q.x - q.px) * 0.6; q.f = 1; } else { q.x = q.px; q.y = q.py; } } }
+    const e = P[P.length - 1]; if (tie && Math.hypot(e.x - tie[0], e.y - tie[1]) > P.length * 2.6 * 2.2) for (const q of P) { q.x = q.px = tie[0]; q.y = q.py = tie[1]; } // it was carried a long way at once
+    const c = G.lv.lctx, m = P[1 + Math.random() * (P.length - 1) | 0]; if (c && m.f && Math.abs(m.x - m.px) > 0.25 && Grit38.floor(m.x, Math.round(m.y + 1))) { c.fillStyle = Math.random() < 0.5 ? 'rgba(104,8,8,0.6)' : 'rgba(74,4,4,0.6)'; c.fillRect(Math.round(m.x) - 1, Math.round(m.y + 1), 3, 1); } m.f = 0;
+    if (tie && Math.random() < 0.05) Particles.spawn(e.x, e.y, rand(-8, 8), 10, 0.5, 1, '#7a0c0c', 'blood');
+  },
+  drawRopes(ctx, cx, cy) { // coils: the line wanders from side to side, and heaps up where it lies on the floor
+    if (!this.gore()) return; for (const r of this.ropes) { const P = r.p, x0 = P[0].x - cx; if (x0 < -50 || x0 > W + 50) continue; const dots = []; let run = r.s;
+      for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, n = Math.max(2, Math.ceil(d * 1.6)), flat = Math.abs(dy) < 0.6;
+        for (let k = 0; k < n; k++) { run += 0.62; const s = Math.sin(run), w = i === 1 ? k / n : 1, ox = flat ? s * 1.1 : -dy / d * s * 1.7, oy = flat ? -(1 + Math.sin(run * 0.83 + r.s)) * 1.5 : dx / d * s * 1.7; dots.push(Math.round(a.x + dx * k / n + ox * w - cx), Math.round(a.y + dy * k / n + oy * w - cy)); } }
+      ctx.globalAlpha = clamp(r.life, 0, 1); ctx.fillStyle = '#4a0f12'; for (let i = 0; i < dots.length; i += 2) { ctx.fillRect(dots[i] - 1, dots[i + 1], 3, 1); ctx.fillRect(dots[i], dots[i + 1] - 1, 1, 3); }
+      for (let i = 0; i < dots.length; i += 2) { const k = (i / 2 + r.s) % 7; ctx.fillStyle = k < 2 ? '#93383a' : k === 4 ? '#e2988e' : '#bd6560'; ctx.fillRect(dots[i], dots[i + 1], 1, 1); } }
+    ctx.globalAlpha = 1;
+  },
+  // a belly torn open on something still walking
+  gut(e, o) {
+    if (e.gut41 || !this.rope({ e }, 8, true)) return; this.rope({ e }, 5); e.gut41 = true; const p = this.at({ e }); Grit38.wound(e, p[0], p[1], 3.4); Grit38.chunk('gut', p[0], p[1], o.dir || 1, 60); this.mist(p[0], p[1], o.dir || 1, 10, 3); Butcher.snd('rip40', 0.8); this.tag(p[0], e.y - 10, 'GUTTED');
+  },
+};
+
+// ---------------- what is inside ----------------
+Object.assign(Grit38.COL, { h: '#7e1a22', H: '#b83038', l: '#a85a5e', L: '#c98486', v: '#5c2018', V: '#7c3022', s: '#c08468', t: '#f0e8d0' });
+Object.assign(Grit38.ART, {
+  heart: ['.w.r.', 'hHhh.', 'HHhhh', '.hhh.', '..h..'], lung: ['.lL.', 'lLLl', 'lLll', 'llLl', '.ll.'], liver: ['.vVVv.', 'vVVvvv', '.vvv..'], stomach: ['r.....', 'ss.sss', '.sssds', '..sss.'],
+  spine: ['w.w.w.w.w', 'bwbwbwbwb', 'r.d.r.d.r'], jaw: ['t.t.t.', 'wtwtwb', 'rwwwb.', '.rrr..'], shard1: ['.ww.', 'wbbw', 'rd.r'], shard2: ['ww..', '.bbw', '..dr'], teeth: ['t.t', '.tr'], brainL: ['.qp.', 'qpqq', 'pqpr'], brainR: ['pq.', 'qpq', '.rp'],
+});
+{ const _l = F20.list; F20.list = function () { const L = _l.call(this), S = Snd91;
+  L.skull41 = [3, 0.85, 0.05, i => { const d = S.mk(0.42); for (let k = 0; k < 12; k++) S.add(d, S.amp(S.filt(S.nz(0.02), 1400 + S.rnd() * 2800, 4, 'bp'), S.ex(220)), S.rnd() * S.rnd() * 0.07, 1.4); S.add(d, S.sweep(0.14, 210 - i * 14, 44, 30, S.ex(24)), 0, 1.4); S.add(d, S.amp(S.filt(S.nz(0.3), t => 2600 * Math.exp(-t * 20) + 300, 1.3, 'bp'), S.ex(13)), 0.015, 1.1); for (let k = 0; k < 5; k++) S.add(d, S.amp(S.filt(S.nz(0.04), 600 + S.rnd() * 900, 2, 'bp'), S.ex(70)), 0.14 + S.rnd() * 0.2, 0.35); return S.norm(S.sat(d, 2.1)); }];
+  L.burst41 = [3, 0.9, 0.06, i => { const d = S.mk(0.6); S.add(d, S.sweep(0.3, 120 - i * 8, 28, 14, S.ex(11)), 0, 1.7); S.add(d, S.amp(S.filt(S.nz(0.45), t => 1700 * Math.exp(-t * 12) + 200, 1.1, 'bp'), S.ex(9)), 0, 1.3); for (let k = 0; k < 9; k++) S.add(d, S.amp(S.filt(S.nz(0.02), 900 + S.rnd() * 2200, 3.5, 'bp'), S.ex(190)), S.rnd() * 0.1, 0.8); for (let k = 0; k < 9; k++) S.add(d, S.amp(S.filt(S.nz(0.06), 420 + S.rnd() * 600, 2, 'bp'), S.ex(50)), 0.12 + S.rnd() * 0.36, 0.45); return S.norm(S.sat(d, 2)); }];
+  return L;
+}; }
+
+// ---------------- hits and deaths ----------------
+{ const _t = F20.tear; F20.tear = function (c, dir, force, headOnly) {
+  const C = Carnage; if (C.K) return false; // a big kill is handled below, once the body is down
+  if (C.gore() && Butcher.body(c) && C.bud > 0) { // hammers do to skulls and bodies what big rounds do
+    if (headOnly && Melee39.cur && Melee39.cur.p.how === 'crush' && C.popHead(c, dir, force)) { C.bud--; return true; }
+    if (!headOnly && Melee39.kill === 'pulp' && !Butcher.whole && C.burst(c, dir, force)) { C.bud--; return true; }
+  }
+  return _t.apply(this, arguments);
+}; }
+{ const _ke = killEnemy; killEnemy = function (e, o = {}) {
+  const C = Carnage, was = C.K; C.K = null; const yes = G && e && !e.dead && !e.bot && !e.nest && !e.dummy && Butcher.pve(G) && C.gore() && !(e.frozen > 0) && Butcher.body(e) && !o.lt && (o.kind === 'explosive' || C.big(o, e)), top = G && G.corpses[G.corpses.length - 1];
+  if (yes) C.K = o; try { _ke(e, o); } finally { C.K = was; } if (!e || !e.dead || e.boss || e.bot || !G) return;
+  let c = null; for (let i = G.corpses.length - 1; i >= 0 && G.corpses[i] !== top; i--) { const q = G.corpses[i]; if (q.type === e.type && Math.abs(q.x - e.x) < 2) { c = q; break; } } if (!c) return;
+  if (e.was41) c.was41 = e.was41; for (const r of C.ropes) if (r.a.e === e) r.a = { c }; if (yes) try { C.kill(e, c, o); } catch (er) { console.warn('carnage41', er); }
+}; }
+{ const _de = damageEnemy; damageEnemy = function (e, dmg, o = {}) {
+  const h0 = e && e.hp, r = _de(e, dmg, o); if (!G || !e || e.dead || e.boss || e.bot || o.lt || o.hy === undefined || e.gut41 || !(h0 > e.hp) || !Butcher.pve(G) || !Carnage.gore() || e.frozen > 0 || !Butcher.body(e) || !(o.melee || o.kind === 'bullet' || o.kind === 'pellet')) return r;
+  if (Carnage.zone(e, o) !== 'torso') return r; e.op41 = (e.op41 || 0) + (h0 - e.hp) / e.maxHp * (Carnage.big(o, e) || o.melee ? 1.6 : 1); if (e.op41 > 0.55) try { Carnage.gut(e, o); } catch (er) { console.warn('carnage41', er); } return r;
+}; }
+{ const _l = C19.legs; C19.legs = function (e) { // torn off at the waist: everything trails out behind
+  const t = e.type, ok = Butcher.gore() && Butcher.body(e) && Butcher.pve(G), r = _l.apply(this, arguments); if (!r || !ok) return r; e.was41 = t; const C = Carnage; C.ropes = C.ropes.filter(q => q.a.e !== e); C.rope({ e }, 13); C.rope({ e }, 9); e.gut41 = true;
+  const x = e.x + e.w / 2; for (const k of ['gut', 'meat', 'bone2']) Grit38.chunk(k, x, e.y, Math.sign(e.vx) || 1, 80); C.mist(x, e.y + 2, Math.sign(e.vx) || 1, 16, 4); Butcher.snd('burst41', 0.7); return r;
+}; }
+
+// ---------------- the dead ----------------
+{ const _s = Butcher.sever; Butcher.sever = function (c, k, dir, force) { // a big round into a dead head bursts it too
+  if (k === 'h' && Carnage.shot && this.gore() && Carnage.bud > 0 && Carnage.popHead(c, dir, 260)) { Carnage.bud--; c.headless = true; c.doll.fr = null; return true; } return _s.apply(this, arguments);
+}; }
+{ const _p = Proj.step; Proj.step = function (p, dt) {
+  const w = p.src === 'player' && p.wid && (p.type === 'bullet' || p.type === 'pellet') && G && WEAPONS[p.wid], C = Carnage; if (!w || !(w.dmg >= 30 || (w.pellets && w.dmg * w.pellets >= 45))) return _p.apply(this, arguments);
+  C.shot = true; let r; try { r = _p.apply(this, arguments); } finally { C.shot = false; } if (!C.gore() || C.bud <= 0) return r; const now = G.time + 0.03;
+  for (const c of G.corpses) if (c.doll && c.doll.sh40 === now && !c.hit41) { c.hit41 = true; if (Math.random() < 0.55 && C.burst(c, Math.sign(p.vx) || 1, 240)) { C.bud--; G.corpses.splice(G.corpses.indexOf(c), 1); } break; }
+  return r;
+}; }
+{ const _uc = Session.prototype.updateCorpses; Session.prototype.updateCorpses = function (dt) {
+  const r = _uc.call(this, dt), C = Carnage; C.bud = 4; if (!C.gore()) { C.ropes.length = 0; return r; }
+  for (const c of this.corpses) if (c.spout41 > 0) { c.spout41 -= dt; if (Math.random() < dt * 50) { const p = C.at({ c }); if (p) Particles.spawn(p[0], p[1] - 1, rand(-45, 45), -190 * c.spout41 / 1.3 * rand(0.6, 1.1) - 20, rand(0.5, 0.9), Math.random() < 0.3 ? 2 : 1, Math.random() < 0.5 ? '#a81614' : '#7a0c0c', 'blood'); } }
+  if (C.ropes.length) { C.acc = Math.min(0.05, C.acc + dt); while (C.acc >= 1 / 60 - 1e-6) { C.acc -= 1 / 60; for (const q of C.ropes) C.stepRope(q); } C.ropes = C.ropes.filter(q => q.life > 0 && q.p[0].y < this.lv.h * TILE + 80); } return r;
+}; }
+{ const _d = Player.prototype.draw; Player.prototype.draw = function (ctx, cx, cy) { if (G && this === G.player && Carnage.ropes.length) Carnage.drawRopes(ctx, cx, cy); return _d.apply(this, arguments); }; }
+{ const _i = Session.prototype.init; Session.prototype.init = function () { Carnage.ropes = []; Carnage.K = null; Carnage.acc = 0; Carnage.tagT = 0; return _i.apply(this, arguments); }; }
 
 </script>
 <script>/* ib:js/sted.js */
