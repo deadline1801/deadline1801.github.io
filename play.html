@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- Deadline-Operation-1801 v37.0 - single-file build 2026-12-19 -->
-<meta name="ironbolt-build" content="2fc4986de98074828698d9384db9fe45c87b239dca3debb145cec75290d04820">
+<!-- Deadline-Operation-1801 v38.0 - single-file build 2026-12-21 -->
+<meta name="ironbolt-build" content="e403bb2b38832a1fa811c777a830c02b14e4d795a3219558ee1193315ebd2834">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadline: Operation 1801</title>
@@ -7177,7 +7177,7 @@ UI.toggleMut = function (k) { const a = this.modeCfg.mutators = this.modeCfg.mut
 // POLISH: What's New newsletter, smoother camera & movement, sharper scaling,
 // lighting / shadows / vignette / color grading, and a few secrets.
 // =====================================================================================
-const GAME_VERSION = '37.0';
+const GAME_VERSION = '38.0';
 
 // ---------------- WHAT'S NEW (newsletter) ----------------
 const NEWS = [
@@ -16547,6 +16547,7 @@ NEWS.unshift({ v: '34.0', date: 'December 2026', title: 'Quarantine Zone: study 
 NEWS.unshift({ v: '35.0', date: 'December 2026', title: 'Quarantine Zone: cars, night and a fair start', tag: 'LATEST', items: [['🛡', 'A fair start', 'You now spawn somewhere quiet with no zombies nearby, and get 10 safe seconds to find cover. There are fewer zombies overall.'], ['🗺', 'A bigger town', 'New towns are more than twice as big, with more houses, roads and cars. Old saved towns keep their size.'], ['🌙', 'Day and night', 'A day lasts 20 minutes. At night you only see what your flashlight hits, zombies move faster and more of them wander in.'], ['🚗', 'Cars you can drive', 'Search a car, then press G: if the keys are there, drive it. W and S for gas and reverse, A and D to steer, Shift to brake. Run zombies over, but cars are loud, burn gas and break.'], ['⛽', 'Gas cans', 'Found in sheds and car trunks. Use one next to your car to fill it up.']] });
 NEWS.unshift({ v: '36.0', date: 'December 2026', title: 'Your topic picks count everywhere', tag: 'LATEST', items: [['🎯', 'Topics you turn off stay off', 'The Quiz Topics picker on the Game Modes screen now counts in every mode, not just Quiz Combat. Mistake Hunt, briefings, focus topics and Quarantine Zone all skip the topics you turned off.'], ['💾', 'Saved picks', 'Your topic picks are remembered the next time you open the game.']] });
 NEWS.unshift({ v: '37.0', date: 'December 2026', title: 'Quarantine Zone: fairer zombies', tag: 'LATEST', items: [['🧟', 'Slower and weaker', 'Zombies walk slower, hit softer, bite less often and give up the chase sooner. Fewer of them are runners.'], ['👀', 'Shorter sight', 'They see less far and need you more in front of them, so sneaking past works.'], ['🩸', 'Less bleeding', 'Fewer hits leave wounds, wounds bleed much less, and bites infect less often.'], ['🌙', 'Gentler nights', 'Night still makes them faster, but only a little.']] });
+NEWS.unshift({ v: '38.0', date: 'December 2026', title: 'Grit', tag: 'LATEST', items: [['🎯', 'Guns answer every click', 'Clicks and keys pressed while your gun is cycling, or during the tiny freeze on a hit, are no longer lost. You can shoot out of the end of a melee swing, and weapons swap faster.'], ['🧟', 'Point-blank shots land', 'Bullets used to start at the end of the barrel and could skip a zombie pressed against you. Fixed.'], ['🩸', 'Wounds that stay', 'Holes open up where you hit, bleed, and tear wider if you keep hitting the same spot.'], ['💀', 'Messier deaths', 'Headless bodies may stand for a moment while the neck pumps. Bodies burst into ribs, bones and guts, and pools spread across the floor. Walk through one and you leave red footprints.'], ['🔥', 'Gun grit', 'Barrels glow and smoke when hot, casings stay on the floor, bullets leave holes, and big hits sound deeper. The gore switch in Settings still turns the blood off.']] });
 NEWS.forEach((n, i) => { if (i > 0 && n.tag === 'LATEST') n.tag = ''; });
 
 </script>
@@ -24044,6 +24045,203 @@ const Topics36 = {
 { const _m = UI.modesScreen; UI.modesScreen = function () { return _m.call(this).replace('QUIZ TOPICS (Quiz Combat &amp; Bonus Round)', 'QUIZ TOPICS (every mode, Mistake Hunt and Quarantine Zone)').replace('QUIZ TOPICS (Quiz Combat & Bonus Round)', 'QUIZ TOPICS (every mode, Mistake Hunt and Quarantine Zone)'); }; }
 // Mistake Hunt builds its list as the game starts, so trim it to your topics right after
 { const _s = UI.startMode; UI.startMode = function () { const r = _s.apply(this, arguments); const g = G; if (g && g.mh) { const L = Topics36.on(); if (L) { g.mh.queue = g.mh.queue.filter(id => { const q = QUESTIONS.find(x => x.id === id); return q && L.includes(q.ch); }); g.mh.total = g.mh.queue.length; } } return r; }; }
+
+</script>
+<script>/* ib:js/grit38.js */
+// =====================================================================================
+// 38.0 GRIT
+//   Guns answer every click: clicks and keys pressed while the gun is cycling, or during the tiny
+//   freeze on a hit, are kept and used. Shots can't skip a zombie that is pressed against you.
+//   Gore: wounds that stay where you hit, exit sprays, headless bodies that stand for a moment,
+//   bones and guts, pools that spread, drag smears, bloody footprints.
+//   Gun grit: hot barrels, casings that stay on the floor, bullet holes, deeper hit sounds.
+// =====================================================================================
+const Grit38 = {
+  gore: () => Env8.gore(), fx: () => Save.data.settings.fx !== false,
+  KEEP: ['reload', 'melee', 'grenade', 'tactical', 'ability', 'dodge', 'swap', 'interact'],
+  pools: [], steps: 0, spray: 0,
+  reset() { this.pools = []; this.held = null; this.spray = 0; },
+  snd(n, v) { if (F20.L && F20.L[n] && F20.raw[n] && F20.raw[n].length >= F20.L[n][0]) Audio.play(n, v); },
+
+  // ---------------- wounds that stay on a zombie ----------------
+  wound(e, hx, hy, r) {
+    if (!this.gore() || e.boss || e.bot || e.nest || e.dummy) return; const L = e.w38 || (e.w38 = []), f = e.facing < 0 ? -1 : 1;
+    const dx = clamp(Math.round((hx - e.x - e.w / 2) * 0.45 + rand(-1.5, 1.5)), -Math.floor(e.w * 0.35), Math.floor(e.w * 0.35)) * f, dy = clamp(Math.round(e.y + e.h - hy), 3, e.h - 1);
+    for (const w of L) if (Math.abs(w.dx - dx) < 3 && Math.abs(w.dy - dy) < 3) { w.r = Math.min(3.5, w.r + r * 0.3); return; } // hits in one spot tear it open
+    if (L.length >= 8) L.shift(); L.push({ dx, dy, r: Math.min(2.9, r), s: Math.random() * 999 | 0, t0: G.time, run: 2 + Math.random() * 6 });
+  },
+  masks: new WeakMap(),
+  mask(cv) { let m = this.masks.get(cv); if (!m) { try { m = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; } catch (e) { m = 1; } this.masks.set(cv, m); } return m; },
+  drawWounds(ctx, z) {
+    const S = typeof Studio !== 'undefined' && Studio.handles(z), T = ZOMBIES[z.type]; let fr = null, m = null; if (S) { fr = Studio.frame(z.type, Studio.opts(z)); m = this.mask(fr.c); }
+    const w = z.w || T.w, h = z.h || T.h, X = Math.round(z.x + w / 2), Y = Math.round(z.y + h), f = z.facing < 0 ? -1 : 1;
+    const px = (x, y, c) => { if (fr && m !== 1) { const u = Math.round(x + fr.ax), v = Math.round(y + fr.ay); if (u < 0 || v < 0 || u >= fr.c.width || v >= fr.c.height || m[(v * fr.c.width + u) * 4 + 3] < 128) return; } else if (Math.abs(x) > w * 0.32) return; ctx.fillStyle = c; ctx.fillRect(X + x, Y + y, 1, 1); };
+    for (const q of z.w38) { const cx = q.dx * f, cy = -q.dy, R = Math.ceil(q.r);
+      for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const d = Math.hypot(i, j) + hash2(q.s + i, j + 7) * 0.9; if (d > q.r) continue; const deep = d < q.r * 0.5; px(cx + i, cy + j, deep ? (q.r > 2.4 && (j & 1) === 0 && hash2(i + q.s, 3) < 0.7 ? '#d2c3a0' : '#2c0304') : d < q.r * 0.8 ? '#8e1413' : '#560808'); }
+      const n = Math.min(q.run, Math.max(0, (G ? G.time - q.t0 : 9) * 5)); for (let k = 1; k <= n; k++) px(cx + (q.s & 1 ? 0 : -1), cy + R - 1 + k, k > n - 1 ? '#9c1a18' : '#6a0c0c'); }
+  },
+
+  // ---------------- bones and guts: small sprites that fly with the other chunks ----------------
+  ART: {
+    ribs: ['.ww.ww.ww', 'wrrwrrwrr', '.wrwwrwwr', 'wrrwrrwrd', '.ww.ww.ww', '..wdwwd..'], bone: ['ww......w', 'wwbbbbbww', '.bbbbbbww', 'w.......w'], bone2: ['.rw...', 'rwbbb.', '..bbbw', '....ww'],
+    skull: ['.bbbb.', 'bbwwbb', 'bdwdwb', '.rbdb.', '..rr..'], gut: ['.pp...pp.', 'pdpp.pdpp', '.pdpppdp.', '..rpp.pr.'], meat: ['.rr..', 'rmmr.', 'rmdmr', '.rrr.'], meat2: ['.rm.', 'rmmr', '.dr.'], eye: ['ww', 'wk', 'r.'], brain: ['.pq.', 'pqpq', 'qpqr', '.rr.'],
+  },
+  COL: { w: '#e2d6b8', b: '#bfae88', r: '#7a1010', d: '#3e0506', m: '#a3201e', p: '#b4605c', q: '#d08a80', k: '#101010' }, cvs: {},
+  sprite(n) { if (this.cvs[n]) return this.cvs[n]; const A = this.ART[n], c = document.createElement('canvas'); c.width = Math.max(...A.map(a => a.length)); c.height = A.length; const x = c.getContext('2d'); A.forEach((row, y) => [...row].forEach((ch, i) => { if (this.COL[ch]) { x.fillStyle = this.COL[ch]; x.fillRect(i, y, 1, 1); } })); return this.cvs[n] = c; },
+  chunk(n, x, y, dir, force) { const cv = this.sprite(n), w = cv.width, h = cv.height; const q = { cv, sx: 0, sy: 0, sw: w, sh: h, w, h, x: x + rand(-3, 3), y: y + rand(-4, 4), vx: dir * force * rand(0.3, 1.2) + rand(-90, 90), vy: -rand(120, 300) - force * 0.2, rot: rand(0, 6), vr: rand(-16, 16), life: rand(8, 12), r: Math.max(1.5, h * 0.4), b: 0, k38: n }; F20.gibs.push(q); if (F20.gibs.length > 90) F20.gibs.shift(); return q; },
+
+  // ---------------- blood on the floor ----------------
+  floor(x, y) { const tx = Math.floor(x / TILE), ty = Math.floor((y + 1) / TILE), t = tileT(tx, ty); return (isSolidT(t) || t === 2) && !solidAt(x, y - 2); },
+  pool(x, y, max) { const gy = groundBelow(x, y - 6, 40); if (gy === null || !this.gore()) return; for (const p of this.pools) if (p.lv === G.lv && Math.abs(p.y - gy) < 2 && Math.abs(p.x - x) < 10) { p.max = Math.min(46, p.max + max * 0.4); return; } this.pools.push({ x: Math.round(x), y: gy, l: 1, r: 1, max, t: 0, lv: G.lv }); if (this.pools.length > 40) this.pools.shift(); },
+  poolStep(dt) {
+    const c = G.lv.lctx; if (!c) return;
+    for (const p of this.pools) { if (p.lv !== G.lv || p.l + p.r >= p.max) continue; p.t += dt; const gap = 0.05 + (p.l + p.r) * 0.006; if (p.t < gap) continue; p.t = 0; let ok = false;
+      for (const s of [-1, 1]) { const n = s < 0 ? p.l : p.r, x = p.x + s * n; if (n > p.max * 0.62 || !this.floor(x, p.y)) continue; ok = true; c.fillStyle = 'rgba(84,5,6,0.9)'; c.fillRect(x, p.y, 1, n < p.max * 0.3 ? 2 : 1); if (n > 2) { c.fillStyle = 'rgba(128,14,14,0.85)'; c.fillRect(x - s * 2, p.y - 1, 1, 1); if (n % 5 === 0) { c.fillStyle = 'rgba(210,90,84,0.75)'; c.fillRect(x - s * 3, p.y - 1, 1, 1); } } if (s < 0) p.l++; else p.r++; }
+      if (!ok) p.max = 0; }
+  },
+  prints(pl, dt) { // walk through a pool and you leave red steps
+    if (!pl || pl.dead || pl.vehicle || !pl.onGround || Math.abs(pl.vx) < 20) return; const x = pl.x + pl.w / 2, fy = pl.y + pl.h;
+    for (const p of this.pools) if (p.lv === G.lv && Math.abs(p.y - fy) < 3 && x > p.x - p.l && x < p.x + p.r && p.l + p.r > 6) { pl.wet38 = 9; break; }
+    if (!(pl.wet38 > 0)) return; pl.st38 = (pl.st38 || 0) + Math.abs(pl.vx) * dt; if (pl.st38 < 11) return; pl.st38 = 0; pl.wet38--; const c = G.lv.lctx; if (!c || !this.floor(x, Math.round(fy))) return; c.fillStyle = `rgba(100,8,8,${0.15 + pl.wet38 * 0.08})`; c.fillRect(Math.round(x) - 2, Math.round(fy), 3, 1); c.fillRect(Math.round(x) + (pl.vx > 0 ? 2 : -4), Math.round(fy), 1, 1);
+  },
+  // casings come to rest on the floor instead of vanishing
+  shells() { const c = G.lv.lctx; if (!c) return; for (const p of Particles.list) if (p.type === 'shell' && p.life > 0 && p.life < 0.3 && Math.abs(p.vy) < 40 && this.floor(p.x, Math.round(p.y) + 1)) { const gy = Math.floor((p.y + 2) / TILE) * TILE; c.fillStyle = p.color; c.fillRect(Math.round(p.x), gy - 1, 2, 1); c.fillStyle = 'rgba(0,0,0,0.45)'; c.fillRect(Math.round(p.x), gy, 2, 1); p.life = 0; } },
+};
+
+// ---------------- extra sounds ----------------
+{ const _l = F20.list; F20.list = function () {
+  const L = _l.call(this), S = Snd91;
+  L.thud38 = [3, 0.7, 0.05, i => { const d = S.mk(0.26); S.add(d, S.sweep(0.24, 150 - i * 12, 34, 24, S.ex(15)), 0, 1.5); S.add(d, S.amp(S.filt(S.nz(0.1), 620 + i * 90, 0.9, 'lp'), S.ex(44)), 0, 1); return S.norm(S.sat(d, 2.2)); }];
+  L.bone38 = [3, 0.7, 0.05, i => { const d = S.mk(0.2); for (let k = 0; k < 7; k++) S.add(d, S.amp(S.filt(S.nz(0.018), 1100 + S.rnd() * 2300, 4, 'bp'), S.ex(240)), S.rnd() * S.rnd() * 0.09, 1.2); S.add(d, S.amp(S.filt(S.nz(0.12), 480 + i * 60, 1.2, 'lp'), S.ex(38)), 0.004, 0.8); return S.norm(S.sat(d, 1.8)); }];
+  L.plop38 = [3, 0.45, 0.07, i => { const d = S.mk(0.2); S.add(d, S.amp(S.filt(S.nz(0.18), t => 900 * Math.exp(-t * 26) + 170, 2, 'bp'), S.ex(27)), 0, 1.4); S.add(d, S.sweep(0.08, 190 + i * 20, 60, 40, S.ex(40)), 0, 0.7); return S.norm(d); }];
+  return L;
+}; }
+
+// ---------------- nothing you press gets lost ----------------
+{ const _u = Session.prototype.update; Session.prototype.update = function (rdt) {
+  const pl = this.player, M = Input.mouse, live = this.state === 'play' && pl && !pl.dead && !UI.blocking();
+  if (live) {
+    if (M.clicked) pl.cb38 = 0.18;
+    if (this.hitstopT > 0) { for (const k of Grit38.KEEP) { const c = Input.code(k); if (c && Input.pressed[c]) (Grit38.held = Grit38.held || {})[c] = true; } }
+    else { if (Grit38.held) { Object.assign(Input.pressed, Grit38.held); Grit38.held = null; } if (Input.tap('melee')) pl.mb38 = 0.2; }
+  } else { Grit38.held = null; if (pl) pl.cb38 = pl.mb38 = 0; }
+  const r = _u.apply(this, arguments);
+  if (live && !(this.hitstopT > 0)) { if (pl.cb38 > 0) pl.cb38 -= rdt; if (pl.mb38 > 0) pl.mb38 -= rdt; }
+  if (this.state === 'play' && this.lv && this === G) try { const dt = Math.min(0.05, rdt || 0); Grit38.spray = 0; Grit38.shells(); if (Grit38.gore()) { Grit38.poolStep(dt); Grit38.prints(pl, dt); } } catch (e) { console.warn('grit38', e); }
+  return r;
+}; }
+{ const _u = Player.prototype.update; Player.prototype.update = function (dt) { // a swing pressed a touch early comes out as soon as it can
+  const c = Input.code('melee'), M = MELEE[this.melee]; let put = false; if (this.mb38 > 0 && !Input.pressed[c] && this.meleeCD <= dt && M && !M.continuous) { Input.pressed[c] = true; put = true; }
+  const cd = this.meleeCD; const r = _u.apply(this, arguments); if (put) delete Input.pressed[c]; if (this.meleeCD > cd) this.mb38 = 0;
+  if (this.heat38 > 0) this.heat38 = Math.max(0, this.heat38 - dt * 0.4); return r;
+}; }
+{ const _w = Player.prototype.updateWeapon; Player.prototype.updateWeapon = function (dt) {
+  const w = this.ws[this.wid], M = Input.mouse, a = this.ammo[this.wid]; if (!w || !a || this.mounted) return _w.call(this, dt);
+  const want = M.down || this.cb38 > 0, m = MELEE[this.meleeId]; if (want && this.meleeT > 0 && this.meleeT < 0.45 && !(m && m.continuous) && !UI.blocking()) this.meleeT = 0; // shoot out of the end of a swing
+  const fake = this.cb38 > 0 && !M.down && !['spin', 'charge', 'stream'].includes(w.mode), cd = this.fireCD; if (fake) M.down = true;
+  try { return _w.call(this, dt); } finally { if (fake) M.down = false; if (this.fireCD > cd) this.cb38 = 0; }
+}; }
+{ const _s = Player.prototype.switchTo; Player.prototype.switchTo = function () { const c = this.cur, r = _s.apply(this, arguments); if (this.cur !== c) { this.swapT *= 0.65; this.heat38 = 0; } return r; }; }
+
+// ---------------- firing ----------------
+{ const _f = Player.prototype.fireWeapon; Player.prototype.fireWeapon = function (wid, w) {
+  const n0 = Proj.list.length, r = _f.apply(this, arguments); if (!G || !w) return r; const m = this.muzzle();
+  // a zombie closer than the end of the barrel still gets hit
+  const near = G.enemies.some(e => !e.dead && !e.burrowed && Math.abs(e.x + e.w / 2 - m.sx) < 60 && segAABB(m.sx, m.sy, m.x, m.y, e.x - 1, e.y - 1, e.w + 2, e.h + 2) >= 0);
+  if (near) for (let i = n0; i < Proj.list.length; i++) { const p = Proj.list[i]; if (p.src === 'player' && ['bullet', 'pellet', 'energy', 'saw'].includes(p.type)) { p.x = p.px = m.sx; p.y = p.py = m.sy; } }
+  if (!['bullet', 'pellet', 'rail'].includes(w.proj)) return r; const pow = w.dmg * (w.pellets || 1);
+  this.heat38 = Math.min(1.3, (this.heat38 || 0) + clamp(w.rate * 0.75 + 0.025, 0.045, 0.3)); if (pow >= 55) Grit38.snd('thud38', Math.min(0.8, 0.35 + pow / 300));
+  if (Grit38.fx()) { const cs = Math.cos(this.aim), sn = Math.sin(this.aim), k = pow >= 55 ? 6 : 2; for (let i = 0; i < k; i++) { const a = this.aim + rand(-0.35, 0.35), v = rand(140, 330); Particles.spawn(m.x, m.y, Math.cos(a) * v, Math.sin(a) * v, rand(0.06, 0.16), 1, i % 2 ? '#fff0b0' : '#ff9a3a', 'spark'); }
+    if (pow >= 55 && this.onGround) for (let i = 0; i < 4; i++) Particles.spawn(this.x + this.w / 2 + rand(-6, 6), this.y + this.h - 1, -cs * rand(10, 50) + rand(-25, 25), -rand(5, 20), 0.4, rand(2, 4), '#7a7468', 'smoke', 0); void sn; }
+  return r;
+}; }
+// a hot barrel glows and smokes
+{ const _d = Player.prototype.draw; Player.prototype.draw = function (ctx, cx, cy) {
+  _d.call(this, ctx, cx, cy); const h = this.heat38 || 0; if (h < 0.35 || this.dead || this.vehicle || this.mounted || !this.wid || this.meleeT > 0 || this.reloadT > 0) return; const m = this.muzzle(), cs = Math.cos(this.aim), sn = Math.sin(this.aim);
+  if (h > 0.55) { ctx.globalCompositeOperation = 'lighter'; for (let i = 1; i < 7; i++) { ctx.globalAlpha = Math.min(0.75, (h - 0.55) * 1.3) * (1 - i / 8); ctx.fillStyle = i < 3 ? '#ff7a2a' : '#c03a10'; ctx.fillRect(Math.round(m.x - cs * i - cx), Math.round(m.y - sn * i - cy), 1, 1); } ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+  if (G.state === 'play' && Grit38.fx() && this.fireCD <= 0.02 && Math.random() < h * 0.3) Particles.spawn(m.x, m.y, rand(-4, 4), -rand(12, 26), rand(0.5, 0.9), 1.5, '#9a968e', 'smoke', 0);
+}; }
+// bullets leave holes and knock chips off what they hit
+{ const _s = Proj.step; Proj.step = function (p, dt) {
+  const x = p.x, y = p.y, vx = p.vx, vy = p.vy, n = p.hits ? p.hits.length : 0, r = _s.call(this, p, dt); if (r || (p.type !== 'bullet' && p.type !== 'pellet') || !G || !G.lv || (p.hits && p.hits.length > n)) return r;
+  const L = Math.hypot(vx, vy) * dt, k = Math.ceil(L / 2) || 1; for (let i = 1; i <= k; i++) { const X = x + vx * dt * i / k, Y = y + vy * dt * i / k; if (!solidAt(X, Y)) continue; if (i < 2 && solidAt(x, y)) break; const c = G.lv.lctx; if (c) { c.fillStyle = 'rgba(12,10,9,0.8)'; c.fillRect(Math.round(X), Math.round(Y), p.type === 'pellet' ? 1 : 2, 1); c.fillStyle = 'rgba(190,180,160,0.35)'; c.fillRect(Math.round(X), Math.round(Y) + 1, 1, 1); }
+    if (Grit38.fx() && Grit38.spray++ < 24) for (let j = 0; j < 2; j++) Particles.spawn(X - vx * 0.004, Y - vy * 0.004, -vx * rand(0.03, 0.1) + rand(-40, 40), -vy * 0.05 - rand(20, 110), 0.5, 1, j ? '#8a8272' : '#5a5448', 'debris'); break; }
+  return r;
+}; }
+
+// ---------------- hits ----------------
+{ const _de = damageEnemy; damageEnemy = function (e, dmg, o = {}) {
+  if (!G || !e || e.dead || e.boss || e.bot || o.hx === undefined) return _de(e, dmg, o); const h0 = e.hp, bul = o.kind === 'bullet', mel = o.melee || o.kind === 'melee';
+  if ((bul || mel) && Grit38.gore() && !(e.frozen > 0)) Grit38.wound(e, o.hx, o.hy, mel ? 2.6 : clamp(1 + dmg / 32, 1.2, 3.2)); // before the hit, so the body keeps the last one too
+  const r = _de(e, dmg, o), hit = h0 - e.hp; if (!(hit > 0) || !(bul || mel) || !['player', 'turret', 'sentry', 'vehicle'].includes(o.src)) return r;
+  const f = hit / Math.max(1, e.maxHp), pl = G.player, mine = o.src === 'player' && bul; if (mine && f > 0.3) Grit38.snd('thud38', 0.4);
+  if (Grit38.gore() && !(e.frozen > 0)) { // out the far side, along the shot
+    const a = mine ? pl.aim : (o.dir || 1) < 0 ? Math.PI : 0, x = o.hx + Math.cos(a) * e.w * 0.8, n = Math.min(12, 2 + f * 14 | 0); for (let i = 0; i < n && Grit38.spray++ < 90; i++) { const b = a + rand(-0.3, 0.3) * (mel ? 2.4 : 1), v = rand(110, 300) * (0.7 + Math.min(0.8, f)); Particles.spawn(x, o.hy + rand(-1, 1), Math.cos(b) * v, Math.sin(b) * v - rand(0, 60), rand(0.4, 0.9), Math.random() < 0.25 ? 2 : 1, i % 3 ? '#7a0c0c' : '#b01c1a', 'blood'); }
+    if (f > 0.4 && Math.random() < 0.5) Grit38.chunk(Math.random() < 0.5 ? 'meat' : 'meat2', x, o.hy, Math.sign(Math.cos(a)) || 1, 110);
+  }
+  return r;
+}; }
+
+// ---------------- deaths ----------------
+{ const _ok = Session.prototype.onKill; Session.prototype.onKill = function (e, o) { const c = this.corpses[this.corpses.length - 1]; if (c && e && e.w38 && c.type === e.type && Math.abs(c.x - e.x) < 2) c.w38 = e.w38; return _ok.apply(this, arguments); }; }
+{ const _t = F20.tear; F20.tear = function (c, dir, force, headOnly) {
+  const n = this.gibs.length, r = _t.apply(this, arguments); if (!r) return r; const x = c.x + c.w / 2;
+  if (headOnly) { for (const k of ['skull', 'brain', 'eye', 'meat2']) if (k !== 'eye' || Math.random() < 0.6) Grit38.chunk(k, x, c.y + 3, dir, force * 0.7); Grit38.snd('bone38', 0.9); return r; }
+  const G5 = this.gibs.slice(-5); for (const k of ['ribs', 'gut', 'bone', 'bone2', 'meat', 'meat', 'meat2']) if (k === 'ribs' || Math.random() < 0.75) Grit38.chunk(k, x, c.y + c.h * 0.45, dir, force * 0.8);
+  if (n >= 0 && G5.length === 5 && Math.random() < 0.6) { G5[1].rope = G5[3]; G5[1].ropeL = 34 + Math.random() * 16; } // guts still hold the two halves together
+  Grit38.pool(x, c.y + c.h, rand(16, 26)); Grit38.snd('bone38', 0.8); return r;
+}; }
+{ const _g = F20.gibStep; F20.gibStep = function (dt) {
+  const was = this.gibs.map(q => q.b); const L = this.gibs; _g.call(this, dt);
+  L.forEach((q, i) => { if (q.b > was[i] && was[i] === 0) { if (Grit38.gore()) Grit38.pool(q.x, q.y, q.k38 ? 5 : 9); if (Math.abs(q.x - G.player.x) < 260) Grit38.snd('plop38', q.k38 ? 0.3 : 0.6); }
+    if (q.rope) { const b = q.rope, dx = b.x - q.x, dy = b.y - q.y, d = Math.hypot(dx, dy) || 1; if (b.life <= 0 || d > q.ropeL * 1.9) { Particles.blood((q.x + b.x) / 2, (q.y + b.y) / 2, 0, 7, '#8a1212'); q.rope = null; } else if (d > q.ropeL) { const k = (d - q.ropeL) * 9 * dt; q.vx += dx / d * k * 10; q.vy += dy / d * k * 10; b.vx -= dx / d * k * 10; b.vy -= dy / d * k * 10; } } });
+}; }
+{ const _g = F20.gibDraw; F20.gibDraw = function (ctx, cx, cy) {
+  for (const q of this.gibs) if (q.rope) { const b = q.rope, d = Math.hypot(b.x - q.x, b.y - q.y), sag = Math.max(0, q.ropeL - d) * 0.45, n = Math.max(6, d / 1.6 | 0); ctx.globalAlpha = Math.min(1, q.life, Math.max(0, b.life)); let low = 1e9; if (sag > 1) { const gy = groundBelow((q.x + b.x) / 2, Math.min(q.y, b.y) - 4, 60); if (gy !== null) low = gy - 2; }
+    for (let i = 0; i <= n; i++) { const t = i / n, x = q.x + (b.x - q.x) * t, y = Math.min(low, q.y + (b.y - q.y) * t + Math.sin(t * Math.PI) * sag + Math.sin(i * 1.3) * 0.8); ctx.fillStyle = i % 3 ? '#a8504c' : '#6e2020'; ctx.fillRect(Math.round(x - cx), Math.round(y - cy), 2, 2); } ctx.globalAlpha = 1; }
+  return _g.call(this, ctx, cx, cy);
+}; }
+{ const _ke = killEnemy; killEnemy = function (e, o = {}) {
+  if (!G || !e || e.dead || e.boss || e.bot || e.nest) return _ke(e, o); const g = G, ground = e.onGround, last = g.corpses[g.corpses.length - 1]; _ke(e, o); if (!e.dead || !Grit38.gore() || e.frozen > 0) return; const c = g.corpses[g.corpses.length - 1]; if (!c || c === last || c.type !== e.type) return;
+  if (o.crit && e.type !== 'crawler') { // the body takes a moment to notice, and the neck keeps pumping
+    c.pump38 = 1.7; if (ground && !(o.knock > 150) && o.kind === 'bullet' && Math.random() < 0.65) { c.stand38 = rand(0.35, 0.7); c.y = e.y; c.vx = 0; c.vy = 0; c.rot = 0; } }
+}; }
+{ const _uc = Session.prototype.updateCorpses; Session.prototype.updateCorpses = function (dt) {
+  const st = this.corpses.filter(c => c.stand38 > 0), ns = this.corpses.map(c => c.settled); const all = this.corpses; if (st.length) this.corpses = this.corpses.filter(c => !(c.stand38 > 0));
+  _uc.call(this, dt); if (st.length) this.corpses = this.corpses.concat(st);
+  if (!Grit38.gore()) { for (const c of st) c.stand38 = 0; return; }
+  for (const c of st) { c.stand38 -= dt; c.phase += dt * 3; if (c.stand38 <= 0) { c.vx = -(c.facing || 1) * 24; c.vy = 0; c.vr = 4.5; } }
+  const x = this.lv.lctx;
+  all.forEach((c, i) => {
+    if (c.pump38 > 0) { c.pump38 -= dt; c.pt38 = (c.pt38 || 0) - dt; if (c.pt38 <= 0) { c.pt38 = 0.17; const up = c.stand38 > 0, k = c.pump38 / 1.7, a = c.rot * c.facing * -1, nx = c.x + c.w / 2 + Math.sin(a) * c.h * 0.8, ny = c.y + c.h - Math.cos(a) * c.h * 0.8; for (let j = 0; j < 5; j++) Particles.spawn(nx, ny, Math.sin(a) * 130 * k + rand(-26, 26), (up ? -230 : -120) * k * rand(0.7, 1.1), rand(0.6, 1), j ? 1 : 2, j % 2 ? '#a81614' : '#7a0c0c', 'blood'); } }
+    if (c.settled && !ns[i]) Grit38.pool(c.x + c.w / 2, c.y + c.h, c.headless || (c.w38 && c.w38.length > 3) ? 28 : 18);
+    else if (!c.settled && x && !(c.stand38 > 0) && Math.abs(c.vx) > 26 && Grit38.floor(c.x + c.w / 2, Math.round(c.y + c.h))) { x.fillStyle = Math.random() < 0.5 ? 'rgba(96,8,8,0.55)' : 'rgba(70,4,4,0.55)'; x.fillRect(Math.round(c.x + c.w / 2 + rand(-3, 3)), Math.round(c.y + c.h), 3, 1); }
+  });
+}; }
+
+// ---------------- drawing ----------------
+// chunks used to show only while some zombie was alive, and blinked during the freeze on a hit
+{ const _r = Session.prototype.render; Session.prototype.render = function () { this.gibF = -2; return _r.apply(this, arguments); }; }
+{ const _d = Player.prototype.draw; Player.prototype.draw = function (ctx, cx, cy) { if (G && G.gibF === -2 && F20.gibs.length) { G.gibF = G.time; F20.gibDraw(ctx, cx, cy); } return _d.call(this, ctx, cx, cy); }; }
+{ const _z = Art.zombie; Art.zombie = function (ctx, z) { const r = _z.apply(this, arguments); if (z && z.w38 && z.w38.length && !(z.flash > 0) && Grit38.gore()) try { Grit38.drawWounds(ctx, z); } catch (e) { z.w38.length = 0; } return r; }; }
+{ const _d = Particles.draw; Particles.draw = function (ctx, cx, cy) { // blood stretches along the way it flies
+  for (const p of this.list) { if (p.type !== 'blood') continue; const x = p.x - cx, y = p.y - cy; if (x < -10 || x > W + 10 || y < -10 || y > H + 10) continue; const v = Math.abs(p.vx) + Math.abs(p.vy); if (v < 90) continue; const n = v > 260 ? 4 : v > 160 ? 3 : 2; ctx.fillStyle = '#5a0808'; ctx.globalAlpha = Math.min(0.8, p.life / p.max * 2); for (let i = 1; i <= n; i++) ctx.fillRect(Math.round(x - p.vx * 0.0055 * i), Math.round(y - p.vy * 0.0055 * i), 1, 1); }
+  ctx.globalAlpha = 1; return _d.call(this, ctx, cx, cy);
+}; }
+{ const _i = Session.prototype.init; Session.prototype.init = function () { Grit38.reset(); return _i.apply(this, arguments); }; }
+
+// ---------------- Quarantine Zone ----------------
+window.addEventListener('mousedown', e => { if (e.button === 0 && typeof Zone !== 'undefined' && Zone.cv && e.target === Zone.cv) Zone.cb38 = 0.18; });
+{ const _s = Zone.step; Zone.step = function (dt) { const M = this.mouse, fake = this.cb38 > 0 && !M.down, cd = this.cdF; if (fake) M.down = true; try { return _s.apply(this, arguments); } finally { if (fake) M.down = false; if (this.cdF > cd) this.cb38 = 0; else if (this.cb38 > 0) this.cb38 -= dt; this.kick38 = Math.max(0, (this.kick38 || 0) - dt * 22); } }; }
+{ const _f = Zone.fire; Zone.fire = function (s) { const m = s.m, r = _f.apply(this, arguments); if (s.m < m) { const big = !!this.IT[s.k].gun.pel; this.kick38 = big ? 4 : 2; if (big) Grit38.snd('thud38', 0.7); const x = this.gx, a = this.pl.aim + 1.6; x.fillStyle = '#b08a3a'; x.fillRect(Math.round(this.pl.x + Math.cos(a) * rand(6, 14)), Math.round(this.pl.y + Math.sin(a) * rand(6, 14)), 2, 1); } return r; }; }
+{ const _d = Zone.drawP; Zone.drawP = function (c, pl, X, Y) { const k = this.kick38 || 0; return _d.call(this, c, pl, X - Math.cos(pl.aim || 0) * k, Y - Math.sin(pl.aim || 0) * k); }; }
+{ const _h = Zone.hitZ; Zone.hitZ = function (z, dmg, cs, sn, push) {
+  const r = _h.apply(this, arguments); if (!Grit38.gore()) return r; const x = this.gx; z.w38 = Math.min(5, (z.w38 || 0) + 1);
+  for (let i = 0; i < 9; i++) { const d = 6 + Math.random() * Math.random() * 34, a = Math.atan2(sn, cs) + rand(-0.3, 0.3), X = z.x + Math.cos(a) * d, Y = z.y + Math.sin(a) * d; if (this.solidAt(X, Y)) continue; x.fillStyle = i % 3 ? '#5a0808' : '#861212'; x.fillRect(Math.round(X), Math.round(Y), 1 + (i % 4 === 0 ? 1 : 0), 1); } // a spray fanning out behind it
+  if (z.hp <= 0) { Grit38.snd('bone38', 0.6); const list = dmg > 60 ? ['ribs', 'gut', 'meat', 'bone', 'meat2'] : ['meat2', 'bone2']; for (const k of list) { const X = z.x + cs * rand(6, 24) + rand(-9, 9), Y = z.y + sn * rand(6, 24) + rand(-9, 9); if (!this.solidAt(X, Y)) { const s = Grit38.sprite(k); x.save(); x.translate(Math.round(X), Math.round(Y)); x.rotate(Math.random() * 6.28); x.drawImage(s, -s.width / 2, -s.height / 2); x.restore(); } } }
+  return r;
+}; }
+{ const _d = Zone.drawZ; Zone.drawZ = function (c, z, X, Y) { const r = _d.apply(this, arguments); if (z.w38 && z.hp > 0 && Grit38.gore()) { const a = z.ang; for (let i = 0; i < z.w38; i++) { const u = [-2, 1, -3, 0, -1][i], v = [-3, 2, 1, -1, 3][i]; c.fillStyle = i % 2 ? '#8e1413' : '#4a0606'; c.fillRect(Math.round(X + Math.cos(a) * u - Math.sin(a) * v), Math.round(Y + Math.sin(a) * u + Math.cos(a) * v), 2, 2); } } return r; }; }
 
 </script>
 <script>/* ib:js/guard23.js */
