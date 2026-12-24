@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="ironbolt-build" content="50d728bf93702598537f433f6b99503a5756b81cfba2b4cc2d61fb9a2e83574e">
-<!-- Deadline-Operation-1801 v46.1 - STUDY EDITION single-file build 2026-12-24 -->
+<meta name="ironbolt-build" content="f78a01f703b8ec80a93f588f19a23c7dcb2f7047d75d1d22ee3de85f2b1da845">
+<!-- Deadline-Operation-1801 v47.0 - STUDY EDITION single-file build 2026-12-24 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadline: Study Edition</title>
@@ -3367,8 +3367,8 @@ const Proj = {
   add(o) { const p = Object.assign({ x: 0, y: 0, vx: 0, vy: 0, life: 1, dmg: 10, type: 'bullet', pierce: 0, hits: null, owner: 'player', grav: 0, knock: 30, crit: 2, src: 'player' }, o); p.px = p.x; p.py = p.y; if (p.src === 'player' && G) p.sh = G.run.shots; this.list.push(p); return p; },
   update(dt) {
     const L = this.list; let j = 0;
-    for (let i = 0; i < L.length; i++) { const p = L[i]; if (!this.step(p, dt)) continue; L[j++] = p; }
-    L.length = j;
+    for (let i = 0; i < L.length; i++) { const p = L[i]; if (!p || p.gone44 || !this.step(p, dt) || p.gone44) continue; L[j++] = p; } // a finisher marks shots as gone instead of pulling them out mid-loop
+    L.length = j; if (L.includes(undefined)) { const K = L.filter(Boolean); L.length = 0; L.push(...K); }
   },
   step(p, dt) {
     p.life -= dt; p.px = p.x; p.py = p.y;
@@ -4922,13 +4922,15 @@ class Session {
     if (this.pvp) return this.pvpRespawnPlayer();
     const pl = this.player; if (this.revives <= 0) { this.fail('You were killed in action.'); pl.deadT = 999; return; }
     this.revives--; this.reviveSquad(); pl.dead = false; pl.hp = pl.maxHp; pl.armor = pl.maxArmor; pl.iframes = 2.5; pl.vx = pl.vy = 0; pl.h = pl.standH; pl.climbing = false; pl.hanging = null;
-    if (this.boss && this.boss.arena) { pl.x = this.boss.arena.x0 + 40; pl.y = (groundBelow(pl.x, 100) || pl.y) - pl.h; }
+    if (this.boss && this.boss.arena) { pl.x = this.boss.arena.x0 + 40; pl.y = this.arenaFloor(pl.x, pl) - pl.h; }
     else if (this.lv.arena) { pl.x = this.lv.arena.mid; pl.y = this.lv.arena.gy - pl.h - 2; }
     else if (this.checkpoint) { pl.x = this.checkpoint.x; pl.y = this.checkpoint.y - 4; }
     else { pl.x = this.lv.start.x; pl.y = this.lv.start.y - pl.h; }
     for (const e of this.enemies) if (!e.boss && Math.abs(e.x - pl.x) < 120) { e.stun = 2; e.vx = Math.sign(e.x - pl.x) * 200; }
     this.refillAmmo(0.5); this.popup('BACK IN THE FIGHT', '#6f6');
   }
+  // the arena floor, looking down from where you last stood: from the top of the map it would find the roof of a tunnel
+  arenaFloor(x, pl) { const from = [pl.safeY, this.boss && this.boss.y + this.boss.h - 40, pl.y]; for (const y of from) { if (!Number.isFinite(y)) continue; const gy = groundBelow(x, Math.max(0, y - 10), 500), fy = gy ? findStand(x, gy, pl.w, pl.h, 8) : null; if (fy !== null && fy !== undefined) return fy; } return (pl.safeY || pl.y) + pl.h; }
   respawnAtSafe() { const pl = this.player; pl.x = pl.safeX || this.lv.start.x; pl.y = (pl.safeY || this.lv.start.y) - 4; pl.vx = pl.vy = 0; pl.iframes = 1.2; }
   // ---------------- end ----------------
   fail(reason) { if (this.state === 'results') return; this.endResult = { success: false, reason }; this.state = 'ending'; this.endT = 1.2; }
@@ -5249,7 +5251,7 @@ function endSession(success, reason) {
   const S = Save.data, r = G.run, m = G.mission; const mode = G.mode;
   let bonusCr = 0, bonusXp = 0; const lines = [];
   if (success) {
-    if (mode === 'campaign') { const i = MISSIONS.findIndex(x => x.id === m.id); bonusCr = 600 + i * 180; bonusXp = 400 + i * 120; const prev = S.missions[m.id] || {}; S.missions[m.id] = { done: true, diff: Math.max(prev.diff || 0, Object.keys(DIFFICULTIES).indexOf(S.difficulty)), best: Math.min(prev.best || 1e9, G.time) }; }
+    if (mode === 'campaign') { const i = MISSIONS.findIndex(x => x.id === m.id); bonusCr = 600 + i * 180; bonusXp = 400 + i * 120; const prev = S.missions[m.id] || {}; S.missions[m.id] = { done: true, diff: Math.max(prev.diff || 0, (DIFFICULTIES[S.difficulty] || {}).rank || 0), best: Math.min(prev.best || 1e9, G.time) }; }
     else if (mode === 'extraction') { bonusCr = 900; bonusXp = 600; S.best.extraction++; }
     else if (mode === 'horde') { bonusCr = 2000; bonusXp = 1500; S.best.horde = Math.max(S.best.horde, 10); }
     else if (mode === 'bossrush') { bonusCr = 4000; bonusXp = 3000; }
@@ -7487,7 +7489,7 @@ UI.toggleMut = function (k) { const a = this.modeCfg.mutators = this.modeCfg.mut
 // POLISH: What's New newsletter, smoother camera & movement, sharper scaling,
 // lighting / shadows / vignette / color grading, and a few secrets.
 // =====================================================================================
-const GAME_VERSION = '46.1';
+const GAME_VERSION = '47.0';
 
 // ---------------- WHAT'S NEW (newsletter) ----------------
 const NEWS = [
@@ -17031,6 +17033,13 @@ NEWS.unshift({ v: '46.1', date: 'December 2026', title: 'REAL VOICES', tag: 'LAT
   ['🎙', 'The new story is voiced', 'Every line in Acts VII and VIII now has a recorded voice, including Wren, Annis Thorne and the Surgeon.'],
   ['✨', 'Outlines removed', 'You and the zombies no longer have a glowing line around you.']
 ] });
+NEWS.unshift({ v: '47.0', date: 'December 2026', title: 'HARDER, EASIER, STRANGER', tag: 'LATEST', items: [
+  ['☠', 'Six difficulty levels', 'From Story to Apocalypse, all open from the start. Harder levels bring bigger crowds, faster swings, more special infected and fewer revives. Story is easier than anything before.'],
+  ['🧟', 'Six new infected', 'Splitter, Revenant, Ember, Latcher, Gunner and Gravekeeper. Each one has a trick, and a way to beat it.'],
+  ['⚔', 'A tougher game', 'Recruit is now a real fight. If it is too much, switch to Story at the top of Campaign or Game Modes.'],
+  ['📖', 'Field guide', 'The Bestiary now keeps notes on every special infected you have met.'],
+  ['🔧', 'Bugs fixed', 'Dying in an underground boss fight no longer traps you inside the ceiling, boss finishers can no longer break the game, and Low Tide keeps sending infected.']
+] });
 NEWS.forEach((n, i) => { if (i > 0 && n.tag === 'LATEST') n.tag = ''; });
 
 </script>
@@ -25527,7 +25536,7 @@ const Boss44 = {
   kneel(b) {
     const g = G, p = g.player, far = Math.abs(p.x - b.x) > 320; b.fin44 = far ? 3.5 : 5; b.hp = 1; b.burrowed = false; b.attack = null; b.windup = 0; b.atkT = 0; b.vx = 0; b.stunnedBoss = 0; b.shieldUp = 0; b.gmul = 1; if (b.type !== 'amalgam') b.grav = true; if (b.vy < 0) b.vy = 0;
     g.hitstop(0.12); g.shake(10); Audio.play('roar', 0.9); g.popup('FINISH ' + b.name, '#ff5050', 2.5); if (this.gore()) Carnage.mist(b.x + b.w / 2, b.y + b.h * 0.5, 1, 30, 10);
-    for (let i = Proj.list.length - 1; i >= 0; i--) if (Proj.list[i].owner === 'enemy') Proj.list.splice(i, 1);
+    for (let i = Proj.list.length - 1; i >= 0; i--) if (Proj.list[i] && Proj.list[i].owner === 'enemy') Proj.list[i].gone44 = true;
   },
   fall(b, o) { // it really dies here, and leaves pieces of itself behind
     const n = b.w * b.h > 5000 ? 18 : b.w * b.h > 1800 ? 14 : 9, dir = (o && o.dir) || 1, a = this.gore() && !b.pvp ? this.pic(b) : null; b.done44 = true; b.fin44 = 0; b.hp = 0;
@@ -25999,7 +26008,7 @@ const Guns46 = {
     if (e.turn46 <= 0) { e.turn46 = 0; explode(cx, cy, 40, 70, { src: 'player', wid: 'turncoat', small: true, noSelf: true }); if (!e.dead) damageEnemy(e, e.maxHp * 0.6, { src: 'player', wid: 'turncoat', kind: 'elec', dir: 0 }); return true; }
     const L = G.enemies.filter(z => z !== e && Guns46.foe(z) && !(z.turn46 > 0) && Math.abs(z.x - e.x) < 320 && Math.abs(z.y - e.y) < 70); let t = null, bd = 1e9; for (const z of L) { const d = Math.abs(z.x + z.w / 2 - cx); if (d < bd) { bd = d; t = z; } }
     const dir = t ? Math.sign(t.x + t.w / 2 - cx) || 1 : Math.sign(G.player.x - e.x) || 1, far = t ? bd > (e.w + t.w) / 2 + 3 : Math.abs(G.player.x - e.x) > 60; e.facing = dir; e.vx = far ? dir * 95 : 0; e.windup = 0; e.strikeT = Math.max(0, (e.strikeT || 0) - dt); e.t += dt; e.phase += dt * (far ? 10 : 2); if (e.flash > 0) e.flash -= dt;
-    moveBody(e, dt); if (e.hitWall && e.onGround && far) e.vy = -300;
+    moveBody(e, dt); if (e.hitWall && e.onGround && far) e.vy = -300; if (e.y > G.lv.h * TILE + 50) { e.dead = e.removed = true; return true; }
     if (t && !far && e.tb46 <= 0) { e.tb46 = 0.45; e.strikeT = 0.2; damageEnemy(t, 34, { src: 'player', wid: 'turncoat', kind: 'melee', dir, knock: 90, stagger: 0.25, hx: t.x + t.w / 2, hy: t.y + t.h * 0.4, quiet: true }); Particles.blood(t.x + t.w / 2, t.y + t.h * 0.4, dir, 6, '#8a1010'); }
     return true;
   },
@@ -26032,7 +26041,7 @@ Player.prototype.dmgMultBase46 = function () { return 1; }; // explosions alread
   const r = _s.call(this, p, dt); if (p.wid !== 'homecoming' || p.type !== 'saw' || !p.own46) return r; const pl = p.own46, cx = pl.x + pl.w / 2, cy = pl.y + pl.h / 2; p.age46 = (p.age46 || 0) + dt;
   const back = () => { if (!p.back46) { p.back46 = true; p.hits = []; p.life = 3; } };
   if (!p.back46 && (p.age46 > 0.42 || solidAt(p.x + p.vx * dt * 1.5, p.y + p.vy * dt * 1.5))) back();
-  if (p.back46) { const a = Math.atan2(cy - p.y, cx - p.x), d = Math.hypot(cx - p.x, cy - p.y), s = Math.min(760, 200 + (p.bt46 = (p.bt46 || 0) + dt) * 1500); p.vx = Math.cos(a) * s; p.vy = Math.sin(a) * s; if (solidAt(p.x + p.vx * dt * 1.5, p.y + p.vy * dt * 1.5)) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx = p.vy = 0.01; } if (d < 16) { p.life = 0; const A = pl.ammo && pl.ammo.homecoming; if (A && A.mag < WEAPONS.homecoming.mag) A.mag++; Audio.play('pickup', 0.4); Particles.burst(cx, cy, 5, 80, '#d8dce0', 'spark', 0.25); } }
+  if (p.back46) { const a = Math.atan2(cy - p.y, cx - p.x), d = Math.hypot(cx - p.x, cy - p.y), s = Math.min(760, 200 + (p.bt46 = (p.bt46 || 0) + dt) * 1500); p.vx = Math.cos(a) * s; p.vy = Math.sin(a) * s; if (solidAt(p.x + p.vx * dt * 1.5, p.y + p.vy * dt * 1.5)) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx = p.vy = 0.01; } if (d < 16) { p.life = 0; const A = pl.ammo && pl.ammo.homecoming, M = pl.ws && pl.ws.homecoming; if (A && M) { if (A.mag < M.mag) A.mag++; else if (A.res < M.reserve) A.res++; } Audio.play('pickup', 0.4); Particles.burst(cx, cy, 5, 80, '#d8dce0', 'spark', 0.25); } }
   if (Math.random() < 0.5) Particles.spawn(p.x, p.y, 0, 0, 0.18, 2, '#c8d0d8', 'glow'); return r;
 }; }
 { const _f = Player.prototype.fireWeapon; Player.prototype.fireWeapon = function (wid, w) {
@@ -26312,7 +26321,7 @@ Object.assign(BEATS, {
   m28: [{ at: 'start', who: 'okafor', text: "Arm's gone numb. Trigger finger works, though. Let's go steal a boat." }, { at: 'boss', who: 'kestrel', text: "It's pulling the gangway up with one hand!" }],
   m29: [{ at: 'start', who: 'okafor', text: "If you hear a crack, that's normal. If you hear a splash, that's us." }, { at: 0.5, who: 'wren', text: "They're coming up through the holes behind us!" }, { at: 0.85, who: 'okafor', text: 'I see masts. Why do I see masts?' }],
   m30: [{ at: 'start', who: 'voss', text: "Four parts to the logbook. Whoever tore it up didn't want it read in order." }, { at: 0.45, who: 'okafor', text: "These ones are wearing buckled shoes. I've been shot at by a museum." }, { at: 0.75, who: 'wren', text: "It knows I'm here. It's being really polite about it." }],
-  m31: [{ at: 'start', who: 'wren', text: "The crew dug all this by hand. She told them to dig, so they dug." }, { at: 0.4, who: 'okafor', text: "Officer on deck! Big one, with a sword!" }, { at: 0.8, who: 'okafor', text: "Rook... if I stop answering to my name, don't hesitate." }],
+  m31: [{ at: 'start', who: 'wren', text: "The crew dug all this by hand. She told them to dig, so they dug." }, { at: 'boss', who: 'okafor', text: "Officer on deck! Big one, with a sword!" }, { at: 0.8, who: 'okafor', text: "Rook... if I stop answering to my name, don't hesitate." }],
   m32: [{ at: 'start', who: 'hale', text: 'I have you on a satellite, and there is nothing I can do from here. Good hunting, Rook.' }, { at: 'boss', who: 'wren', text: "When the bell comes down, shoot it! Don't let it ring!" }],
 });
 
@@ -26348,7 +26357,7 @@ const Story46 = {
   const g = G; if (!g || !g.mission || !g.mission.sleep46 || g.mode !== 'campaign' || this.awake46 || this.boss || this.nest) return _u.apply(this, arguments);
   const pl = g.player, dx = Math.abs(this.x - pl.x), dy = Math.abs(this.y - pl.y);
   if (g.woke46 || this.hp < this.maxHp || this.burn > 0 || this.frozen > 0 || this.turn46 > 0 || (dx < 24 && dy < 30) || (pl.fireRecent > 0 && !WEAPONS[pl.wid]?.quiet && dx < 170 && dy < 90)) { this.awake46 = true; if (!g.woke46 && dx < 200) Floaters.add(this.x + this.w / 2, this.y - 8, '!', '#ff5a4a', 12, 0.8); return _u.apply(this, arguments); }
-  if (this.emerge > 0) return _u.apply(this, arguments);
+  if (this.emerge > 0) return _u.apply(this, arguments); if (this.y > g.lv.h * TILE + 50 || (dx > 700 && !this.mustStay)) { this.dead = this.removed = true; return; }
   this.t += dt; this.phase += dt * 3.2; this.facing = 1; this.windup = 0; this.vx = 20; moveBody(this, dt); if (this.hitWall && this.onGround) this.vy = -290; if (this.flash > 0) this.flash -= dt;
 }; }
 { const _d = Session.prototype.director; Session.prototype.director = function (dt) {
@@ -26360,7 +26369,7 @@ const Story46 = {
 // ---------------- the Surgeon's bell ----------------
 const Bell46 = {
   update(g, dt) {
-    const b = g.boss; if (!b || b.dead || !b.arena && !g.boss) { g.bell46 = null; return; } let q = g.bell46; if (!q) q = g.bell46 = { wait: 11, on: false, n: 0 };
+    const b = g.boss; if (!b || b.dead || !b.arena && !g.boss) { g.bell46 = null; return; } let q = g.bell46; if (b.fin44 > 0) { if (q) { q.on = false; q.wait = Math.max(q.wait, 6); } return; } if (!q) q = g.bell46 = { wait: 11, on: false, n: 0 };
     if (!q.on) { q.wait -= dt; if (q.wait > 0) return; const a = b.arena || { x0: b.x - 200, x1: b.x + 200 }, L = [0.24, 0.5, 0.76]; q.n++; q.x = a.x0 + (a.x1 - a.x0) * L[q.n % 3]; const gy = groundBelow(q.x, Math.max(0, b.y + b.h - 40), 300) || b.y + b.h; q.gy = gy; q.y = gy - 74; q.max = q.hp = 300 * Math.min(1.6, g.hpScale || 1); q.t = q.len = 7; q.on = true; q.drop = 0; q.hit = 0; g.popup('SHOOT THE BELL', '#a8d8e8', 2.2, true); Audio.play('charge', 0.8); return; }
     q.drop = Math.min(1, q.drop + dt * 2.2); q.hit = Math.max(0, q.hit - dt * 6); q.t -= dt; const pl = g.player, w = pl.wid && WEAPONS[pl.wid];
     if (w && !pl.dead && !pl.vehicle && Input.mouse.down && ['arc', 'rail', 'beam'].includes(w.proj) && pl.reloadT <= 0) { const dx = q.x - pl.x - pl.w / 2, dy = this.cy(q) - pl.y - 8, d = Math.hypot(dx, dy), off = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - pl.aim), Math.cos(Math.atan2(dy, dx) - pl.aim))); if (d < w.range && off * d < 16) this.hurt(g, 200 * dt); }
@@ -26386,6 +26395,164 @@ const Bell46 = {
 { const _e = explode; explode = function (x, y, r, dmg, o = {}) { const z = _e.apply(this, arguments), q = G && G.bell46; if (q && q.on && !(o && (o.enemy || o.zombie || o.visual)) && dist(x, y, q.x, Bell46.cy(q)) < r + 14) Bell46.hurt(G, dmg); return z; }; }
 { const _d = Boss.prototype.draw; Boss.prototype.draw = function (ctx, cx, cy) {
   const s = G && G.mission && G.mission.bell46 && this.type === 'necro'; if (!s) return _d.apply(this, arguments); Bell46.draw(G, ctx, cx, cy); ctx.save(); ctx.filter = SURGEON46; try { return _d.apply(this, arguments); } finally { ctx.restore(); }
+}; }
+
+</script>
+<script>/* ib:js/hard47.js */
+// =====================================================================================
+// 47.0 HARDER, EASIER, STRANGER: six difficulty levels that change how the infected fight
+// (not only their health), and six new infected that each have their own answer.
+// =====================================================================================
+// hp, dmg, spawn, reward: as before.  spd: how fast they move.  wind: how long they take to swing.
+// vr: how often special infected show up, and vd: how much earlier.  rev: extra or fewer revives.
+// elite: chance that one arrives as an elite.  heal: share of health drops that still appear.
+const DIFF47 = {
+  story:      { rank: 0, name: 'Story',      hp: 0.8, dmg: 0.6,  spawn: 0.8,  reward: 0.8, spd: 0.92, wind: 1.25, vr: 0.5, vd: -2, rev: 2,  elite: 0,     heal: 1,    d: 'Relaxed. Weaker infected, slower swings and two extra revives.' },
+  recruit:    { rank: 0, name: 'Recruit',    hp: 1.3, dmg: 1.35, spawn: 1.2,  reward: 1,   spd: 1.04, wind: 1,    vr: 1,   vd: 0,  rev: 0,  elite: 0,     heal: 1,    d: 'Normal. A fair fight that will punish mistakes.' },
+  veteran:    { rank: 1, name: 'Veteran',    hp: 1.6, dmg: 1.75, spawn: 1.4,  reward: 1.4, spd: 1.09, wind: 0.85, vr: 1.3, vd: 2,  rev: 0,  elite: 0.01,  heal: 0.85, d: 'Hard. Bigger crowds, faster swings and more special infected.' },
+  hardened:   { rank: 2, name: 'Hardened',   hp: 2.0, dmg: 2.2,  spawn: 1.6,  reward: 1.9, spd: 1.14, wind: 0.74, vr: 1.7, vd: 4,  rev: 0,  elite: 0.02,  heal: 0.7,  d: 'Very hard. Specials arrive early, elites join in and healing is rarer.' },
+  nightmare:  { rank: 3, name: 'Nightmare',  hp: 2.5, dmg: 2.7,  spawn: 1.85, reward: 2.6, spd: 1.19, wind: 0.64, vr: 2.1, vd: 7,  rev: -1, elite: 0.035, heal: 0.55, d: 'Brutal. One less revive. You need to parry, dodge and keep moving.' },
+  apocalypse: { rank: 4, name: 'Apocalypse', hp: 3.0, dmg: 3.4,  spawn: 2.15, reward: 3.5, spd: 1.25, wind: 0.55, vr: 2.6, vd: 10, rev: -9, elite: 0.055, heal: 0.4,  d: 'No revives. Everything is faster, meaner and there is far more of it.' },
+};
+const PVP47 = { recruit: 1.05, veteran: 1.35, hardened: 1.7, nightmare: 2.2 }; // battles against bots keep their old damage
+for (const k in DIFF47) DIFFICULTIES[k] = Object.assign(DIFFICULTIES[k] || {}, DIFF47[k], { req: DIFF47[k].d });
+
+UI.diffSelector = function () {
+  const S = Save.data, L = Object.keys(DIFF47), at = L.includes(S.difficulty) ? S.difficulty : 'recruit';
+  return `<div class="d47"><div class="diffsel">${L.map(k => `<button class="btn small ${k === at ? 'on' : ''}" aria-pressed="${k === at}" onclick="Save.data.difficulty='${k}';Save.write();UI.refresh()">${DIFFICULTIES[k].name}<small>×${DIFFICULTIES[k].reward} rewards</small></button>`).join('')}</div><p class="dim">${DIFF47[at].d}</p></div>`;
+};
+{ const st = document.createElement('style'); st.textContent = '.d47{margin:0 0 12px}.d47 .diffsel{flex-wrap:wrap;margin-bottom:4px}.d47 p{margin:4px 0 0}'; document.head.appendChild(st); }
+
+const Hard47 = {
+  D: () => (G && G.D) || DIFFICULTIES.recruit,
+  // where the new infected may appear: everywhere the older special ones do, plus the study modes
+  on(g) { return C19.varOn(g) || (/^st/.test((g.cfg && g.cfg.x3) || '') && !!g.wave && !g.pvp && !g.tide && !g.stealth && !g.race); },
+  // body -> [variant, chance, first level it can appear at]
+  POOL: {
+    walker: [['splitter', 0.1, 1], ['revenant', 0.1, 2], ['keeper', 0.025, 5]], armored: [['gunner', 0.3, 3], ['revenant', 0.12, 4]],
+    runner: [['ember', 0.14, 3]], crawler: [['latcher', 0.3, 2]],
+  },
+  CAP: { splitter: 4, revenant: 4, ember: 2, latcher: 2, gunner: 2, keeper: 1 },
+  roll(g, z) {
+    const L = this.POOL[z.type]; if (!L) return; const D = g.D, d = C19.depth(g) + (D.vd || 0); let r = Math.random();
+    for (const [k, p, m] of L) { const c = p * (D.vr || 1); if (r < c) { if (d < m) return; const cap = this.CAP[k] + Math.floor(((D.vr || 1) - 1) * 1.6); let n = 0; for (const e of g.enemies) if (e.v19 === k && !e.dead) n++; if (n < cap) C19.make(z, k); return; } r -= c; }
+  },
+  busy: (z) => z.stun > 0 || z.staggerT > 0 || z.frozen > 0,
+  letGo(z, t = 3) { z.lat47 = 0; z.cd19 = t; z.y = Math.min(z.y, G.player.y + G.player.h - z.h); z.vy = -120; z.vx = (Math.random() < 0.5 ? -1 : 1) * 130; const f = findStand(z.x + z.w / 2, z.y + z.h, z.w, z.h, 5); if (f !== null && !boxFree(z.x, z.y, z.w, z.h - 0.5)) z.y = f - z.h; },
+  // a latched crawler: rides on the player until it is thrown off
+  ride(z, dt) {
+    const pl = G.player; z.t += dt; z.phase += dt * 16; if (z.flash > 0) z.flash -= dt; z.lat47 -= dt; const hit = pl.meleeT > 0, off = pl.rollT > 0 || pl.dashT > 0 || pl.slideT > 0;
+    if (pl.dead || pl.vehicle || pl.mounted || z.lat47 <= 0 || this.busy(z)) { this.letGo(z); return; }
+    if (hit || off) { this.letGo(z); Floaters.add(pl.x + pl.w / 2, pl.y - 12, 'THROWN OFF', '#8fe0ff', 10, 0.8); C19.add('THROWN OFF', 18); if (hit) damageEnemy(z, z.maxHp * 2, { src: 'player', kind: 'melee', melee: true, dir: pl.facing, knock: 200 }); else z.staggerT = 0.8; return; }
+    z.x = pl.x + pl.w / 2 - z.w / 2 - pl.facing * 5; z.y = pl.y + 3; z.vx = z.vy = 0; z.facing = pl.facing; pl.vx = clamp(pl.vx, -85, 85);
+    z.bt47 -= dt; if (z.bt47 <= 0) { z.bt47 = 0.6; const v = pl.vx, w = pl.vy; pl.hurt(4, undefined, 'latch'); pl.vx = v; pl.vy = w; z.hp = Math.min(z.maxHp, z.hp + z.maxHp * 0.15); }
+  },
+  // a revenant on the ground, about to stand up again
+  lie(z, dt) {
+    z.t += dt; z.down47 -= dt; if (z.flash > 0) z.flash -= dt; z.windup = 0; z.vx *= Math.pow(0.02, dt); moveBody(z, dt); if (z.y > G.lv.h * TILE + 50) { z.dead = z.removed = true; return; }
+    if (z.down47 > 0) { if (z.down47 < 0.8) z.x += Math.sin(z.t * 60) * 0.25; return; }
+    const y = z.y + z.h - z.h47; if (!boxFree(z.x, y, z.w, z.h47 - 0.5)) { z.down47 = 0.5; return; }
+    z.y = y; z.h = z.h47; z.down47 = 0; z.staggerT = z.stun = 0; z.hp = z.maxHp * 0.7; z.spd = z.spd19 = z.spd19 * 1.9; Particles.burst(z.x + z.w / 2, z.y + z.h / 2, 12, 120, '#ff4030', 'glow', 0.5); Audio.at(z.x).play('scream', 0.35);
+  },
+  fires(g, dt) { // ground an Ember has run over
+    const L = g.fire47; if (!L || !L.length) return; const pl = g.player; for (const f of L) { f.life -= dt; if (Math.random() < dt * 9) Particles.spawn(f.x + rand(0, f.w), f.y - 1, rand(-6, 6), -rand(22, 50), rand(0.25, 0.5), 2, Math.random() < 0.5 ? '#ffb040' : '#ff6a1a', 'fire'); if (!pl.dead && !pl.vehicle && pl.rollT <= 0 && pl.x + pl.w > f.x && pl.x < f.x + f.w && Math.abs(pl.y + pl.h - f.y) < 7) { const v = pl.vx, w = pl.vy; pl.hurt(3, undefined, 'fire'); pl.vx = v; pl.vy = w; } }
+    g.fire47 = L.filter(f => f.life > 0);
+  },
+  burnAt(x, y, w, life) { const g = G, L = g.fire47 = g.fire47 || [], gy = groundBelow(x, y - 10, 60); if (!gy) return; if (L.length > 26) L.shift(); L.push({ x: x - w / 2, y: gy, w, life }); },
+};
+
+Object.assign(V19, {
+  splitter: { n: 'SPLITTER', c: '#b8e070', tip: 'Tears into two crawlers when it dies. A headshot, fire or a blast stops that.' },
+  revenant: { n: 'REVENANT', c: '#ff5040', tip: 'Gets back up, faster. Take the head off, or finish it while it is down.' },
+  ember: { n: 'EMBER', c: '#ff9a3a', tip: 'Sets the ground alight behind it. Fire cannot hurt it, but ice kills it at once.' },
+  latcher: { n: 'LATCHER', c: '#d0a0b0', tip: 'Jumps on your back and feeds. Melee or dodge to throw it off.' },
+  gunner: { n: 'GUNNER', c: '#ffd060', tip: 'Still remembers how to shoot. Break its line of sight, or hit it hard to spoil its aim.' },
+  keeper: { n: 'GRAVEKEEPER', c: '#70e0b0', tip: 'Raises the dead again and again. Kill it and everything it raised falls.' },
+});
+Object.assign(C19.cap, Hard47.CAP);
+{ const _m = C19.make; C19.make = function (z, k) {
+  const r = _m.call(this, z, k); if (!z || z.v19 !== k) return r; if (k === 'keeper') { z.maxHp = z.hp = z.maxHp * 2.4; z.mustStay = false; } if (k === 'gunner') z.maxHp = z.hp = z.maxHp * 1.1; if (k === 'ember') z.maxHp = z.hp = z.maxHp * 1.3; if (k === 'latcher') z.maxHp = z.hp = z.maxHp * 1.3; return r;
+}; }
+Object.assign(C19.brain, {
+  splitter() { }, revenant() { },
+  ember(z, dt, pl, dx, d) { z.burn = 0; if (z.frozen > 0) { z.frozen = 0; killEnemy(z, { src: 'player', kind: 'cryo', dir: 0 }); return; } z.fl47 = (z.fl47 || 0) - dt; if (z.fl47 <= 0 && z.onGround && d < 460 && Math.abs(z.vx) > 30) { z.fl47 = 0.2; Hard47.burnAt(z.x + z.w / 2, z.y + z.h, 18, 1.9); } },
+  latcher(z, dt, pl, dx, d) {
+    z.cd19 -= dt; if (z.hop47 > 0) { z.hop47 -= dt; if (z.onGround && z.hop47 < 0.55) z.hop47 = 0; else if (!pl.dead && !pl.vehicle && pl.iframes <= 0 && overlap(z, pl, 2) && !G.enemies.some(e => e !== z && e.lat47 > 0)) { z.hop47 = 0; z.lat47 = 4; z.bt47 = 0.35; z.windup = 0; Floaters.add(pl.x + pl.w / 2, pl.y - 14, `MELEE [${keyName(Input.code('melee'))}] OR DODGE [${keyName(Input.code('dodge'))}]`, '#ffb0c0', 10, 1.6); Audio.play('slash', 0.7); G.shake(4); } return; }
+    if (z.cw47 > 0) { z.cw47 -= dt; z.spd = 0; if (Hard47.busy(z)) { z.cw47 = 0; z.spd = z.spd19; return; } if (z.cw47 <= 0) { z.spd = z.spd19; z.hop47 = 0.75; z.vy = -270; z.vx = clamp(dx * 2.2, -260, 260); z.onGround = false; Audio.at(z.x).play('jump', 0.7); } return; }
+    if (z.cd19 <= 0 && d < 125 && d > 22 && z.onGround && !Hard47.busy(z) && !pl.dead && !pl.vehicle) { z.cw47 = 0.45; z.cd19 = rand(2.6, 4); }
+  },
+  gunner(z, dt, pl, dx, d) {
+    const g = G, ox = z.x + z.w / 2, oy = z.y + 9, px = pl.x + pl.w / 2, py = pl.y + pl.h / 2, bad = Hard47.busy(z); z.cd19 -= dt; z.noNav19 = false;
+    if (z.sh47 > 0) { z.spd = 0; if (bad) { z.sh47 = 0; return; } z.sd47 -= dt; if (z.sd47 <= 0) { z.sd47 = 0.1; z.sh47--; const a = z.aim47 + rand(-0.035, 0.035); Proj.add({ x: ox + z.facing * 9, y: oy, vx: Math.cos(a) * 470, vy: Math.sin(a) * 470, type: 'bullet', owner: 'enemy', dmg: 9 * g.diffDmgE, life: 1 }); Particles.burst(ox + z.facing * 11, oy, 4, 90, '#ffd080', 'spark', 0.12); g.addLight(ox + z.facing * 10, oy, 50, 0.06, '#ffc060'); Audio.at(ox).play('rifle', 0.45); } return; }
+    if (z.aw47 > 0) { z.spd = 0; z.windup = 0; z.skillCD = 1; if (bad || pl.dead || !lineOfSight(ox, oy, px, py)) { z.aw47 = 0; z.cd19 = 1.1; if (bad) Floaters.add(ox, z.y - 8, 'AIM BROKEN', '#8fe0ff', 8, 0.6); return; } z.facing = Math.sign(dx) || 1; z.aw47 -= dt; if (z.aw47 > 0.22) z.aim47 = Math.atan2(py - oy, px - ox); if (z.aw47 <= 0) { z.sh47 = 3; z.sd47 = 0; z.cd19 = rand(2.4, 3.6) * Math.max(0.6, g.D.wind || 1); } return; }
+    if (z.cd19 <= 0 && !bad && !pl.dead && d > 60 && d < 330 && z.onGround && lineOfSight(ox, oy, px, py)) { z.aw47 = 0.95; Audio.at(ox).play('beep', 0.35); return; }
+    if (d < 110 && z.windup <= 0 && z.onGround) C19.away(z, z.spd19); else z.spd = d < 230 && Math.abs(z.y - pl.y) < 40 ? 0 : z.spd19;
+  },
+  keeper(z, dt, pl, dx, d) {
+    const g = G; z.cd19 -= dt; z.noNav19 = false; if (d < 130 && z.windup <= 0) C19.away(z, z.spd19 * 1.1); else z.spd = d < 230 ? 0 : z.spd19;
+    if (z.ch47 > 0) { z.spd = 0; if (Hard47.busy(z)) { z.ch47 = 0; z.cd19 = 2; return; } z.ch47 -= dt; for (const q of z.pt47) if (Math.random() < 0.4) Particles.spawn(q.x + rand(-7, 7), q.y, 0, -40, 0.5, 2, '#70e0b0', 'glow'); if (z.ch47 > 0) return; z.cd19 = rand(5, 7); Audio.at(z.x).play('roar', 0.35);
+      for (const q of z.pt47) { if (g.enemies.length >= g.maxEnemies) break; const o = g.noVar19; g.noVar19 = true; let n; try { n = g.spawnAt(q.k, q.x, q.y, 'ground'); } finally { g.noVar19 = o; } if (n) { n.by47 = z; n.maxHp = n.hp = n.maxHp * 0.6; } } return; }
+    if (z.cd19 > 0 || d > 420 || Hard47.busy(z) || !z.onGround) return; let live = 0; for (const e of g.enemies) if (e.by47 === z && !e.dead) live++; if (live >= 5) { z.cd19 = 1; return; }
+    const cx = z.x + z.w / 2, P = []; for (let i = g.corpses.length - 1; i >= 0 && P.length < 2; i--) { const c = g.corpses[i], x = c.x + c.w / 2; if (Math.abs(x - cx) > 230 || Math.abs(x - pl.x) < 34) continue; const y = groundBelow(x, c.y - 10, 90); if (y) P.push({ x, y, k: c.type === 'runner' ? 'runner' : 'walker' }); }
+    if (!P.length) { const x = cx + rand(-60, 60), y = groundBelow(x, z.y, 90); if (y) P.push({ x, y, k: 'walker' }); } if (P.length) { z.pt47 = P; z.ch47 = 1.1; Audio.at(z.x).play('groan', 0.9); } else z.cd19 = 1;
+  },
+});
+
+// ---------------- arriving, moving and dying ----------------
+{ const _in = Session.prototype.init; Session.prototype.init = function () {
+  const r = _in.apply(this, arguments), D = this.D; if (!D) return r; if (this.pvp || this.race) { const o = PVP47[Save.data.difficulty] || (Save.data.difficulty === 'story' ? 0.8 : 2.6); this.diffDmg *= o / D.dmg; return r; }
+  if (this.defendTarget) { const t = this.defendTarget, q = (this.mission && this.mission.pressure) || 1; t.maxHp = t.hp = Math.round(t.maxHp * Math.max(0.9, D.spawn * 0.9) * (1 + Math.max(0, q - 1.3) * 0.3)); } // bigger crowds, tougher post
+  this.bossScale *= Math.pow(D.hp, -0.22); if (this.revives > 0 && this.revives < 9) this.revives = Math.max(0, this.revives + (D.rev || 0)); else if (this.revives === 0 && D.rev > 0 && this.wave && !this.dsc && !this.ln && !this.cfg.x3) this.revives = D.rev; return r;
+}; }
+{ const _s = Session.prototype.spawnAt; Session.prototype.spawnAt = function () {
+  const z = _s.apply(this, arguments), D = this.D; if (!z || z.boss || z.bot || !D || this.pvp || z.d47) return z; z.d47 = 1; const s = D.spd || 1; z.spd *= s; if (z.spd19) z.spd19 *= s;
+  if (this.noVar19 || z.v19 || z.elite || z.nest || !Hard47.on(this)) return z; Hard47.roll(this, z);
+  if (!z.v19 && D.elite && Math.random() < D.elite && C19.depth(this) >= 1 && this.enemies.filter(e => e.elite && !e.dead).length < 3) LT.elite(z, D.rank > 3 ? 2 : 1); return z;
+}; }
+{ const _u = Zombie.prototype.update; Zombie.prototype.update = function (dt) {
+  if (!this.dead) { if (this.lat47 > 0) { Hard47.ride(this, dt); return; } if (this.down47 > 0) { Hard47.lie(this, dt); return; } }
+  const w = Hard47.D().wind || 1; if (w !== 1 && !(this.frozen > 0) && !(this.stun > 0) && !(this.staggerT > 0)) { const k = dt * (1 / w - 1); if (this.windup > 0.2 + dt) this.windup = Math.max(0.2, this.windup - k); if (this.atkCD > 0) this.atkCD -= k; } // the last fifth of a second never shrinks, so a parry always fits
+  return _u.apply(this, arguments);
+}; }
+{ const _d = damageEnemy; damageEnemy = function (e, dmg, o = {}) {
+  if (e && e.v19 === 'ember' && !e.dead) { if (o.kind === 'fire') return 0; if (o.kind === 'cryo') dmg = Math.max(dmg, e.hp * 2); } return _d.call(this, e, dmg, o);
+}; }
+{ const _k = killEnemy; killEnemy = function (e, o = {}) {
+  if (!e || e.dead || !e.v19 || !G) return _k.apply(this, arguments); const k = e.v19, hard = o.crit || o.kind === 'explosive' || o.kind === 'fire' || o.kind === 'cryo' || o.kind === 'elec' || o.src === 'env' || e.frozen > 0;
+  if (k === 'revenant' && !e.up47 && !hard && !e.boss) { e.up47 = 1; e.down47 = 2.4; e.h47 = e.h; e.y += e.h - 9; e.h = 9; e.hp = e.maxHp * 0.35; e.windup = 0; e.climbing = false; e.navC = e.navJ = null; Particles.blood(e.x + e.w / 2, e.y + 2, o.dir || 0, 10); Floaters.add(e.x + e.w / 2, e.y - 10, 'NOT DEAD YET', '#ff7a6a', 9, 0.9); return; }
+  const cx = e.x + e.w / 2, fy = e.y + e.h, r = _k.apply(this, arguments); if (!e.dead) return r;
+  if (k === 'splitter' && !hard) G.timers.push({ t: 0.05, fn: () => { const g = G, was = g.noVar19; g.noVar19 = true; try { for (const s of [-1, 1]) { const z = g.spawnAt('crawler', cx + s * 7, fy, 'edge'); if (z) { z.vx = s * 150; z.vy = -190; z.staggerT = 0.35; z.maxHp = z.hp = z.maxHp * 0.7; z.mustStay = e.mustStay; } } } finally { g.noVar19 = was; } Particles.burst(cx, fy - 12, 16, 170, '#8a1212', 'blood', 0.6, 2); Audio.at(cx).play('slash', 0.8); } });
+  if (k === 'ember') { for (const d of [-18, 0, 18]) Hard47.burnAt(cx + d, fy, 18, 2.6); Particles.burst(cx, fy - 10, 18, 170, '#ff8a2a', 'fire', 0.5, 3); }
+  if (k === 'keeper') { let n = 0; for (const z of G.enemies.slice()) if (z.by47 === e && !z.dead) { n++; Particles.burst(z.x + z.w / 2, z.y + z.h / 2, 8, 90, '#70e0b0', 'glow', 0.5); _k.call(this, z, { src: 'player', kind: 'magic', dir: 0 }); } if (n) Floaters.add(cx, fy - 40, `${n} LAID TO REST`, '#70e0b0', 11, 1.2); }
+  return r;
+}; }
+{ const _u = Session.prototype.update; Session.prototype.update = function (dt) { const r = _u.apply(this, arguments); if (this.fire47 && this.state === 'play' && !(this.hitstopT > 0) && this.player) Hard47.fires(this, Math.min(0.05, dt || 0)); return r; }; }
+// however hard it gets, one hit never takes most of a healthy bar: you always have a chance to react
+{ const _h = Player.prototype.hurt; Player.prototype.hurt = function (dmg, srcX, kind, force) { if (G && G.D && !G.pvp && !force && G.diffDmg > 1) dmg = Math.min(dmg, this.maxHp * (G.D.rank > 3 ? 0.7 : G.D.rank > 2 ? 0.6 : 0.5) / G.diffDmg); return _h.call(this, dmg, srcX, kind, force); }; }
+// harder levels leave less health lying around (only from kills, never from crates or rewards)
+{ const _k = Session.prototype.onKill; Session.prototype.onKill = function () { this.kd47 = true; try { return _k.apply(this, arguments); } finally { this.kd47 = false; } }; }
+{ const _d = Session.prototype.dropPickup; Session.prototype.dropPickup = function (type) { if (this.kd47 && type === 'health' && this.D && Math.random() > (this.D.heal === undefined ? 1 : this.D.heal)) return null; return _d.apply(this, arguments); }; }
+
+// ---------------- how they look ----------------
+{ const _d = Zombie.prototype.draw; Zombie.prototype.draw = function (ctx, cx, cy) {
+  const k = this.v19, X = Math.round(this.x + this.w / 2 - cx); if (!k || !Hard47.CAP[k] || X < -80 || X > W + 80 || this.dead) return _d.apply(this, arguments); const f = this.facing;
+  if (this.down47 > 0) { const h = this.h, y = this.y, fy = Math.round(y + h - cy); this.h = this.h47; this.y = y + h - this.h47; ctx.save(); ctx.translate(X, fy - 4); ctx.rotate(-f * Math.PI / 2 * Math.min(1, this.down47 * 3)); ctx.translate(-X, -fy + 8); try { _d.call(this, ctx, cx, cy); } finally { ctx.restore(); this.h = h; this.y = y; } const n = Math.round(16 * this.down47 / 2.4); ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(X - 9, fy - 17, 18, 3); ctx.fillStyle = '#ff5040'; ctx.fillRect(X - 8, fy - 16, n, 1); return; }
+  _d.apply(this, arguments); if (this.emerge > 0) return; const y = Math.round(this.y - cy), H = this.h, R = (a, b, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(X + a, y + b, w, h); }, p = Math.sin(this.t * 6);
+  if (k === 'splitter') { R(-1, 8, 2, H - 15, '#4a0c10'); R(0, 9, 1, H - 17, '#d04048'); for (const q of [10, 13]) { R(-3, q, 2, 1, '#d8d0b0'); R(1, q + 1, 2, 1, '#d8d0b0'); } if (p > 0.3) { R(-2, 9, 1, 5, '#8a1a20'); R(2, 10, 1, 4, '#8a1a20'); } }
+  else if (k === 'revenant') { R(f * 2 - 1, 3, 1, 1, '#ff3020'); R(f * 2 + 1, 3, 1, 1, '#ff3020'); R(-3, 9, 6, 1, '#2a1410'); R(-3, 12, 6, 1, '#2a1410'); R(-1, 9, 1, 5, '#d8c8b0'); G.addLight(this.x + this.w / 2, this.y + 4, this.up47 ? 46 : 24, 0.02, '#ff4030'); }
+  else if (k === 'ember') { for (let i = 0; i < 5; i++) { const q = this.t * 9 + i * 1.7, h = 3 + Math.round(Math.abs(Math.sin(q)) * 4); const X0 = -5 + i * 2, y0 = 3 + (i % 2) * 5; R(X0, y0 - h, 2, h, '#e0500f'); R(X0, y0 - Math.ceil(h / 2), 1, Math.ceil(h / 2), '#ffc04a'); } R(-3, 10, 2, 1, '#ffd070'); R(1, 14, 2, 1, '#ffb040'); R(-2, 17, 1, 2, '#ff8a2a'); G.addLight(this.x + this.w / 2, this.y + 8, 76 + p * 8, 0.02, '#ff8a2a'); if (Math.random() < 0.25) Particles.spawn(this.x + rand(0, this.w), this.y + 4, rand(-8, 8), -50, 0.35, 2, '#ff9a3a', 'fire'); }
+  else if (k === 'latcher') { const o = this.cw47 > 0 || this.lat47 > 0 ? 2 : 0; R(f * 6 - 1, 0 - o, 2, 3 + o, '#e8d8c8'); R(f * 9 - 1, 1 - o, 2, 3 + o, '#e8d8c8'); R(-5, -1, 8, 2, '#8a4a58'); R(-3, -2, 4, 1, '#d08090'); if (this.cw47 > 0) R(-1, -8, 2, 4, '#ffb0c0'); }
+  else if (k === 'gunner') {
+    const aim = this.aw47 > 0 || this.sh47 > 0, a = aim ? this.aim47 : f > 0 ? 0.35 : Math.PI - 0.35, gx = X + f, gy = y + 10; if (this.aw47 > 0) { const l = 330, hot = this.aw47 < 0.22; ctx.strokeStyle = hot ? 'rgba(255,240,200,.95)' : `rgba(255,70,50,${0.25 + 0.5 * (1 - this.aw47 / 0.95)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(gx + Math.cos(a) * 12, gy + Math.sin(a) * 12); ctx.lineTo(gx + Math.cos(a) * l, gy + Math.sin(a) * l); ctx.stroke(); }
+    ctx.save(); ctx.translate(gx, gy); ctx.rotate(a); if (Math.cos(a) < 0) ctx.scale(1, -1); const Q = (x, z, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, z, w, h); }; Q(-5, -2, 17, 4, '#0c0e10'); Q(-4, -1, 5, 2, '#5a4030'); Q(1, -1, 6, 2, '#4a545c'); Q(1, -1, 6, 1, '#7c8890'); Q(7, -1, 5, 1, '#8a949c'); Q(2, 1, 2, 4, '#1c2226'); Q(4, 0, 3, 2, '#7a8f68'); ctx.restore();
+  } else if (k === 'keeper') { for (let r = 6; r < H - 1; r++) { const w = 3 + Math.floor((r - 6) / (H - 7) * 4), cut = r > H - 4 && (r + X) % 2; R(-w - 1, r, w * 2 + 2, 1, '#0c1814'); if (!cut) { R(-w, r, w * 2, 1, '#1f3a34'); R(f > 0 ? 0 : -w, r, w, 1, '#2b4e46'); } } R(-1, 9, 1, H - 13, '#14281f'); R(-4, 12, 8, 1, '#7a6238'); R(-3, -3, 6, 1, '#0c1814'); R(-5, -2, 10, 8, '#0c1814'); R(-3, -2, 6, 1, '#2b4e46'); R(-4, -1, 8, 6, '#1f3a34'); R(f > 0 ? -4 : 2, 0, 2, 5, '#2b4e46'); R(f > 0 ? 0 : -3, 0, 3, 4, '#040808'); R(f > 0 ? 1 : -2, 1, 1, 1, '#a0ffd8'); const sx = f * 9; R(sx - 1, -4, 2, H + 4, '#4a3a28'); R(sx - 1, -4, 1, H + 4, '#6e573c'); R(sx - 3, -9, 6, 6, '#0c1814'); R(sx - 2, -8, 4, 4, p > 0 ? '#a0ffd8' : '#70e0b0'); G.addLight(this.x + this.w / 2 + sx, this.y - 6, this.ch47 > 0 ? 120 : 60, 0.02, '#70e0b0'); if (this.ch47 > 0) for (const q of this.pt47 || []) { ctx.fillStyle = 'rgba(112,224,176,.35)'; ctx.fillRect(Math.round(q.x - cx - 9), Math.round(q.y - cy - 2), 18, 2); } }
+}; }
+{ const _p = Player.prototype.draw; Player.prototype.draw = function (ctx, cx, cy) { if (G && G.fire47 && this === G.player) for (const f of G.fire47) { const a = Math.min(1, f.life * 1.5), x = Math.round(f.x - cx), y = Math.round(f.y - cy); if (x > W || x + f.w < 0) continue; ctx.globalAlpha = a; ctx.fillStyle = '#7a2408'; ctx.fillRect(x, y - 1, f.w, 1); for (let i = 0; i < f.w; i += 2) { const q = i * 2.3 + f.x, h = 1 + Math.round((0.5 + 0.5 * Math.sin(G.time * 11 + q)) * (3 + 4 * Math.abs(Math.sin(q * 1.7)))); ctx.fillStyle = '#d8480e'; ctx.fillRect(x + i, y - h, 2, h); ctx.fillStyle = '#ff8a24'; ctx.fillRect(x + i, y - Math.ceil(h * 0.6), 2, Math.ceil(h * 0.6)); ctx.fillStyle = '#ffd868'; ctx.fillRect(x + i, y - Math.ceil(h * 0.25), 1, Math.ceil(h * 0.25)); } ctx.globalAlpha = 1; G.addLight(f.x + f.w / 2, f.y - 5, 40 * a, 0.02, '#ff8a2a'); } return _p.apply(this, arguments); }; }
+
+// ---------------- field guide ----------------
+{ const _b = UI.bestiaryScreen; UI.bestiaryScreen = function () {
+  const met = Save.data.tips19 || {}, L = Object.keys(V19), c = L.map(k => { const V = V19[k], y = met[k]; return `<div class="beast ${y ? '' : 'unknown'}"><div><b style="${y ? 'color:' + V.c : ''}">${y ? V.n : '???'}</b><p>${y ? V.tip : 'You have not met this one yet.'}</p></div></div>`; }).join('');
+  return _b.apply(this, arguments).replace('<h3>BOSSES</h3>', `<h3>SPECIAL INFECTED (${L.filter(k => met[k]).length}/${L.length})</h3><div class="beasts">${c}</div><h3>BOSSES</h3>`);
 }; }
 
 </script>
