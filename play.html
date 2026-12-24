@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- Deadline-Operation-1801 v45.0 - single-file build 2026-12-23 -->
-<meta name="ironbolt-build" content="adec9852ec566e77f3c2560aced9e5cce3fbeae81120c0dcecb05f5cacaebf3b">
+<!-- Deadline-Operation-1801 v45.1 - single-file build 2026-12-23 -->
+<meta name="ironbolt-build" content="c7bf3449a88d9bdc30374f465408dc10b8b10090259f9022a6bed2e525e3a0b9">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadline: Operation 1801</title>
@@ -875,9 +875,9 @@ h3{color:#cfe3c0;letter-spacing:2px}
 .hq8-tile:hover,.hq8-tile.padfocus{transform:translateY(-2px);border-color:rgba(255,201,60,.55);background:var(--v8-ink2);box-shadow:0 10px 24px rgba(0,0,0,.35)}
 .hq8-ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:18px;flex:none;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid var(--v8-edge)}
 .hq8-tx{display:flex;flex-direction:column;min-width:0}
-.hq8-tx b{font:800 12.5px Oxanium,sans-serif;letter-spacing:1.5px;color:var(--v8-txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hq8-tx small{font:500 11px var(--v8-body);color:var(--v8-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hq8-tx .pill,.hq8-tx em.pill{font-size:9px;padding:1px 6px;margin-left:4px;vertical-align:middle}
+.hq8-tx b{font:800 12px/1.25 Oxanium,sans-serif;letter-spacing:.8px;color:var(--v8-txt)}
+.hq8-tx small{font:500 11px var(--v8-body);color:var(--v8-mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hq8-tx .pill,.hq8-tx em.pill{font-size:9px;padding:1px 6px;margin-left:4px;vertical-align:middle;white-space:nowrap}
 .hq8-tile.t-opmap .hq8-ic{background:linear-gradient(180deg,rgba(88,240,162,.25),rgba(88,240,162,.06));border-color:rgba(88,240,162,.4)}
 .hq8-tile.t-study .hq8-ic{background:linear-gradient(180deg,rgba(92,200,255,.25),rgba(92,200,255,.06));border-color:rgba(92,200,255,.4)}
 .hq8-tile.t-campaign .hq8-ic{background:linear-gradient(180deg,rgba(255,201,60,.25),rgba(255,201,60,.06));border-color:rgba(255,201,60,.4)}
@@ -1285,6 +1285,16 @@ body.z34q #quiz,body.z34q .chal25{z-index:9600!important}body.z34q .z32{cursor:d
 .z34-sk{display:flex;flex-direction:column;gap:3px;text-align:left;background:#151c16;border:1px solid #263226;border-radius:8px;padding:9px;color:#e0e8dc;font:inherit;cursor:pointer}.z34-sk:hover{border-color:#7affe8;background:#1a261d}
 .z34-sk span{font-size:12px;color:#9aaa9a}.z34-sk small{font-size:11px;color:#8a9a8a;line-height:1.3}.z34-sk i{display:block;height:4px;background:#0c120d;border-radius:2px;overflow:hidden}.z34-sk u{display:block;height:100%;background:#7affe8}
 .z34-mini{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.z34-mini span{font-size:11px;background:#101a1c;border:1px solid #1f3a3a;border-radius:5px;padding:2px 6px;color:#bfe}.z34-mini b{color:#7affe8}
+/* settings: room for the sliders, and the touch buttons look like the other choices */
+.scr-settings .split{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+.scr-settings .setting{grid-template-columns:minmax(0,200px) minmax(90px,1fr) 52px}
+.scr-settings .setting>.btn{justify-self:start}
+.scr-settings .setting>.seg{display:flex;flex-wrap:wrap;gap:4px;grid-column:2/-1}
+.scr-settings .seg button{background:rgba(16,22,26,.88);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:6px 14px;cursor:pointer;font:600 13px Oxanium,sans-serif}
+.scr-settings .seg button.on{border-color:var(--gold);color:var(--gold)}
+@media (max-width:1000px){.scr-settings .split{grid-template-columns:minmax(0,1fr)}}
+/* the calculator button sits in the footer of the home screen, clear of the daily challenges */
+body:has(#ui:not(.hidden) main.scr-main) #calcbtn{width:32px;height:32px;min-width:0;font-size:16px;right:6px;bottom:3px;border-radius:8px}
 
 </style>
 </head>
@@ -3207,7 +3217,7 @@ const Floaters = {
 // ---------- PROJECTILES ----------
 const Proj = {
   list: [],
-  add(o) { const p = Object.assign({ x: 0, y: 0, vx: 0, vy: 0, life: 1, dmg: 10, type: 'bullet', pierce: 0, hits: null, owner: 'player', grav: 0, knock: 30, crit: 2, src: 'player' }, o); p.px = p.x; p.py = p.y; this.list.push(p); return p; },
+  add(o) { const p = Object.assign({ x: 0, y: 0, vx: 0, vy: 0, life: 1, dmg: 10, type: 'bullet', pierce: 0, hits: null, owner: 'player', grav: 0, knock: 30, crit: 2, src: 'player' }, o); p.px = p.x; p.py = p.y; if (p.src === 'player' && G) p.sh = G.run.shots; this.list.push(p); return p; },
   update(dt) {
     const L = this.list; let j = 0;
     for (let i = 0; i < L.length; i++) { const p = L[i]; if (!this.step(p, dt)) continue; L[j++] = p; }
@@ -3329,7 +3339,7 @@ const Proj = {
     if (p.type === 'singularity' || p.type === 'orb') return false;
     if (p.type === 'frag' || p.type === 'flash' || p.type === 'smoke' || p.type === 'cluster' || p.type === 'tesla' || p.type === 'gravnade') { p.vx *= -0.3; return false; }
     if (p.type === 'sticky' || p.type === 'c4' || p.type === 'bolt') {
-      if (p.type === 'bolt') damageEnemy(e, p.dmg, { hx, hy, dir: Math.sign(p.vx), knock: p.knock, src: p.src, wid: p.wid, kind: 'bullet' });
+      if (p.type === 'bolt') damageEnemy(e, p.dmg, { hx, hy, dir: Math.sign(p.vx), knock: p.knock, src: p.src, wid: p.wid, sh: p.sh, kind: 'bullet' });
       p.stuck = e; p.sox = hx - e.x; p.soy = hy - e.y; if (p.type === 'bolt') p.life = 0.5; else if (p.type === 'sticky') p.life = Math.min(p.life, 1.2); return false;
     }
     let dmg = p.dmg;
@@ -3341,7 +3351,7 @@ const Proj = {
       return true;
     }
     const kind = p.type === 'fire' ? 'fire' : p.type === 'cryo' ? 'cryo' : 'bullet';
-    damageEnemy(e, dmg, { hx, hy, dir: Math.sign(p.vx) || 1, knock: p.knock, stagger: p.stagger, crit: p.crit, src: p.src, wid: p.wid, kind, quiet: p.quiet, from: p.from });
+    damageEnemy(e, dmg, { hx, hy, dir: Math.sign(p.vx) || 1, knock: p.knock, stagger: p.stagger, crit: p.crit, src: p.src, wid: p.wid, sh: p.sh, kind, quiet: p.quiet, from: p.from });
     if (p.mod) applyModHit(p, e, hx, hy);
     if (p.type === 'fire') { e.burn = Math.max(e.burn, p.burn || 3); }
     if (p.src === 'player' && kind === 'bullet' && perkN('fire')) e.burn = Math.max(e.burn || 0, 2);
@@ -3414,6 +3424,11 @@ const Proj = {
 };
 
 // ---------- DAMAGE ----------
+// accuracy: a pull of the trigger is one hit at most, however many pellets, blasts or burns follow; blades and hazards do not count
+function gunHit(o) {
+  const r = G.run; if (!o.wid || o.melee || o.kind === 'melee' || !WEAPONS[o.wid] || !r.shots) return;
+  const n = o.sh || r.shots, S = G.hitShots || (G.hitShots = new Set()); if (!S.has(n)) { S.add(n); r.hits++; }
+}
 function damageEnemy(e, dmg, o = {}) {
   if (e.dead || e.burrowed) return 0;
   const pl = G.player; let crit = false;
@@ -3435,7 +3450,7 @@ function damageEnemy(e, dmg, o = {}) {
   if (e.boss && e.bossArmor) dmg *= e.bossArmor(o);
   if (e.frozen > 0 && o.kind !== 'cryo') { dmg *= 2; if (dmg > 10) { Audio.play('shatter'); Particles.burst(e.x + e.w / 2, e.y + e.h / 2, 6, 120, '#bfe8ff', 'debris', 0.5); } }
   if (e.stunnedBoss > 0) dmg *= 1.5;
-  e.hp -= dmg; e.flash = 0.07; e.lastHitBy = o.src;
+  e.hp -= dmg; e.flash = G.time - (e.hitAt || -9) > 0.16 ? 0.07 : Math.max(e.flash || 0, 0.03); e.hitAt = G.time; /* a white pop on the first hit only: automatic fire keeps the infected visible */ e.lastHitBy = o.src;
   if (o.quiet !== true && o.src === 'player' && e.type === 'screamer' && !e.screamed) e.alertScream = true;
   if (!e.boss || e.stunnedBoss > 0) {
     const kb = (o.knock || 30) * (e.type === 'brute' ? 0.25 : e.boss ? 0 : 1);
@@ -3445,7 +3460,7 @@ function damageEnemy(e, dmg, o = {}) {
   if (!crit && o.src === 'player' && G.deadEyeT > 0 && o.kind === 'bullet') { crit = true; dmg *= 2; }
   if (Save.data.settings.dmgNumbers && o.hx !== undefined && o.src !== 'bot') Floaters.add(o.hx + rand(-3, 3), o.hy - 4, Math.round(dmg) + '', crit ? '#ffd23f' : '#fff', crit ? 10 : 8, 0.55, -50);
   if (crit) Audio.play('crit', 0.7); else Audio.play('hit', 0.5);
-  if (o.src === 'player') { G.run.hits++; G.hitMarker = 0.1; }
+  if (o.src === 'player') { gunHit(o); G.hitMarker = 0.1; }
   if (e.hp <= 0) killEnemy(e, { ...o, crit, dmg });
   return dmg;
 }
@@ -3951,7 +3966,7 @@ class Zombie {
     // special behaviours
     const T = this.type;
     if (T === 'exploder' && tgt && adx < 26 && Math.abs(dy) < 30 && this.fuse <= 0) { this.fuse = 0.7; }
-    if (this.fuse > 0) { this.fuse -= dt; want = 0; this.flash = Math.sin(this.t * 40) > 0 ? 0.02 : 0; if (this.fuse <= 0) { this.lastHitBy = 'zombie'; this.hp = 0; this.dead = false; killEnemyNoReward(this); return; } }
+    if (this.fuse > 0) { this.fuse -= dt; want = 0; this.flash = Math.sin(this.t * 40) > 0 ? 0.05 : 0; if (this.fuse <= 0) { this.lastHitBy = 'zombie'; this.hp = 0; this.dead = false; killEnemyNoReward(this); return; } }
     if (T === 'spitter' && tgt && adx < 300 && adx > 40 && this.spitCD <= 0 && this.spitWind <= 0) { this.spitWind = 0.55; }
     if (this.spitWind > 0) { this.spitWind -= dt; if (this.spitWind <= 0) { this.spitCD = rand(2.2, 3.4); const t = clamp(adx / 260, 0.5, 1.1); Proj.add({ x: cx, y: this.y + 6, vx: dx / t, vy: (dy - 10) / t - 0.5 * GRAV * 0.6 * t, grav: 0.6, type: 'acid', owner: 'enemy', dmg: 10 * G.diffDmgE, life: 3 }); Audio.play('spit'); } }
     if (T === 'screamer' && tgt && !this.screamed && (adx < 170 || this.alertScream) && this.screaming <= 0) { this.screaming = 1.3; Audio.play('scream'); }
@@ -3960,7 +3975,7 @@ class Zombie {
     if (T === 'mutant' && tgt && this.onGround && adx < 210 && this.skillCD <= 0 && this.skillWind <= 0) { this.skillWind = 0.35; }
     if (T === 'mutant' && this.skillWind > 0) { this.skillWind -= dt; if (this.skillWind <= 0) { this.dashT = 0.32; this.skillCD = rand(2, 3); } }
     if (T === 'brute' && tgt && this.onGround && adx < 250 && adx > 40 && this.skillCD <= 0 && this.skillWind <= 0) { this.skillWind = 0.8; Audio.play('roar', 0.5); }
-    if (T === 'brute' && this.skillWind > 0) { this.skillWind -= dt; this.flash = Math.sin(this.t * 30) > 0.5 ? 0.02 : 0; if (this.skillWind <= 0) { this.dashT = 1.0; this.skillCD = rand(4, 6); } }
+    if (T === 'brute' && this.skillWind > 0) { this.skillWind -= dt; this.flash = Math.sin(this.t * 30) > 0.5 ? 0.05 : 0; if (this.skillWind <= 0) { this.dashT = 1.0; this.skillCD = rand(4, 6); } }
     if (this.dashT > 0) { this.dashT -= dt; want = this.facing * (T === 'brute' ? 310 : 420); if (Math.random() < 0.5) Particles.spawn(cx, cy, -this.facing * 40, -20, 0.3, 3, '#776', 'smoke'); if (this.hitWall) { this.dashT = 0; if (T === 'brute') { this.stun = 1.2; G.shake(4); } } }
     else if (adx > 2 && this.windup <= 0) this.facing = dir;
     // horizontal accel
@@ -5101,7 +5116,7 @@ function endSession(success, reason) {
   if (G.tide) { const D = G.tide; lines.push(`The Tide: ${success ? 'held all ' + D.waves + ' waves' : 'fell on wave ' + D.wave + '/' + D.waves} · ${r.kills.toLocaleString()} infected killed · ${D.leaks} breached`); lines.push(`Soldiers still standing: ${D.soldiers.filter(s => s.alive).length}/${D.soldiers.length}`); bonusCr = Math.round(r.kills * 0.6) + (success ? 4000 : D.wave * 400); bonusXp = Math.round(r.kills * 0.5) + (success ? 3000 : D.wave * 300); S.best.tide = Math.max(S.best.tide || 0, r.kills); if (success) S.stats.tideWins = (S.stats.tideWins || 0) + 1; }
   if (G.compound) { const C = G.compound; const saved = G.civs.filter(c => !c.dead).length; lines.push(`Civilians saved: ${saved}/${C.total} · Waves held: ${success ? C.waves : Math.max(0, C.wave - 1)}/${C.waves}`); bonusCr = saved * 250 + (success ? 2500 : C.wave * 200); bonusXp = saved * 150 + (success ? 2000 : C.wave * 150); S.best.compound = Math.max(S.best.compound || 0, success ? saved : 0); if (success) lines.push(saved === C.total ? 'PERFECT DEFENSE — every civilian survived!' : `Medal: ${saved >= 10 ? 'GOLD' : saved >= 6 ? 'SILVER' : 'BRONZE'}`); }
   if (G.aircav) { S.best.aircav = Math.max(S.best.aircav || 0, r.kills); lines.push(`Air Cavalry: ${r.kills} kills (best ${S.best.aircav})`); bonusCr = r.kills * 3; bonusXp = r.kills * 2; }
-  if (G.pvp) { const P = G.pvp; const kd = (P.playerKills / Math.max(1, P.playerDeaths)).toFixed(2); lines.push(`${MODE_NAMES[mode]} — placed #${P.rank} of ${P.bots.length + 1}`); lines.push(P.tdm ? `Final score: Blue ${P.scores.blue} – Red ${P.scores.red}` : P.gun ? `Reached weapon ${P.ladder + 1}/${GUN_LADDER.length}` : `Kills ${P.playerKills} · Deaths ${P.playerDeaths} · K/D ${kd}`); bonusCr = success ? 1500 : 300 + P.playerKills * 20; bonusXp = success ? 1200 : 200 + P.playerKills * 15; }
+  if (G.pvp) { const P = G.pvp; if (!P.rank) P.rank = G.pvpStandings().findIndex(r => r.you) + 1; const kd = (P.playerKills / Math.max(1, P.playerDeaths)).toFixed(2); lines.push(`${MODE_NAMES[mode]} — placed #${P.rank} of ${P.bots.length + 1}`); lines.push(P.tdm ? `Final score: Blue ${P.scores.blue} – Red ${P.scores.red}` : P.gun ? `Reached weapon ${P.ladder + 1}/${GUN_LADDER.length}` : `Kills ${P.playerKills} · Deaths ${P.playerDeaths} · K/D ${kd}`); bonusCr = success ? 1500 : 300 + P.playerKills * 20; bonusXp = success ? 1200 : 200 + P.playerKills * 15; }
   if (mode === 'armageddon') { S.best.armageddon = Math.max(S.best.armageddon || 0, r.kills); }
   if (mode === 'massacre' || mode === 'armageddon') { const k = r.kills; if (mode === 'massacre') S.best.massacre = Math.max(S.best.massacre || 0, k); const medal = k >= 6000 ? 'GOLD' : k >= 3500 ? 'SILVER' : k >= 1500 ? 'BRONZE' : 'NONE'; lines.push(`${k} kills in ${fmtTime(G.massacre.total - G.massacre.time)} — Medal: ${medal} (best ${mode === 'massacre' ? S.best.massacre : S.best.armageddon})`); bonusCr = k * 3; bonusXp = k * 2; }
   if (mode === 'quizcombat') { S.best.quizcombat = Math.max(S.best.quizcombat, Math.round(G.score)); lines.push(`Score: ${Math.round(G.score)} (best ${S.best.quizcombat})`); }
@@ -6187,7 +6202,7 @@ const UI = {
   },
   // ---------------- STATS ----------------
   statsScreen() {
-    const S = Save.data, st = S.stats; const acc = st.shots ? Math.round(st.hits / st.shots * 100) : 0;
+    const S = Save.data, st = S.stats; const acc = st.shots ? Math.min(100, Math.round(st.hits / st.shots * 100)) : 0;
     const box = (l, v) => `<div class="stat"><label>${l}</label><b>${v}</b></div>`;
     const chs = topicIds().map(n => { const c = S.chStats[n] || { c: 0, n: 0 }; const p = c.n ? c.c / c.n : 0; return `<div class="chbar"><label>T${n} ${CHAPTERS[n]}</label><div><i style="width:${p * 100}%;background:${p > 0.8 ? '#6f6' : p > 0.5 ? '#ffd23f' : '#f66'}"></i></div><b>${c.c}/${c.n}</b></div>`; }).join('');
     const missed = QUESTIONS.filter(q => S.qstats[q.id] && S.qstats[q.id].w > 0 && S.qstats[q.id].streak < 2).slice(0, 40);
@@ -6237,10 +6252,10 @@ const UI = {
   shopBuy(i) { const it = this.shopItems[i]; if (G.run.credits < it[2]) return; G.run.credits -= it[2]; it[3](); Audio.play('coin'); this.renderShop(); },
   closeShop() { $('#overlay').classList.add('hidden'); G.state = 'play'; G.wave.breakT = 2; G.player.iframes = 1; },
   showResults(R) {
-    G.state = 'results'; const o = $('#overlay'); o.classList.remove('hidden'); const r = R.r; const acc = r.shots ? Math.round(r.hits / r.shots * 100) : 0;
+    G.state = 'results'; const o = $('#overlay'); o.classList.remove('hidden'); const r = R.r; const acc = r.shots ? Math.min(100, Math.round(r.hits / r.shots * 100)) : 0;
     const mi = G.mission ? MISSIONS.findIndex(m => m.id === G.mission.id) : -1; const next = mi >= 0 && R.success && MISSIONS[mi + 1];
     const box = (l, v) => `<div class="stat"><label>${l}</label><b>${v}</b></div>`;
-    o.innerHTML = `<div class="panel results ${R.success ? 'win' : 'lose'}"><h1>${R.success ? 'MISSION COMPLETE' : (R.mode === 'survival' ? 'SURVIVAL ENDED' : 'MISSION FAILED')}</h1><h3>${R.title}</h3>${R.reason ? `<p class="dim">${R.reason}</p>` : ''}
+    o.innerHTML = `<div class="panel results ${R.success ? 'win' : 'lose'}"><h1>${G && G.pvp ? (R.success ? 'VICTORY' : 'MATCH LOST') : R.success ? 'MISSION COMPLETE' : (R.mode === 'survival' ? 'SURVIVAL ENDED' : 'MISSION FAILED')}</h1><h3>${R.title}</h3>${R.reason ? `<p class="dim">${R.reason}</p>` : ''}
       <div class="statgrid">${box('Kills', r.kills)}${box('Headshots', r.headshots)}${box('Accuracy', acc + '%')}${box('Best Combo', r.bestCombo)}${box('Best Multikill', r.maxMulti)}${box('Time', fmtTime(R.time))}${box('Intel Answers', r.qCorrect + '/' + r.qAns)}${box('XP Earned', r.xp.toLocaleString())}</div>
       <div class="earn">+${R.earned.toLocaleString()} CR ${r.levelsGained ? `· <b>+${r.levelsGained} LEVEL${r.levelsGained > 1 ? 'S' : ''}</b>` : ''}</div>
       ${R.report || ''}
@@ -7178,7 +7193,7 @@ UI.toggleMut = function (k) { const a = this.modeCfg.mutators = this.modeCfg.mut
 // POLISH: What's New newsletter, smoother camera & movement, sharper scaling,
 // lighting / shadows / vignette / color grading, and a few secrets.
 // =====================================================================================
-const GAME_VERSION = '45.0';
+const GAME_VERSION = '45.1';
 
 // ---------------- WHAT'S NEW (newsletter) ----------------
 const NEWS = [
@@ -10885,7 +10900,10 @@ function frame(t) {
       drawLowRes(c);
       try { if (G.state !== 'menu') drawHUD(c); } catch (e) { console.error(e); }
     }
-  } else UI.menuBackground(c, rdt);
+  } else { // the menu picture covers the whole window: no dark strips at the sides
+    const v = Render.view, w = Render.canvas.width / Render.dpr, h = Render.canvas.height / Render.dpr, s = Math.max(w / W, h / H); Render.view = { x: (w - W * s) / 2, y: (h - H * s) / 2, w: W * s, h: H * s, s };
+    try { UI.menuBackground(c, rdt); } finally { Render.view = v; }
+  }
   if (Net.on) Net.copyFrame(t);
   Input.endFrame();
 }
@@ -13785,7 +13803,7 @@ const Arms8 = { melee: {} };
 
 // ---------- boss detail (called from inside each boss drawer, so it is outlined too) ----------
 Art.bossDetail = function (ctx, b) {
-  if (!b || b.flash > 0) return;
+  if (!b || b.flash > 0.031) return;
   const R = (x, y, w, h, c) => P.r(x, y, w, h, c); const t = b.t || 0; const enraged = b.stage >= 3;
   switch (b.type) {
     case 'behemoth': { const sk = enraged ? '#8a5a4a' : '#6b7d58', skD = shade(sk, -30), skL = shade(sk, 22);
@@ -16559,6 +16577,7 @@ NEWS.unshift({ v: '43.1', date: 'December 2026', title: 'Let it ring', tag: 'LAT
 NEWS.unshift({ v: '43.3', date: 'December 2026', title: 'Guns put back', tag: 'LATEST', items: [['🔫', 'Gun sounds from 43.1', 'The sharper guns from 43.2 sounded worse, so the fuller ones that ring out are back.']] });
 NEWS.unshift({ v: '44.0', date: 'December 2026', title: 'Bosses come apart', tag: 'LATEST', items: [['🦾', 'Break the boss', 'Every boss has three parts with their own health. Aim for one, break it off, and the boss is stunned.'], ['🚫', 'Parts matter', 'A boss that loses a part loses or weakens the attack that used it. Shoot off the gun arm and Colonel Rot cannot shoot.'], ['🔪', 'Boss finishers', 'A beaten boss drops to its knees. Get close and melee it for a finisher made for that boss.'], ['🩸', 'It shows', 'Bosses are torn open more and more as the fight goes on.'], ['📚', 'Study Edition', 'Right answers crack boss parts and stun the boss. On a streak they break one off.']] });
 NEWS.unshift({ v: '45.0', date: 'December 2026', title: 'Clear Sight', tag: 'LATEST', items: [['👁', 'Fights you can read', 'The scenery steps back and everything alive gets a light edge. Blood sprays behind living zombies, so it never hides them.'], ['❗', 'Attack warnings', 'Every attack now has a longer windup and a mark over its head. When the mark turns white, parry or dodge.'], ['➤', 'Danger arrows', 'Arrows at the edge of the screen point at what is coming and how many.'], ['⚙️', 'The arena fights too', 'Crushers, shock floors, launch pads, falling walls and gas cylinders. Shoot them, pull a lever or jump on them.'], ['🌊', 'Waves with a theme', 'Eight kinds of wave that build up, peak, let you breathe, then finish. Shields guard spitters, screams drive zombies wild, and runners follow a brute in.'], ['💡', 'Light and motion', 'Gunfire and blasts light up zombies and walls. Zombies walk smoother, swing in stages and rock when hit.'], ['🔧', 'Fixed', 'Climbers and Mutants broke the picture in 44.0. Lamps no longer flare up while paused. Background Focus, Attack Warnings, Danger Arrows and Arena Hazards can be changed in Settings.']] });
+NEWS.unshift({ v: '45.1', date: 'December 2026', title: 'Bug sweep', tag: 'LATEST', items: [['🧟', 'No more white zombies', 'Automatic fire used to turn zombies solid white. Now the first hit flashes and you see every wound after it.'], ['🎯', 'Honest accuracy', 'Accuracy could read over 200%. Now each pull of the trigger is one shot and at most one hit.'], ['🎚', 'Settings sliders', 'The volume sliders were squashed to a dot. They have room again, and the Touch controls buttons match the rest.'], ['🖼', 'Menus', 'The backdrop fills the whole window, home screen names are no longer cut off, and the calculator button is out of the way.'], ['🏁', 'Match results', 'Leaving a match against bots shows your real place.'], ['🏚', 'Quarantine Zone', 'The safe timer no longer covers the messages.']] });
 NEWS.forEach((n, i) => { if (i > 0 && n.tag === 'LATEST') n.tag = ''; });
 
 </script>
@@ -18170,8 +18189,9 @@ const Studio = (() => {
     const fx = z.x + w / 2, fy = z.y + h; let dx = 0;
     if (z.flash > 0) dx = -o.f * (z.type === 'brute' ? 1 : 2);
     const X = Math.round(fx - fr.ax + dx), Y = Math.round(fy - fr.ay);
-    if (z.flash > 0) { (typeof Sharp !== 'undefined' ? Sharp.sprite(ctx, tint(fr, '#ffffff', 'w'), X, Y) : ctx.drawImage(tint(fr, '#ffffff', 'w'), X, Y)); return; }
+    if (z.flash > 0.031) { (typeof Sharp !== 'undefined' ? Sharp.sprite(ctx, tint(fr, '#ffffff', 'w'), X, Y) : ctx.drawImage(tint(fr, '#ffffff', 'w'), X, Y)); return; }
     (typeof Sharp !== 'undefined' ? Sharp.sprite(ctx, fr.c, X, Y) : ctx.drawImage(fr.c, X, Y));
+    if (z.flash > 0) { const a = ctx.globalAlpha; ctx.globalAlpha = a * 0.28; (typeof Sharp !== 'undefined' ? Sharp.sprite(ctx, tint(fr, '#ffffff', 'w'), X, Y) : ctx.drawImage(tint(fr, '#ffffff', 'w'), X, Y)); ctx.globalAlpha = a; }
     if (z.burn > 0 && !o.ice) { const a = ctx.globalAlpha; ctx.globalAlpha = a * (0.35 + Math.random() * 0.3); (typeof Sharp !== 'undefined' ? Sharp.sprite(ctx, tint(fr, '#ff7a1a', 'b'), X, Y) : ctx.drawImage(tint(fr, '#ff7a1a', 'b'), X, Y)); ctx.globalAlpha = a; }
   }
   if (typeof Art !== 'undefined') { const _z = Art.zombie; Art.classicZombie = _z; Art.zombie = function (ctx, z) {
@@ -19582,7 +19602,7 @@ const Bosses11 = (() => {
   const tints = new WeakMap();
   function tint(fr, col) { let m = tints.get(fr); if (!m) tints.set(fr, m = {}); if (m[col]) return m[col]; const c = document.createElement('canvas'); c.width = fr.c.width; c.height = fr.c.height; const x = c.getContext('2d'); x.drawImage(fr.c, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); return (m[col] = c); }
   function blit(ctx, fr, X, Y, b) {
-    if (b.flash > 0) { (typeof Sharp !== 'undefined' ? Sharp.sprite(ctx, tint(fr, '#ffffff'), X, Y) : ctx.drawImage(tint(fr, '#ffffff'), X, Y)); return; }
+    if (b.flash > 0.031) { (typeof Sharp !== 'undefined' ? Sharp.sprite(ctx, tint(fr, '#ffffff'), X, Y) : ctx.drawImage(tint(fr, '#ffffff'), X, Y)); return; }
     (typeof Sharp !== 'undefined' ? Sharp.sprite(ctx, fr.c, X, Y) : ctx.drawImage(fr.c, X, Y));
     if (b.frozen > 0) { const a = ctx.globalAlpha; ctx.globalAlpha = a * 0.55; (typeof Sharp !== 'undefined' ? Sharp.sprite(ctx, tint(fr, '#bfe8ff'), X, Y) : ctx.drawImage(tint(fr, '#bfe8ff'), X, Y)); ctx.globalAlpha = a; }
     else if (b.burn > 0) { const a = ctx.globalAlpha; ctx.globalAlpha = a * (0.25 + Math.random() * 0.25); (typeof Sharp !== 'undefined' ? Sharp.sprite(ctx, tint(fr, '#ff7a1a'), X, Y) : ctx.drawImage(tint(fr, '#ff7a1a'), X, Y)); ctx.globalAlpha = a; }
@@ -21550,7 +21570,7 @@ Object.assign(Net, {
   hello() { return { name: this.myName(), op: Save.data.operator, load: this.mine(), q: this.q }; },
   mine() { const L = Save.data.loadout; return this.my21 = this.my21 || { slot1: L.slot1, slot2: L.slot2, melee: L.melee, throwable: L.throwable, tactical: L.tactical }; },
   waitMsg(t) { const e = this.view && this.view.querySelector('.net-wait'); if (e) { if (e.textContent !== t) e.textContent = t; e.classList.toggle('dim', !!t); } },
-  attach() { const v = this.view.querySelector('video'); a = this.view.querySelector('audio'); v.srcObject = this.media; v.play().catch(() => { }); a.srcObject = this.snd; a.play().catch(() => { }); this.waitMsg(''); },
+  attach() { const v = this.view.querySelector('video'), a = this.view.querySelector('audio'); v.srcObject = this.media; v.play().catch(() => { }); a.srcObject = this.snd; a.play().catch(() => { }); this.waitMsg(''); },
   play() {
     const d = this.view = document.createElement('div'); d.id = 'net-view';
     d.innerHTML = `<video autoplay playsinline muted></video><audio autoplay></audio><div class="net-wait"></div><div class="net-tip"></div><div class="net-top net-ui"><span class="net-ms">…</span><button class="btn small net-q"></button><button class="btn small net-x">LEAVE</button></div><div class="net-load net-ui"></div><div class="net-mid net-ui"></div><div class="net-e"></div><div class="net-hud"></div><div class="net-keys"><b>Middle click</b> or <b>B</b> ping · <b>5</b> help · <b>6</b> follow · <b>7</b> nice · <b>8</b> wait</div>`; document.body.appendChild(d); this.attach();
@@ -24047,7 +24067,7 @@ Zone.safeFar = function (x, y, r) { for (let k = 0; k < 40; k++) { const a = Mat
 // during the safe seconds zombies don't notice you and can't bite
 { const _sz = Zone.stepZ; Zone.stepZ = function (dt) { const r = _sz.call(this, dt); if (this.grace > 0) { this.grace -= dt; for (const z of this.zs) if (z.st === 'chase') { z.st = 'idle'; z.wt = 2; } } return r; }; }
 { const _b = Zone.bite; Zone.bite = function (z) { if (this.grace > 0) return; return _b.call(this, z); }; }
-{ const _dr = Zone.draw; Zone.draw = function () { _dr.call(this); if (this.grace > 0 && this.run && !this.panel) { const c = this.ctx, t = `SAFE FOR ${Math.ceil(this.grace)}s · FIND COVER`; c.font = 'bold 8px monospace'; const w = c.measureText(t).width; c.fillStyle = 'rgba(0,30,26,0.75)'; c.fillRect(this.VW / 2 - w / 2 - 6, 30, w + 12, 13); c.fillStyle = '#7affe8'; c.fillText(t, this.VW / 2 - w / 2, 33); } }; }
+{ const _dr = Zone.draw; Zone.draw = function () { _dr.call(this); if (this.grace > 0 && this.run && !this.panel) { const c = this.ctx, t = `SAFE FOR ${Math.ceil(this.grace)}s · FIND COVER`; c.font = 'bold 8px monospace'; const w = c.measureText(t).width; c.fillStyle = 'rgba(0,30,26,0.75)'; c.fillRect(this.VW / 2 - w / 2 - 6, 74, w + 12, 13); c.fillStyle = '#7affe8'; c.fillText(t, this.VW / 2 - w / 2, 77); } }; }
 
 </script>
 <script>/* ib:js/topics36.js */
@@ -24257,7 +24277,7 @@ const Grit38 = {
 // chunks used to show only while some zombie was alive, and blinked during the freeze on a hit
 { const _r = Session.prototype.render; Session.prototype.render = function () { this.gibF = -2; return _r.apply(this, arguments); }; }
 { const _d = Player.prototype.draw; Player.prototype.draw = function (ctx, cx, cy) { if (G && G.gibF === -2 && F20.gibs.length) { G.gibF = G.time; F20.gibDraw(ctx, cx, cy); } return _d.call(this, ctx, cx, cy); }; }
-{ const _z = Art.zombie; Art.zombie = function (ctx, z) { const r = _z.apply(this, arguments); if (z && z.w38 && z.w38.length && !(z.flash > 0) && Grit38.gore()) try { Grit38.drawWounds(ctx, z); } catch (e) { z.w38.length = 0; } return r; }; }
+{ const _z = Art.zombie; Art.zombie = function (ctx, z) { const r = _z.apply(this, arguments); if (z && z.w38 && z.w38.length && !(z.flash > 0.031) && Grit38.gore()) try { Grit38.drawWounds(ctx, z); } catch (e) { z.w38.length = 0; } return r; }; }
 { const _d = Particles.draw; Particles.draw = function (ctx, cx, cy) { // blood stretches along the way it flies
   for (const p of this.list) { if (p.type !== 'blood') continue; const x = p.x - cx, y = p.y - cy; if (x < -10 || x > W + 10 || y < -10 || y > H + 10) continue; const v = Math.abs(p.vx) + Math.abs(p.vy); if (v < 90) continue; const n = v > 260 ? 4 : v > 160 ? 3 : 2; ctx.fillStyle = '#5a0808'; ctx.globalAlpha = Math.min(0.8, p.life / p.max * 2); for (let i = 1; i <= n; i++) ctx.fillRect(Math.round(x - p.vx * 0.0055 * i), Math.round(y - p.vy * 0.0055 * i), 1, 1); }
   ctx.globalAlpha = 1; return _d.call(this, ctx, cx, cy);
@@ -25126,7 +25146,7 @@ const Boss44 = {
 }; }
 { const _b = Art.boss; Art.boss = function (ctx, b) { // parts that are drawn live, or drawn by more than one frame
   if (b && b.type === 'wyrm' && b.trail && Boss44.has(b, 'tail')) b = Object.assign(Object.create(Object.getPrototypeOf(b)), b, { trail: b.trail.slice(0, 7) });
-  const r = _b.apply(this, arguments.length > 1 ? [ctx, b, ...[].slice.call(arguments, 2)] : arguments); if (!b || !b.off44 || !Boss44.gore() || b.flash > 0) return r; const f = b.facing < 0 ? -1 : 1, x = b.x + b.w / 2, y = b.y + b.h, R = (u, v, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x + u * f - w / 2), Math.round(y - v - h / 2), w, h); };
+  const r = _b.apply(this, arguments.length > 1 ? [ctx, b, ...[].slice.call(arguments, 2)] : arguments); if (!b || !b.off44 || !Boss44.gore() || b.flash > 0.031) return r; const f = b.facing < 0 ? -1 : 1, x = b.x + b.w / 2, y = b.y + b.h, R = (u, v, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x + u * f - w / 2), Math.round(y - v - h / 2), w, h); };
   if (b.type === 'amalgam' && Boss44.has(b, 'eye')) { R(0, 70, 26, 22, '#3a0a0c'); R(1, 70, 20, 16, '#7a1a1c'); R(-3, 72, 9, 7, '#a83a36'); R(5, 65, 4, 8, '#5a0c10'); R(-8, 60, 3, 12, '#8a1a1c'); }
   if (b.type === 'wyrm') { const hy = b.h / 2; if (Boss44.has(b, 'jaw')) { R(8, hy, 11, 11, '#3a0a0c'); R(9, hy - 3, 8, 5, '#98221f'); R(5, hy + 4, 3, 2, '#d8c8a0'); } if (Boss44.has(b, 'hide')) { R(-6, hy + 4, 10, 7, '#4a0c0e'); R(-6, hy + 4, 7, 4, '#a03432'); R(-5, hy + 5, 5, 1, '#d8c8a0'); } }
   return r;
@@ -25251,9 +25271,9 @@ const Clear45 = {
     if ((h && h.t > 0) || l > 0) { turned = true; ctx.save(); ctx.translate(fx, fy); if (h && h.t > 0) { const u = h.t / 0.17; ctx.rotate(h.d * h.k * 0.34 * u * u); } if (l > 0) { const u = l / 0.14; ctx.scale(1 + 0.14 * u, 1 - 0.18 * u); } ctx.translate(-fx, -fy); }
     try {
       const g = G, k = this.focus(), s = this.state(src), hot = s && (s.k !== 'hit' || Math.abs(src.x - g.player.x) < 150) && this.get('warn45', true) !== false;
-      if (!(z.flash > 0) && !this.dark(g) && (hot || (k && !src.elite && !(src.v19 === 'stalker')))) { const col = hot ? (s.t < 0.26 ? '#ffffff' : this.COL[s.k]) : '#f0dcb4'; ctx.globalAlpha = a0 * (hot ? 0.95 : k > 1 ? 0.8 : 0.55); const r = this.ready(fr.c, 'r' + col) ? (src.ring45 = this.ring(fr.c, col)) : src.ring45; if (r) ctx.drawImage(r, X - 1.5, Y - 1.5, r.width / 2, r.height / 2); ctx.globalAlpha = a0; }
+      if (!(z.flash > 0.031) && !this.dark(g) && (hot || (k && !src.elite && !(src.v19 === 'stalker')))) { const col = hot ? (s.t < 0.26 ? '#ffffff' : this.COL[s.k]) : '#f0dcb4'; ctx.globalAlpha = a0 * (hot ? 0.95 : k > 1 ? 0.8 : 0.55); const r = this.ready(fr.c, 'r' + col) ? (src.ring45 = this.ring(fr.c, col)) : src.ring45; if (r) ctx.drawImage(r, X - 1.5, Y - 1.5, r.width / 2, r.height / 2); ctx.globalAlpha = a0; }
       paint();
-      if (this.lamps.length && !(z.flash > 0)) { const q = this.at(src.x + src.w / 2, src.y + src.h * 0.4); if (q && this.ready(fr.c, 'e' + q.d + q.c)) { ctx.globalCompositeOperation = 'lighter'; const w = fr.c.width, hh = fr.c.height; ctx.globalAlpha = a0 * 0.16 * q.k; ctx.drawImage(this.flat(fr.c, q.c), X, Y, w, hh); ctx.globalAlpha = a0 * 0.75 * q.k; ctx.drawImage(this.edge(fr.c, q.c, q.d), X, Y, w, hh); ctx.globalAlpha = a0; ctx.globalCompositeOperation = 'source-over'; } }
+      if (this.lamps.length && !(z.flash > 0.031)) { const q = this.at(src.x + src.w / 2, src.y + src.h * 0.4); if (q && this.ready(fr.c, 'e' + q.d + q.c)) { ctx.globalCompositeOperation = 'lighter'; const w = fr.c.width, hh = fr.c.height; ctx.globalAlpha = a0 * 0.16 * q.k; ctx.drawImage(this.flat(fr.c, q.c), X, Y, w, hh); ctx.globalAlpha = a0 * 0.75 * q.k; ctx.drawImage(this.edge(fr.c, q.c, q.d), X, Y, w, hh); ctx.globalAlpha = a0; ctx.globalCompositeOperation = 'source-over'; } }
     } finally { ctx.globalAlpha = a0; ctx.globalCompositeOperation = 'source-over'; if (turned) ctx.restore(); }
   },
   pc: null,
