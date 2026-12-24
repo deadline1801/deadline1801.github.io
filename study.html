@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="ironbolt-build" content="d25af900d7c4819e4fde7c0eacee3fac62d492a8e0a2496a3510a13b16b81761">
-<!-- Deadline-Operation-1801 v45.1 - STUDY EDITION single-file build 2026-12-23 -->
+<meta name="ironbolt-build" content="a52081128a8373ab7642c7259d11e5a20d9b9f25270019328a875c27ded1d335">
+<!-- Deadline-Operation-1801 v46.0 - STUDY EDITION single-file build 2026-12-24 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadline: Study Edition</title>
@@ -5278,7 +5278,7 @@ function endSession(success, reason) {
   for (const w in r.mastery) { const before = masteryLevel(w); S.mastery[w] = (S.mastery[w] || 0) + r.mastery[w]; const after = masteryLevel(w); if (after > before) lines.push(`${WEAPONS[w].name} mastery ${after}! (+${after * 5}% damage)`); }
   // difficulty unlocks
   if (S.missions.m4) S.unlockVeteran = true;
-  if (MISSIONS.every(x => S.missions[x.id])) { st.campaignDone = 1; }
+  if (MISSIONS.every(x => x.late || S.missions[x.id])) { st.campaignDone = 1; }
   // achievements
   const ach = [];
   for (const a of ACHIEVEMENTS) if (!S.achievements[a.id] && (st[a.stat] || 0) >= a.goal) { S.achievements[a.id] = true; S.credits += a.cr; ach.push(`${a.name} (+${a.cr} CR)`); }
@@ -6203,7 +6203,7 @@ const UI = {
   },
   // ---------------- CAMPAIGN ----------------
   diffSelector() {
-    const S = Save.data; const ok = { recruit: true, veteran: !!S.missions.m4, hardened: !!S.stats.campaignDone, nightmare: MISSIONS.every(m => S.missions[m.id] && S.missions[m.id].diff >= 2) };
+    const S = Save.data; const ok = { recruit: true, veteran: !!S.missions.m4, hardened: !!S.stats.campaignDone, nightmare: MISSIONS.every(m => m.late || S.missions[m.id] && S.missions[m.id].diff >= 2) };
     return `<div class="diffsel">${Object.entries(DIFFICULTIES).map(([k, d]) => `<button class="btn small ${S.difficulty === k ? 'on' : ''}" ${ok[k] ? '' : 'disabled'} onclick="Save.data.difficulty='${k}';Save.write();UI.refresh()" title="${d.req}">${d.name}${ok[k] ? '' : ' 🔒'}<small>×${d.reward} rewards</small></button>`).join('')}</div>`;
   },
   campaignScreen() {
@@ -7487,7 +7487,7 @@ UI.toggleMut = function (k) { const a = this.modeCfg.mutators = this.modeCfg.mut
 // POLISH: What's New newsletter, smoother camera & movement, sharper scaling,
 // lighting / shadows / vignette / color grading, and a few secrets.
 // =====================================================================================
-const GAME_VERSION = '45.1';
+const GAME_VERSION = '46.0';
 
 // ---------------- WHAT'S NEW (newsletter) ----------------
 const NEWS = [
@@ -9744,10 +9744,10 @@ UI.campaignScreen = function () {
     return `<div class="act ${open ? '' : 'locked'} ${complete ? 'complete' : ''}"><div class="acthead"><div class="actn">ACT ${A.n}</div><div><h2>${A.title}</h2><p>${open ? A.synopsis : 'Classified. Finish the previous act to unlock.'}</p></div><div class="actprog">${A.missions.filter(done).length}/${A.missions.length}${complete ? ' ✔' : ''}</div></div>
       <div class="cards">${A.missions.map(id => { const m = MISSIONS[idx(id)]; if (!m) return ''; const i = idx(id); const d = S.missions[id], u = unlocked(id);
         return `<div class="card mission ${d ? 'done' : ''} ${u ? '' : 'locked'}"><div class="mnum">${String(i + 1).padStart(2, '0')}</div><div class="mmap">${MAPS[m.map].name}</div><h3>${m.name}</h3><p>${u ? m.brief : '???'}</p>
-          <div class="tags"><span>${({ ...(typeof MTAG === 'object' ? MTAG : {}), extract: 'Extraction', intel: 'Recover Intel', kill: 'Kill Count', defend: 'Defend', boss: 'BOSS', escape: 'Vehicle Escape' })[m.obj.type]}</span>${m.vehicle ? `<span>${VEHICLES[m.vehicle].name}</span>` : ''}${m.bossName ? '<span>FINAL BOSS</span>' : ''}</div>
+          <div class="tags"><span>${({ ...(typeof MTAG === 'object' ? MTAG : {}), extract: 'Extraction', intel: 'Recover Intel', kill: 'Kill Count', defend: 'Defend', boss: 'BOSS', escape: 'Vehicle Escape' })[m.obj.type]}</span>${m.vehicle ? `<span>${VEHICLES[m.vehicle].name}</span>` : ''}${m.bossName && m.id !== 'm28' ? '<span>FINAL BOSS</span>' : ''}</div>
           ${d ? `<div class="status">✔ COMPLETE${d.best ? ' · ' + fmtTime(d.best) : ''}</div>` : ''}
           <div class="btnrow"><button class="btn ${u ? 'primary' : ''}" ${u ? '' : 'disabled'} onclick="UI.deploy('${id}')">${u ? (d ? 'REPLAY' : 'DEPLOY') : 'LOCKED'}</button>${u && SCENES[id + '_in'] ? `<button class="btn small" title="Watch the intro scene" onclick="Cutscene.play('${id}_in', () => UI.show('campaign'))">▶ INTRO</button>` : ''}${d && SCENES[id + '_out'] ? `<button class="btn small" title="Watch the ending scene" onclick="Cutscene.play('${id}_out', () => UI.show('campaign'))">▶ OUTRO</button>` : ''}</div></div>`; }).join('')}</div></div>`; }).join('');
-  const cast = ['hale', 'voss', 'kestrel', 'okafor', 'crane'].map(k => `<div class="castm"><canvas class="castprev" data-cast="${k}" width="64" height="64"></canvas><b style="color:${CAST[k].col}">${CAST[k].name}</b><small>${CAST[k].role}</small></div>`).join('');
+  const cast = ['hale', 'voss', 'kestrel', 'okafor', 'crane', 'wren', 'thorne'].filter(k => CAST[k]).map(k => `<div class="castm"><canvas class="castprev" data-cast="${k}" width="64" height="64"></canvas><b style="color:${CAST[k].col}">${CAST[k].name}</b><small>${CAST[k].role}</small></div>`).join('');
   return `<h1>CAMPAIGN · OPERATION 1801</h1><div class="storytop"><div><p class="dim">${nDone}/${total} missions complete. Every mission opens with a story scene (skippable), and the radio keeps you in the story while you fight.</p>${S.stats.storyDone ? `<button class="btn small accent" onclick="Cutscene.play('epilogue', () => UI.show('campaign'))">▶ WATCH EPILOGUE</button>` : ''}</div><div class="cast">${cast}</div></div>${this.diffSelector()}<div class="cfg">${UI.squadChips()}</div>${actHtml}`;
 };
 { const _ar = UI.afterRender; UI.afterRender = function (screen) { const r = _ar.call(this, screen); document.querySelectorAll('canvas.castprev').forEach(cv => { const id = cv.dataset.cast; const C = CAST[id]; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.clearRect(0, 0, 64, 64); x.save(); x.scale(3, 3); Art.operator(x, { fx: 10, fy: 30, facing: 1, aim: 0, phase: 0, state: 'idle', vy: 0, pal: C.pal, gear: C.gear, wid: null, flash: 0 }); x.restore(); }); return r; }; }
@@ -17019,6 +17019,14 @@ NEWS.unshift({ v: '43.3', date: 'December 2026', title: 'Guns put back', tag: 'L
 NEWS.unshift({ v: '44.0', date: 'December 2026', title: 'Bosses come apart', tag: 'LATEST', items: [['🦾', 'Break the boss', 'Every boss has three parts with their own health. Aim for one, break it off, and the boss is stunned.'], ['🚫', 'Parts matter', 'A boss that loses a part loses or weakens the attack that used it. Shoot off the gun arm and Colonel Rot cannot shoot.'], ['🔪', 'Boss finishers', 'A beaten boss drops to its knees. Get close and melee it for a finisher made for that boss.'], ['🩸', 'It shows', 'Bosses are torn open more and more as the fight goes on.'], ['📚', 'Study Edition', 'Right answers crack boss parts and stun the boss. On a streak they break one off.']] });
 NEWS.unshift({ v: '45.0', date: 'December 2026', title: 'Clear Sight', tag: 'LATEST', items: [['👁', 'Fights you can read', 'The scenery steps back and everything alive gets a light edge. Blood sprays behind living zombies, so it never hides them.'], ['❗', 'Attack warnings', 'Every attack now has a longer windup and a mark over its head. When the mark turns white, parry or dodge.'], ['➤', 'Danger arrows', 'Arrows at the edge of the screen point at what is coming and how many.'], ['⚙️', 'The arena fights too', 'Crushers, shock floors, launch pads, falling walls and gas cylinders. Shoot them, pull a lever or jump on them.'], ['🌊', 'Waves with a theme', 'Eight kinds of wave that build up, peak, let you breathe, then finish. Shields guard spitters, screams drive zombies wild, and runners follow a brute in.'], ['💡', 'Light and motion', 'Gunfire and blasts light up zombies and walls. Zombies walk smoother, swing in stages and rock when hit.'], ['🔧', 'Fixed', 'Climbers and Mutants broke the picture in 44.0. Lamps no longer flare up while paused. Background Focus, Attack Warnings, Danger Arrows and Arena Hazards can be changed in Settings.']] });
 NEWS.unshift({ v: '45.1', date: 'December 2026', title: 'Bug sweep', tag: 'LATEST', items: [['🧟', 'No more white zombies', 'Automatic fire used to turn zombies solid white. Now the first hit flashes and you see every wound after it.'], ['🎯', 'Honest accuracy', 'Accuracy could read over 200%. Now each pull of the trigger is one shot and at most one hit.'], ['🎚', 'Settings sliders', 'The volume sliders were squashed to a dot. They have room again, and the Touch controls buttons match the rest.'], ['🖼', 'Menus', 'The backdrop fills the whole window, home screen names are no longer cut off, and the calculator button is out of the way.'], ['🏁', 'Match results', 'Leaving a match against bots shows your real place.'], ['🏚', 'Quarantine Zone', 'The safe timer no longer covers the messages.']] });
+NEWS.unshift({ v: '46.0', date: 'December 2026', title: 'THE DROWNED BELL', tag: 'LATEST', items: [
+  ["🔔", "Act VII: The Drowned Bell", "Four new campaign missions. The dead stand up again, but they aren't hunting. They're walking into the sea. Sneak past them, find the girl on the radio and learn what is calling them."],
+  ["🚢", "Act VIII: 1801", "Four more missions, under the northern ice. Find out what 1801 really means, fight the Surgeon, and shoot down the bell before it rings."],
+  ["⚖", "You choose the ending", "The last mission ends with a decision and two different endings. Both can be watched again from the Campaign screen."],
+  ["🔫", "Fifteen new guns", "Ricochet Revolver, Backup Plan, 1801 Flintlock, Metronome, Hornet Needler, Lantern, Anvil, Gravedigger, Four Horsemen, Kingfisher, Icepick, Homecoming, Tremor, Turncoat and Starfall."],
+  ["🧟", "Every gun does something new", "Bullets that bounce, needles that go off together, a blade that comes back, a shockwave along the ground, and a rifle that makes zombies fight for you."],
+  ["🩸", "Gore stops spinning", "Body parts, bodies and thrown zombies no longer whirl through full circles. They tip, tumble and settle."]
+] });
 NEWS.forEach((n, i) => { if (i > 0 && n.tag === 'LATEST') n.tag = ''; });
 
 </script>
@@ -24946,10 +24954,15 @@ const Butcher = {
       for (const [a, b, l] of D.A) { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01; if (d >= l) continue; const k = (d - l) / d * 0.25; a.x += dx * k; a.y += dy * k; b.x -= dx * k; b.y -= dy * k; }
       for (const n in P) this.wall(P[n], c, it === 0);
     }
+    this.steady(D);
     for (const n in P) move = Math.max(move, Math.abs(P[n].x - P[n].px) + Math.abs(P[n].y - P[n].py));
     if (move < 0.45) D.rest += 1 / 60; else D.rest = 0; const h = P.hip; let low = -1e9; for (const n in P) low = Math.max(low, P[n].y); c.x = h.x - c.w / 2; c.y = low + 1.5 - c.h; c.vx = (h.x - h.px) * 60; c.vy = (h.y - h.py) * 60;
     if (D.rest > 0.25 || D.t > 5) { D.still = true; c.settled = true; c.vx = c.vy = 0; D.fr = null; if (this.gore()) Grit38.pool(h.x, low + 1, c.headless || c.lim40 ? 30 : 20); }
     if (low > G.lv.h * TILE + 60) c.life = 0;
+  },
+  steady(D) { // a body tips over and stays over: past about 110 degrees the turn is taken out of it, so it never cartwheels
+    const P = D.p, h = P.hip, an = Math.atan2(P.sh.x - h.x, h.y - P.sh.y); if (D.an === undefined) { D.an = an; D.turn = 0; return; } const d = Math.atan2(Math.sin(an - D.an), Math.cos(an - D.an)); D.an = an; D.turn += d; if (Math.abs(D.turn) < 1.5 || d * D.turn <= 0) return;
+    const hold = Math.min(1, (Math.abs(D.turn) - 1.5) / 0.4), hvx = h.x - h.px, hvy = h.y - h.py; for (const n in P) { if (n === 'hip') continue; const q = P[n]; q.px += (q.x - q.px - hvx) * hold; q.py += (q.y - q.py - hvy) * hold; }
   },
   wall(q, c, first) {
     const r = 1.5, tx = Math.floor(q.x / TILE), ty = Math.floor((q.y + r) / TILE), t = tileT(tx, ty), top = ty * TILE;
@@ -25050,10 +25063,10 @@ const Butcher = {
 { const _u = Zombie.prototype.update; Zombie.prototype.update = function (dt) {
   if (this.g40) { const q = this.g40.glory40; if (q && q.e === this && !this.g40.dead) { this.t += dt; if (this.flash > 0) this.flash -= dt; return; } this.g40 = null; }
   if (this.bl40 > 0) { this.bl40 -= dt; if (Math.random() < dt * 26) Particles.spawn(this.x + this.w / 2, this.y + this.h * (this.type === 'crawler' ? 0.5 : 0.34), rand(-60, 60) - this.facing * 30, -rand(20, 130), rand(0.4, 0.8), 1, Math.random() < 0.4 ? '#b01c1a' : '#7a0c0c', 'blood'); }
-  const r = _u.apply(this, arguments); if (this.tm40 > 0) { this.tm40 -= dt; this.tr40 += this.tv40 * dt; if (this.onGround && this.tm40 < 0.75) this.tm40 = 0; } return r;
+  const r = _u.apply(this, arguments); if (this.tm40 > 0 || this.tr40) { this.tm40 -= dt; const want = this.tm40 > 0 && !this.onGround ? Math.sign(this.tv40) * 0.95 : 0; this.tr40 += (want - this.tr40) * Math.min(1, dt * (want ? 7 : 16)); if (!want && Math.abs(this.tr40) < 0.04) this.tr40 = 0; if (this.onGround && this.tm40 < 0.75) this.tm40 = 0; } return r;
 }; }
-{ const _d = Zombie.prototype.draw; Zombie.prototype.draw = function (ctx, cx, cy) { // thrown zombies turn over in the air
-  if (!(this.tm40 > 0) || this.onGround) return _d.call(this, ctx, cx, cy); const x = Math.round(this.x + this.w / 2 - cx), y = Math.round(this.y + this.h / 2 - cy); ctx.save(); ctx.translate(x, y); ctx.rotate(this.tr40); ctx.translate(-x, -y); try { _d.call(this, ctx, cx, cy); } finally { ctx.restore(); }
+{ const _d = Zombie.prototype.draw; Zombie.prototype.draw = function (ctx, cx, cy) { // thrown zombies tip over in the air and right themselves when they land (they used to cartwheel)
+  if (!this.tr40) return _d.call(this, ctx, cx, cy); const x = Math.round(this.x + this.w / 2 - cx), y = Math.round(this.y + this.h / 2 - cy); ctx.save(); ctx.translate(x, y); ctx.rotate(this.tr40); ctx.translate(-x, -y); try { _d.call(this, ctx, cx, cy); } finally { ctx.restore(); }
 }; }
 
 // ---------------- bodies ----------------
@@ -25063,6 +25076,11 @@ const Butcher = {
   B.active = n; B.bud = 10; if (live.length) this.corpses = this.corpses.filter(c => !live.includes(c)); _uc.call(this, dt);
   if (live.length) { B.acc = Math.min(0.05, (B.acc || 0) + dt); let k = 0; while (B.acc >= 1 / 60 - 1e-6 && k++ < 3) { B.acc -= 1 / 60; for (const c of live) if (!c.settled) { B.step(c); B.slam(c); } }
     for (const c of live) { c.life -= dt; if (c.pump38 > 0 && B.gore()) { c.pump38 -= dt; if (Math.random() < dt * 40) { const p = c.doll.p, dx = p.head.x - p.sh.x, dy = p.head.y - p.sh.y, d = Math.hypot(dx, dy) || 1, v = 150 * c.pump38 / 1.7; Particles.spawn(p.sh.x + dx / d * 2, p.sh.y + dy / d * 2, dx / d * v + rand(-25, 25), dy / d * v + rand(-25, 25), 0.7, 1, '#a81614', 'blood'); } } if (B.gore() && Math.hypot(c.vx, c.vy) > 110 && Math.random() < 0.5) Particles.spawn(c.doll.p.hip.x, c.doll.p.hip.y, c.vx * 0.2, c.vy * 0.2, 0.6, 1.5, '#7a1010', 'blood'); if (c.life > 0) this.corpses.push(c); } }
+}; }
+// loose pieces tumble part of a turn and settle, instead of whirling round and round
+{ const _g = F20.gibStep; F20.gibStep = function (dt) {
+  for (const q of this.gibs) { if (q.still || !q.vr) continue; const big = Math.max(q.w, q.h) > 5; q.vr = clamp(q.vr, -11, 11) * Math.exp(-dt * (big ? 6 : 4.5)); q.turn46 = (q.turn46 || 0) + Math.abs(q.vr) * dt; if (q.turn46 > 3.3) q.vr = 0; }
+  return _g.call(this, dt);
 }; }
 { const _g = F20.gibStep; F20.gibStep = function (dt) {
   const pl = G.player, run = pl && !pl.dead && !pl.vehicle && Math.abs(pl.vx) > 120;
@@ -25923,6 +25941,460 @@ const Waves45 = {
   if (this.fury45 > 0) { this.fury45 -= dt; if (this.onGround && !(this.windup > 0) && !(this.stun > 0) && !(this.staggerT > 0) && !(this.frozen > 0) && Math.abs(this.vx) > 15) this.x += boxFree(this.x + this.vx * 0.45 * dt, this.y, this.w, this.h - 1) ? this.vx * 0.45 * dt : 0; if (Math.random() < dt * 9) Particles.spawn(this.x + rand(0, this.w), this.y + 3, 0, -26, 0.5, 2, '#d080ff', 'glow'); }
   const pl = G.player, h = this.guard45 || this.lead45; if (h) { if (h.dead || h.removed) this.guard45 = this.lead45 = null; else if (this.onGround && !(this.spitWind > 0) && !(this.windup > 0)) { const away = Math.sign(h.x - pl.x) || 1, want = h.x + away * (this.guard45 ? 26 : 34), d = want - this.x; if (this.lead45 && Math.abs(this.x - pl.x) < 60) this.lead45 = null; else if (Math.abs(h.x - this.x) < 160 && (this.x - h.x) * away < 18) this.vx = clamp(d * 4, -90, 90); } }
   return r;
+}; }
+
+</script>
+<script>/* ib:js/guns46.js */
+// =====================================================================================
+// 46.0 NEW GUNS: fifteen guns that each do something the others don't.
+//   stats, the trick each one has, and shaded pixel art in the same style as the rest.
+// =====================================================================================
+Object.assign(WEAPONS, {
+  stubby:     { name: 'Backup Plan', cls: 'Pistol', mode: 'semi', dmg: 11, pellets: 7, rate: 0.2, mag: 2, reserve: 48, reload: 1.0, spread: 0.24, speed: 780, proj: 'pellet', recoil: 0.1, push: 50, knock: 220, stagger: 0.25, range: 190, falloff: [60, 190, 0.35], lvl: 3, price: 1100, snd: 'shotgun', art: { len: 10, body: '#6a452a', acc: '#a8a8b0', kind: 'pistol' }, desc: 'A sawn-off that fits in a holster. Two shells for when something gets too close.' },
+  metronome:  { name: 'Metronome SMG', cls: 'SMG', mode: 'auto', dmg: 11, rate: 0.13, mag: 48, reserve: 336, reload: 1.6, spread: 0.055, speed: 1000, proj: 'bullet', recoil: 0.014, knock: 26, range: 460, falloff: [200, 460, 0.6], lvl: 5, price: 2000, snd: 'smg', art: { len: 14, body: '#3a4650', acc: '#ffb23a', kind: 'smg', mag: 'stick' }, desc: 'Fires faster the longer you hold the trigger. Let go and it slows back down.' },
+  lantern:    { name: 'Lantern Marker Rifle', cls: 'Assault Rifle', mode: 'auto', dmg: 17, rate: 0.12, mag: 30, reserve: 240, reload: 1.6, spread: 0.03, speed: 1150, proj: 'bullet', recoil: 0.02, knock: 35, range: 760, falloff: [420, 760, 0.8], lvl: 10, price: 3400, snd: 'rifle', art: { len: 18, body: '#4a5240', acc: '#ffe070', kind: 'rifle', mag: 'box' }, desc: 'Marks what it hits for 6 seconds. Marked targets take 30% more damage from everything.' },
+  carom:      { name: 'Carom Ricochet Revolver', cls: 'Pistol', mode: 'semi', dmg: 48, rate: 0.3, mag: 6, reserve: 72, reload: 1.5, spread: 0.012, speed: 1300, proj: 'bullet', recoil: 0.1, knock: 110, stagger: 0.2, range: 700, lvl: 11, price: 3000, snd: 'dmr', art: { len: 12, body: '#8a929c', acc: '#4a90d8', kind: 'pistol' }, desc: 'Every hit bounces to the next zombie, up to three more times.' },
+  kingfish:   { name: 'Kingfisher Burst Marksman', cls: 'Precision', mode: 'burst', burst: 2, burstGap: 0.06, dmg: 50, rate: 0.42, mag: 16, reserve: 112, reload: 1.8, spread: 0.006, speed: 1900, proj: 'bullet', pierce: 1, recoil: 0.05, knock: 90, stagger: 0.2, crit: 2.4, range: 1100, lvl: 12, price: 3800, snd: 'dmr', art: { len: 22, body: '#2a5a6a', acc: '#e08a3a', kind: 'sniper', scope: 'long' }, desc: 'Two fast, accurate shots per pull. The first opens the helmet, the second goes in.' },
+  needler:    { name: 'Hornet Needle SMG', cls: 'SMG', mode: 'auto', dmg: 9, rate: 0.07, mag: 40, reserve: 320, reload: 1.5, spread: 0.05, speed: 900, proj: 'bullet', recoil: 0.01, knock: 12, range: 520, lvl: 13, price: 3900, snd: 'smg', art: { len: 15, body: '#5a3a6a', acc: '#ff7ad0', kind: 'smg', mag: 'stick' }, desc: 'The needles stay in. Land eight in one zombie and they all go off together.' },
+  gravedig:   { name: 'Gravedigger Shotgun', cls: 'Shotgun', mode: 'pump', dmg: 13, pellets: 9, rate: 0.62, mag: 6, reserve: 54, reload: 0.42, shellReload: true, spread: 0.14, speed: 860, proj: 'pellet', recoil: 0.1, push: 60, knock: 260, stagger: 0.3, range: 300, falloff: [110, 300, 0.4], lvl: 14, price: 4200, snd: 'shotgun', art: { len: 19, body: '#4a4038', acc: '#d8d0b8', kind: 'shotgun', pump: true }, desc: 'Kills burst into flying bone that cuts down whoever is standing nearby.' },
+  anvil:      { name: 'Anvil Heavy Rifle', cls: 'Assault Rifle', mode: 'auto', dmg: 54, rate: 0.27, mag: 16, reserve: 128, reload: 2.0, spread: 0.02, speed: 1250, proj: 'bullet', pierce: 1, recoil: 0.07, knock: 230, stagger: 0.35, range: 720, falloff: [380, 720, 0.75], lvl: 15, price: 4600, snd: 'heavy', art: { len: 20, body: '#3c4248', acc: '#c0402a', kind: 'rifle', mag: 'box' }, desc: 'Slow, heavy rounds that go through one body and knock down the next.' },
+  homecoming: { name: 'Homecoming Disc Launcher', cls: 'Heavy', mode: 'semi', dmg: 62, rate: 0.45, mag: 3, reserve: 18, reload: 1.7, spread: 0.008, speed: 620, proj: 'saw', recoil: 0.08, knock: 90, stagger: 0.25, range: 700, lvl: 17, price: 5600, snd: 'bow', art: { len: 20, body: '#8a5a20', acc: '#d8dce0', kind: 'tube' }, desc: 'The blade flies out, turns round and comes back, cutting both ways. Catch it to get the shot back.' },
+  harbinger:  { name: 'Four Horsemen Quad-Barrel', cls: 'Shotgun', mode: 'semi', dmg: 14, pellets: 11, rate: 0.26, mag: 4, reserve: 48, reload: 1.55, spread: 0.2, speed: 820, proj: 'pellet', recoil: 0.18, push: 130, knock: 320, stagger: 0.35, range: 270, falloff: [90, 270, 0.35], lvl: 19, price: 5800, snd: 'shotgun', art: { len: 18, body: '#3a2a22', acc: '#d0a040', kind: 'shotgun' }, desc: 'Four barrels, four shells: buckshot, fire, ice, and one that explodes.' },
+  tremor:     { name: 'Tremor Launcher', cls: 'Heavy', mode: 'semi', dmg: 90, rate: 0.9, mag: 4, reserve: 28, reload: 2.4, spread: 0.01, speed: 520, proj: 'grenade', blast: 46, recoil: 0.14, push: 60, range: 700, lvl: 20, price: 6800, snd: 'rocket', art: { len: 21, body: '#5a5a3a', acc: '#ff8a3a', kind: 'tube' }, desc: 'Hits the ground and sends a shockwave running along it in both directions.' },
+  icepick:    { name: 'Icepick Cryo Rifle', cls: 'Precision', mode: 'semi', dmg: 95, rate: 0.62, mag: 6, reserve: 48, reload: 2.1, spread: 0.003, speed: 1800, proj: 'energy', pierce: 1, recoil: 0.1, knock: 60, stagger: 0.3, range: 1300, crit: 2.2, lvl: 23, price: 8200, snd: 'rail', art: { len: 24, body: '#dfe8f0', acc: '#7ad8ff', kind: 'sniper', scope: 'long' }, desc: 'Freezes solid whatever it hits. Break a frozen zombie and the cold jumps to its friends.' },
+  flint:      { name: '1801 Flintlock', cls: 'Pistol', mode: 'semi', dmg: 330, rate: 0.35, mag: 1, reserve: 40, reload: 1.35, spread: 0.01, speed: 1100, proj: 'bullet', pierce: 4, recoil: 0.24, push: 60, knock: 420, stagger: 0.6, range: 700, crit: 2.5, lvl: 26, price: 9500, rare: true, snd: 'amr', art: { len: 13, body: '#6a3a1e', acc: '#d8b050', kind: 'pistol' }, desc: "The captain's pistol from HMS Perseverance. One shot, a lot of smoke, and it goes through five." },
+  turncoat:   { name: 'Turncoat Signal Rifle', cls: 'Special', mode: 'semi', dmg: 30, rate: 0.55, mag: 8, reserve: 56, reload: 2.0, spread: 0.004, speed: 1500, proj: 'energy', recoil: 0.04, knock: 0, range: 900, lvl: 29, price: 14500, rare: true, snd: 'energy', art: { len: 20, body: '#2e3a34', acc: '#9cff6a', kind: 'energy' }, desc: 'Plays the signal back at them. A zombie you hit fights for you for 8 seconds. Up to five at once.' },
+  starfall:   { name: 'Starfall Beacon', cls: 'Massive', mode: 'semi', dmg: 420, rate: 1.5, mag: 2, reserve: 14, reload: 3.0, spread: 0, speed: 1, proj: 'mortar', blast: 78, recoil: 0.04, range: 1200, slow: 0.86, lvl: 36, price: 26000, rare: true, snd: 'energy', art: { len: 19, body: '#e4e8ee', acc: '#ff5a5a', kind: 'energy' }, desc: 'Point at a spot. A second later, three metal rods from orbit land on it.' },
+});
+const NEW46 = ['stubby', 'metronome', 'lantern', 'carom', 'kingfish', 'needler', 'gravedig', 'anvil', 'homecoming', 'harbinger', 'tremor', 'icepick', 'flint', 'turncoat', 'starfall'];
+for (const k of NEW46) if (!WEAPON_ORDER.includes(k)) WEAPON_ORDER.push(k);
+{ const ids = WEAPON_ORDER.slice().sort((a, b) => WEAPONS[a].lvl - WEAPONS[b].lvl); WEAPON_ORDER.length = 0; WEAPON_ORDER.push(...ids); }
+
+// ---------------- what each gun does ----------------
+const Guns46 = {
+  gen: 0, gibGen: 0,
+  foe: (e) => e && !e.dead && !e.burrowed && !e.nest && !(e.emerge > 0),
+  near(x, y, r, skip, n = 1) { const L = []; Grid.query(x - r, x + r, _q); for (const e of _q) { if (!this.foe(e) || (skip && skip.includes(e))) continue; const d = dist(x, y, e.x + e.w / 2, e.y + e.h / 2); if (d < r) L.push([d, e]); } L.sort((a, b) => a[0] - b[0]); return L.slice(0, n).map(q => q[1]); },
+  freeze(e, t) { if (e.boss || e.bot || !(e.frozen < t)) return; e.frozen = t; e.chill = 0; },
+  // after a shot has hit something
+  hit(p, e, hx, hy) {
+    const own = p.src === 'player';
+    switch (p.wid) {
+      case 'carom': {
+        if ((p.bnc46 || 0) >= 3) return; const t = this.near(hx, hy, 190, p.hits)[0]; if (!t) return; const a = Math.atan2(t.y + t.h * 0.4 - hy, t.x + t.w / 2 - hx);
+        Proj.add({ ...p, x: hx, y: hy, ox: hx, oy: hy, vx: Math.cos(a) * 1200, vy: Math.sin(a) * 1200, dmg: p.dmg * 0.85, hits: p.hits.slice(), bnc46: (p.bnc46 || 0) + 1, life: 0.3, falloff: undefined, tracer: '#7ab8ff' }); Particles.burst(hx, hy, 5, 140, '#a8d4ff', 'spark', 0.25); return;
+      }
+      case 'needler': {
+        if (e.dead) return; e.ndl46 = G.time - (e.ndlT46 || -9) > 4 ? 1 : (e.ndl46 || 0) + 1; e.ndlT46 = G.time; if (e.ndl46 < (e.boss ? 14 : 8)) return; e.ndl46 = 0; const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
+        Particles.burst(cx, cy, 22, 220, '#ff9ae0', 'spark', 0.4); G.addLight(cx, cy, 90, 0.12, '#ff7ad0'); explode(cx, cy, 50, 125, { src: p.src, wid: 'needler', small: true, noSelf: true }); return;
+      }
+      case 'lantern': if (!e.dead) { if (!(e.mark46 > G.time)) Particles.burst(hx, hy, 6, 90, '#ffe070', 'glow', 0.35); e.mark46 = G.time + 6; } return;
+      case 'icepick': this.freeze(e, 3); if (!e.boss) Audio.play('freeze', 0.6); Particles.burst(hx, hy, 10, 120, '#bfe8ff', 'debris', 0.5); return;
+      case 'harbinger':
+        if (p.shell46 === 1) e.burn = Math.max(e.burn || 0, 4);
+        else if (p.shell46 === 2) { e.chill = (e.chill || 0) + 0.3; if (e.chill > 1) { this.freeze(e, 2.5); Audio.play('freeze', 0.5); } }
+        else if (p.shell46 === 3 && !(e.hb46 > G.time)) { e.hb46 = G.time + 0.1; explode(hx, hy, 34, 55, { src: p.src, wid: 'harbinger', small: true, noSelf: true }); } return;
+      case 'turncoat': if (own && !e.dead) this.turn(e); return;
+    }
+  },
+  // ---- turned zombies
+  turn(e) {
+    if (e.boss || e.bot || e.nest) { e.staggerT = Math.max(e.staggerT || 0, 0.4); return; }
+    const L = G.enemies.filter(z => !z.dead && z.turn46 > 0 && z !== e); if (L.length >= 5) { L.sort((a, b) => a.turn46 - b.turn46); L[0].turn46 = 0.01; }
+    e.turn46 = 8; e.tb46 = 0; e.windup = 0; Particles.burst(e.x + e.w / 2, e.y + 4, 14, 110, '#9cff6a', 'glow', 0.5); Audio.play('beep', 0.5);
+  },
+  turned(e, dt) { // returns true while it is on your side
+    if (!(e.turn46 > 0)) return false; e.turn46 -= dt; e.tb46 -= dt; const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
+    if (e.turn46 <= 0) { e.turn46 = 0; explode(cx, cy, 40, 70, { src: 'player', wid: 'turncoat', small: true, noSelf: true }); if (!e.dead) damageEnemy(e, e.maxHp * 0.6, { src: 'player', wid: 'turncoat', kind: 'elec', dir: 0 }); return true; }
+    const L = G.enemies.filter(z => z !== e && Guns46.foe(z) && !(z.turn46 > 0) && Math.abs(z.x - e.x) < 320 && Math.abs(z.y - e.y) < 70); let t = null, bd = 1e9; for (const z of L) { const d = Math.abs(z.x + z.w / 2 - cx); if (d < bd) { bd = d; t = z; } }
+    const dir = t ? Math.sign(t.x + t.w / 2 - cx) || 1 : Math.sign(G.player.x - e.x) || 1, far = t ? bd > (e.w + t.w) / 2 + 3 : Math.abs(G.player.x - e.x) > 60; e.facing = dir; e.vx = far ? dir * 95 : 0; e.windup = 0; e.strikeT = Math.max(0, (e.strikeT || 0) - dt); e.t += dt; e.phase += dt * (far ? 10 : 2); if (e.flash > 0) e.flash -= dt;
+    moveBody(e, dt); if (e.hitWall && e.onGround && far) e.vy = -300;
+    if (t && !far && e.tb46 <= 0) { e.tb46 = 0.45; e.strikeT = 0.2; damageEnemy(t, 34, { src: 'player', wid: 'turncoat', kind: 'melee', dir, knock: 90, stagger: 0.25, hx: t.x + t.w / 2, hy: t.y + t.h * 0.4, quiet: true }); Particles.blood(t.x + t.w / 2, t.y + t.h * 0.4, dir, 6, '#8a1010'); }
+    return true;
+  },
+  // ---- rods from orbit
+  star(pl) {
+    const tx = clamp(G.cam.x + Input.mouse.x, 20, G.lv.w * TILE - 20), my = G.cam.y + Input.mouse.y, own = pl; const gy = groundBelow(tx, Math.max(0, my - 30), 420) || my; (G.star46 = G.star46 || []).push({ x: tx, y: gy, t: 0 }); Audio.play('beep', 0.9);
+    [[0, 0.95], [-34, 1.15], [34, 1.32]].forEach(([dx, t]) => G.timers.push({ t, fn: () => { const x = tx + dx, y = groundBelow(x, Math.max(0, gy - 60), 200) || gy; for (let i = 0; i < 26; i++) Particles.spawn(x + rand(-2, 2), y - i * 13, rand(-12, 12), rand(-20, 60), rand(0.2, 0.5), 3, i % 3 ? '#ffd0a0' : '#ffffff', 'glow'); explode(x, y - 6, WEAPONS.starfall.blast, WEAPONS.starfall.dmg * own.dmgMultBase46(), { src: 'player', wid: 'starfall', big: true, breaks: true }); G.shake(8); } }));
+  },
+  drawStar(ctx, cx, cy) { // the red spot on the ground
+    const L = G.star46; if (!L || !L.length) return; for (const s of L) { const x = Math.round(s.x - cx), y = Math.round(s.y - cy), k = Math.min(1, s.t / 0.95), r = 30 - 24 * k; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 + 0.4 * k; ctx.fillStyle = '#ff4a3a'; ctx.fillRect(x, 0, 1, y); ctx.globalAlpha = 0.8; ctx.fillRect(Math.round(x - r), y - 2, 6, 2); ctx.fillRect(Math.round(x + r - 6), y - 2, 6, 2); ctx.restore(); }
+  },
+};
+Player.prototype.dmgMultBase46 = function () { return 1; }; // explosions already get the player's damage bonuses
+{ const _h = Proj.hitEnemy; Proj.hitEnemy = function (p, e, hx, hy) {
+  const was = Guns46.gibGen; Guns46.gibGen = p.bone46 || 0; let r; try { r = _h.call(this, p, e, hx, hy); } finally { Guns46.gibGen = was; } if (p.wid && G && p.owner !== 'enemy') Guns46.hit(p, e, hx, hy); return r;
+}; }
+{ const _d = damageEnemy; damageEnemy = function (e, dmg, o = {}) { return _d.call(this, e, e && e.mark46 > (G ? G.time : 0) ? dmg * 1.3 : dmg, o); }; }
+{ const _k = killEnemy; killEnemy = function (e, o = {}) {
+  const was = e.dead, ice = e.frozen > 0, r = _k.call(this, e, o); if (was || !e.dead || !G || !o || e.boss || e.bot) return r; const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
+  if (o.wid === 'gravedig' && Guns46.gibGen < 2 && Proj.list.length < 260) { const n = Guns46.gibGen ? 5 : 9; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + rand(-0.2, 0.2), s = rand(420, 620); Proj.add({ x: cx, y: cy - 2, ox: cx, oy: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, type: 'pellet', dmg: 20, life: 0.2, wid: 'gravedig', src: o.src, knock: 120, stagger: 0.2, hits: [e], bone46: Guns46.gibGen + 1, tracer: '#f0e8d0' }); } Particles.burst(cx, cy, 14, 200, '#e8e0c8', 'debris', 0.5, 2); }
+  if (o.wid === 'icepick' && ice) { for (const z of Guns46.near(cx, cy, 85, [e], 5)) Guns46.freeze(z, 1.8); Particles.burst(cx, cy, 26, 230, '#d8f4ff', 'debris', 0.7, 2); }
+  return r;
+}; }
+{ const _e = explode; explode = function (x, y, r, dmg, o = {}) {
+  const res = _e.call(this, x, y, r, dmg, o); if (!o || o.wid !== 'tremor' || o.wave46 || !G) return res;
+  for (const d of [-1, 1]) { let gy = groundBelow(x, y - 20, 160), open = gy !== null && gy !== undefined; for (let i = 1; i <= 6 && open; i++) { const bx = x + d * i * 30, g2 = groundBelow(bx, gy - 44, 100); if (g2 === null || g2 === undefined || solidAt(bx, gy - 40)) { open = false; break; } gy = g2; const Y = gy; G.timers.push({ t: i * 0.065, fn: () => { explode(bx, Y - 7, 32, 62, { src: o.src, wid: 'tremor', wave46: true, small: true, noSelf: true }); Particles.burst(bx, Y - 3, 10, 170, '#8a7a60', 'debris', 0.6, 2); } }); } }
+  return res;
+}; }
+{ const _s = Proj2.step; Proj2.step = function (p, dt) { // the disc comes home
+  const r = _s.call(this, p, dt); if (p.wid !== 'homecoming' || p.type !== 'saw' || !p.own46) return r; const pl = p.own46, cx = pl.x + pl.w / 2, cy = pl.y + pl.h / 2; p.age46 = (p.age46 || 0) + dt;
+  const back = () => { if (!p.back46) { p.back46 = true; p.hits = []; p.life = 3; } };
+  if (!p.back46 && (p.age46 > 0.42 || solidAt(p.x + p.vx * dt * 1.5, p.y + p.vy * dt * 1.5))) back();
+  if (p.back46) { const a = Math.atan2(cy - p.y, cx - p.x), d = Math.hypot(cx - p.x, cy - p.y), s = Math.min(760, 200 + (p.bt46 = (p.bt46 || 0) + dt) * 1500); p.vx = Math.cos(a) * s; p.vy = Math.sin(a) * s; if (solidAt(p.x + p.vx * dt * 1.5, p.y + p.vy * dt * 1.5)) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx = p.vy = 0.01; } if (d < 16) { p.life = 0; const A = pl.ammo && pl.ammo.homecoming; if (A && A.mag < WEAPONS.homecoming.mag) A.mag++; Audio.play('pickup', 0.4); Particles.burst(cx, cy, 5, 80, '#d8dce0', 'spark', 0.25); } }
+  if (Math.random() < 0.5) Particles.spawn(p.x, p.y, 0, 0, 0.18, 2, '#c8d0d8', 'glow'); return r;
+}; }
+{ const _f = Player.prototype.fireWeapon; Player.prototype.fireWeapon = function (wid, w) {
+  if (!NEW46.includes(wid) || !G) return _f.call(this, wid, w);
+  if (wid === 'metronome') { const gap = G.time - (this.mt46 || -9); this.mh46 = gap < 0.4 ? Math.min(1, (this.mh46 || 0) + 0.07) : 0; this.mt46 = G.time; this.fireCD *= 1 - 0.62 * this.mh46; }
+  if (wid === 'starfall') { G.run.shots++; this.fireRecent = 0.6; Guns46.star(this); Audio.play(w.snd, 0.7); this.kick = Math.min(4, this.kick + 1.5); const m = this.muzzle(); G.addLight(m.x, m.y, 60, 0.1, '#ff5a5a'); return; }
+  const n = Proj.list.length, a = this.ammo && this.ammo[wid], shell = wid === 'harbinger' && a ? (w.mag - a.mag) % 4 : 0, r = _f.call(this, wid, w);
+  for (let i = n; i < Proj.list.length; i++) { const p = Proj.list[i]; if (p.wid !== wid) continue; p.own46 = this;
+    if (wid === 'harbinger') { p.shell46 = shell; if (shell) p.tracer = [0, '#ff8a2a', '#8adcff', '#ffe070'][shell]; } else if (wid === 'tremor') { p.impact = true; p.life = 3; } else if (wid === 'homecoming') p.life = 3; else if (wid === 'needler') p.tracer = '#ff8ad8'; }
+  if (wid === 'harbinger' && shell) { const m = this.muzzle(), c = [0, '#ff8a2a', '#bfeaff', '#ffe070'][shell]; for (let i = 0; i < 10; i++) Particles.spawn(m.x, m.y, Math.cos(this.aim) * rand(60, 240) + rand(-50, 50), Math.sin(this.aim) * rand(60, 240) + rand(-50, 50), rand(0.2, 0.4), 2, c, shell === 1 ? 'fire' : 'glow'); }
+  if (wid === 'flint') { const m = this.muzzle(); for (let i = 0; i < 16; i++) Particles.spawn(m.x, m.y, Math.cos(this.aim) * rand(20, 130) + rand(-25, 25), Math.sin(this.aim) * rand(20, 130) - rand(5, 35), rand(0.7, 1.5), rand(3, 6), i % 2 ? '#b8b4aa' : '#d8d4ca', 'smoke'); }
+  return r;
+}; }
+{ const _u = Zombie.prototype.update; Zombie.prototype.update = function (dt) { if (this.turn46 > 0 && !(this.frozen > 0) && !this.dead) { Guns46.turned(this, dt); return; } return _u.apply(this, arguments); }; }
+{ const _t = Zombie.prototype.hitTarget; Zombie.prototype.hitTarget = function () { if (this.turn46 > 0) return; return _t.apply(this, arguments); }; }
+{ const _d = Zombie.prototype.draw; Zombie.prototype.draw = function (ctx, cx, cy) {
+  const r = _d.apply(this, arguments); if (this.dead || !G) return r; const x = Math.round(this.x + this.w / 2 - cx), y = Math.round(this.y - cy);
+  if (this.ndl46 > 0 && G.time - this.ndlT46 < 4) for (let i = 0; i < this.ndl46; i++) { const a = i * 2.4, px = x + Math.round(Math.cos(a) * this.w * 0.35), py = y + Math.round(this.h * (0.25 + (i * 0.37 % 1) * 0.5)); ctx.fillStyle = '#ff8ad8'; ctx.fillRect(px, py, 3, 1); ctx.fillStyle = '#fff'; ctx.fillRect(px, py, 1, 1); }
+  if (this.mark46 > G.time) { ctx.fillStyle = '#ffe070'; const b = Math.round(Math.sin(G.time * 6)); ctx.fillRect(x - 2, y - 8 + b, 5, 1); ctx.fillRect(x - 1, y - 7 + b, 3, 1); ctx.fillRect(x, y - 6 + b, 1, 1); }
+  if (this.turn46 > 0) { ctx.fillStyle = '#9cff6a'; const n = Math.ceil(this.turn46 / 8 * 9); ctx.globalAlpha = 0.9; ctx.fillRect(x - 4, y - 6, n, 1); for (let i = 0; i < 2; i++) { const a = G.time * 5 + i * Math.PI; ctx.fillRect(Math.round(x + Math.cos(a) * 7), Math.round(y - 3 + Math.sin(a) * 2), 2, 1); } ctx.globalAlpha = 1; }
+  return r;
+}; }
+{ const _pd = Player.prototype.draw; Player.prototype.draw = function (ctx, cx, cy) { if (G && G.star46 && this === G.player) Guns46.drawStar(ctx, cx, cy); return _pd.apply(this, arguments); }; }
+{ const _u = Session.prototype.update; Session.prototype.update = function (dt) { const r = _u.apply(this, arguments); if (this.star46 && this.star46.length) { for (const s of this.star46) s.t += dt; this.star46 = this.star46.filter(s => s.t < 1.32); } return r; }; }
+
+// ---------------- art ----------------
+{
+  const sh = (c, a) => shade(c, a), tones = c => [sh(c, -48), sh(c, -24), c, sh(c, 26), sh(c, 52)];
+  const STEEL = ['#16181b', '#25282d', '#363a40', '#50565e', '#78808a'], POLY = ['#121314', '#1c1d1f', '#28292c', '#38393d', '#4e5054'], WOOD = ['#33200f', '#54361c', '#74502c', '#94683c', '#b8895a'], WHITE = ['#6a7480', '#9aa6b2', '#c8d2dc', '#e4ecf2', '#ffffff'], BRASS = ['#5a3e12', '#8a6420', '#b88a34', '#dcb258', '#ffe29a'];
+  const build = function (wid, noMag) {
+    const w = WEAPONS[wid]; if (!w || !w.art) return null; const len = w.art.len, end = len + 4, c = document.createElement('canvas'); c.width = len + 14; c.height = 14; const x = c.getContext('2d');
+    const R = (px, py, pw, ph, col) => { if (pw <= 0 || ph <= 0) return; x.fillStyle = col; x.fillRect(px, py, pw, ph); }, P = (px, py, col) => R(px, py, 1, 1, col);
+    const slab = (px, py, pw, ph, T) => { R(px, py, pw, ph, T[2]); R(px, py, pw, 1, T[3]); if (ph > 2) R(px, py + ph - 1, pw, 1, T[1]); if (ph > 3) R(px + 1, py + 1, Math.max(1, Math.floor(pw / 3)), 1, T[4]); };
+    const barrel = (px, py, pw, th = 1, T = STEEL) => { if (pw <= 0) return; if (th === 1) { R(px, py, pw, 1, T[2]); for (let i = 0; i < pw; i += 4) P(px + i, py, T[3]); } else { R(px, py, pw, th, T[1]); R(px, py, pw, 1, T[3]); R(px, py + th - 1, pw, 1, T[0]); } };
+    const grip = (px, py, h, T) => { for (let j = 0; j < h; j++) { const o = j >> 1; R(px - o, py + j, 3, 1, T[2]); P(px - o, py + j, T[3]); P(px - o + 2, py + j, T[0]); } R(px - (h >> 1), py + h - 1, 3, 1, T[1]); };
+    const guard = (px, py, col = STEEL[1]) => { R(px, py + 2, 4, 1, col); P(px + 3, py, col); P(px + 3, py + 1, col); };
+    const port = (px, py) => { R(px, py, 3, 1, '#0a0a0a'); P(px + 3, py, '#b88a3a'); }, rail = (px, py, pw) => { R(px, py, pw, 1, POLY[2]); for (let i = 0; i < pw; i += 2) P(px + i, py, POLY[4]); };
+    const scope = (px, pw) => { R(px, 1, pw, 2, POLY[2]); R(px, 1, pw, 1, POLY[4]); P(px + pw - 1, 1, '#5ab8ff'); P(px + pw - 1, 2, '#2a6aa0'); P(px + 2, 3, POLY[1]); P(px + pw - 3, 3, POLY[1]); };
+    const B = tones(w.art.body), A = tones(w.art.acc); let mag = null, gx = 8, gy = 7; const M = m => { mag = m; return !noMag; };
+    switch (wid) {
+      case 'stubby': { // sawn-off: two short barrels, one trigger, a cut-down wooden grip
+        barrel(6, 3, end - 6, 2); barrel(6, 5, end - 6, 2); P(end - 1, 3, '#0a0a0a'); P(end - 1, 5, '#0a0a0a'); slab(3, 3, 4, 4, STEEL); P(3, 2, STEEL[4]); P(4, 2, STEEL[2]); R(8, 7, 4, 1, WOOD[2]); R(8, 7, 4, 1, WOOD[3]);
+        guard(6, 7); grip(4, 7, 5, WOOD); P(4, 8, WOOD[4]); gx = 4; gy = 7; mag = { x: 5, y: 3, w: 2, h: 3, t: 'tube', col: '#c03028', none: true }; break; }
+      case 'metronome': { // slab-sided SMG, amber dial on the side, long straight mag
+        R(0, 4, 1, 4, POLY[1]); R(1, 4, 5, 1, STEEL[2]); R(1, 7, 4, 1, STEEL[2]); slab(5, 3, 10, 5, B); port(11, 4); R(7, 4, 3, 3, POLY[0]); P(8, 5, A[4]); P(9, 4, A[2]); P(8, 4, A[3]); rail(6, 2, 7); P(13, 2, STEEL[4]);
+        barrel(15, 4, end - 15, 2); R(end - 2, 3, 2, 4, STEEL[1]); P(end - 1, 3, STEEL[3]); guard(7, 8); grip(8, 8, 4, POLY);
+        if (M({ x: 12, y: 8, w: 2, h: 5, t: 'curve', col: STEEL[2] })) { R(12, 8, 2, 5, STEEL[2]); R(12, 8, 1, 5, STEEL[4]); R(12, 12, 2, 1, A[2]); } break; }
+      case 'lantern': { // field rifle with a round amber lamp under the barrel
+        slab(0, 4, 5, 4, B); R(0, 4, 1, 5, POLY[0]); slab(5, 3, 10, 5, POLY); R(6, 7, 8, 1, B[1]); port(10, 4); R(7, 1, 5, 2, POLY[2]); R(7, 1, 5, 1, POLY[4]); P(11, 1, A[3]);
+        slab(15, 4, 5, 3, B); for (let i = 16; i < 20; i += 2) P(i, 5, B[0]); barrel(20, 4, end - 20, 1); R(end - 1, 3, 1, 3, STEEL[1]); R(16, 7, 4, 3, STEEL[1]); R(17, 7, 3, 3, A[2]); P(19, 8, '#ffffff'); P(18, 7, A[4]);
+        guard(7, 8); grip(8, 8, 4, POLY); if (M({ x: 12, y: 8, w: 3, h: 4, t: 'box', col: POLY[2] })) { R(12, 8, 3, 4, POLY[2]); R(12, 8, 1, 4, POLY[4]); R(12, 11, 3, 1, POLY[0]); } break; }
+      case 'carom': { // bright steel revolver with a blue-steel cylinder and vent rib
+        slab(3, 3, 5, 4, B); R(8, 2, 4, 6, A[1]); R(8, 2, 4, 1, A[3]); R(8, 4, 4, 1, A[0]); R(8, 6, 4, 1, A[0]); P(9, 3, A[4]); barrel(12, 3, end - 12, 2, B); R(12, 2, end - 12, 1, B[1]); for (let i = 12; i < end; i += 2) P(i, 2, B[3]); P(end - 1, 1, '#c8402a'); R(12, 5, 3, 1, B[1]);
+        P(3, 2, STEEL[3]); P(2, 1, STEEL[2]); guard(6, 7, B[0]); grip(4, 7, 5, WOOD); P(4, 9, BRASS[3]); gx = 4; gy = 7; mag = { x: 8, y: 2, w: 4, h: 6, t: 'grip', col: A[1], none: true }; break; }
+      case 'kingfish': { // teal marksman rifle, orange throat stripe, twin muzzle
+        R(0, 4, 1, 6, POLY[0]); slab(1, 4, 6, 4, B); R(2, 8, 4, 1, B[1]); P(3, 6, '#0a0a0a'); P(4, 6, '#0a0a0a'); slab(7, 3, 9, 5, B); R(8, 6, 7, 1, A[2]); P(9, 6, A[4]); port(11, 4); scope(7, 9);
+        slab(16, 4, 5, 3, POLY); barrel(21, 4, end - 21, 1); barrel(21, 6, end - 22, 1); P(end - 1, 4, STEEL[4]); R(20, 7, 1, 3, STEEL[1]); guard(8, 8); grip(9, 8, 3, POLY);
+        if (M({ x: 12, y: 8, w: 3, h: 3, t: 'box', col: B[1] })) { R(12, 8, 3, 3, B[1]); R(12, 8, 1, 3, B[3]); R(12, 10, 3, 1, A[1]); } break; }
+      case 'needler': { // purple shell with pink needles showing along the top
+        R(0, 5, 2, 3, POLY[1]); slab(2, 5, 4, 2, POLY); slab(5, 3, 11, 5, B); R(6, 7, 9, 1, B[0]); for (let i = 0; i < 4; i++) { P(7 + i * 2, 2, A[3]); P(7 + i * 2, 1, A[4]); } R(7, 5, 6, 1, A[2]); P(8, 5, '#ffffff'); P(11, 5, A[4]);
+        slab(16, 4, end - 18, 3, POLY); R(end - 2, 5, 2, 1, A[3]); P(end - 1, 5, '#ffffff'); guard(7, 8); grip(8, 8, 4, POLY); if (M({ x: 12, y: 8, w: 3, h: 4, t: 'curve', col: A[2] })) { R(12, 8, 3, 4, POLY[2]); R(13, 8, 1, 4, A[2]); P(13, 9, A[4]); } break; }
+      case 'gravedig': { // worn pump gun, bone inlay on the stock and a spade-shaped muzzle
+        R(0, 4, 1, 5, POLY[0]); slab(1, 4, 6, 4, WOOD); R(2, 5, 3, 1, A[2]); P(3, 6, A[1]); slab(7, 3, 8, 5, B); port(10, 4); P(8, 2, STEEL[3]); barrel(15, 3, end - 15, 2); barrel(15, 6, end - 18, 1, STEEL); slab(17, 5, 5, 3, WOOD); P(18, 6, WOOD[0]); P(20, 6, WOOD[0]);
+        R(end - 1, 2, 2, 4, B[1]); R(end - 1, 2, 2, 1, B[3]); P(end - 3, 2, A[3]); guard(7, 8); grip(8, 8, 3, WOOD); mag = { x: 17, y: 5, w: 5, h: 3, t: 'tube', col: WOOD[2] }; break; }
+      case 'anvil': { // blocky heavy rifle: thick receiver, square shroud, red mag
+        R(0, 3, 1, 6, POLY[0]); slab(1, 3, 6, 5, B); R(2, 6, 4, 1, B[0]); slab(6, 2, 11, 6, B); port(11, 4); R(7, 6, 4, 1, A[1]); P(7, 6, A[3]); rail(7, 1, 8); P(14, 0, STEEL[4]);
+        slab(17, 3, end - 20, 4, STEEL); for (let i = 18; i < end - 4; i += 2) P(i, 5, '#0a0a0a'); R(end - 3, 3, 3, 3, STEEL[1]); R(end - 3, 3, 3, 1, STEEL[3]); P(end - 1, 4, '#0a0a0a'); guard(7, 8); grip(8, 8, 4, POLY);
+        if (M({ x: 12, y: 8, w: 4, h: 4, t: 'box', col: A[1] })) { R(12, 8, 4, 4, A[1]); R(12, 8, 1, 4, A[3]); R(12, 11, 4, 1, A[0]); } break; }
+      case 'homecoming': { // open rail launcher with the blade sitting in its cradle
+        R(0, 4, 2, 5, POLY[1]); slab(2, 5, 6, 3, WOOD); slab(7, 5, 8, 3, STEEL); R(8, 6, 5, 1, B[2]); barrel(14, 6, end - 14, 1); R(14, 7, end - 16, 1, STEEL[0]); R(15, 5, end - 16, 1, B[3]); R(end - 2, 4, 2, 4, B[2]); P(end - 2, 4, B[4]);
+        if (M({ x: 11, y: 1, w: 8, h: 4, t: 'grip', col: A[2], none: true })) { R(13, 1, 4, 1, A[1]); R(12, 2, 6, 2, A[2]); R(13, 4, 4, 1, A[1]); P(11, 2, A[4]); P(18, 3, A[4]); P(13, 0, A[4]); P(16, 5, A[3]); P(14, 2, '#ffffff'); P(15, 3, STEEL[1]); }
+        guard(8, 8); grip(9, 8, 4, WOOD); gx = 9; break; }
+      case 'harbinger': { // four stacked barrels with coloured bands, brass fittings, dark walnut
+        R(0, 4, 1, 5, BRASS[1]); slab(1, 4, 6, 4, WOOD); P(3, 5, WOOD[4]); slab(6, 2, 5, 6, BRASS); R(7, 4, 3, 2, BRASS[1]); P(6, 1, STEEL[3]); P(8, 1, STEEL[3]); for (let i = 0; i < 4; i++) { const y = 2 + Math.floor(i * 1.5); R(11, y, end - 11, 1, i % 2 ? STEEL[1] : STEEL[3]); } R(11, 6, end - 11, 1, STEEL[2]); R(11, 7, 6, 1, WOOD[2]); R(11, 7, 6, 1, WOOD[3]);
+        P(end - 1, 2, '#e8e0d0'); P(end - 1, 3, '#ff7a2a'); P(end - 1, 5, '#7ad8ff'); P(end - 1, 6, '#ffd040'); R(end - 4, 2, 1, 5, BRASS[2]); guard(7, 8, BRASS[1]); grip(8, 8, 3, WOOD); mag = { x: 7, y: 3, w: 3, h: 3, t: 'tube', col: '#c03028', none: true }; break; }
+      case 'tremor': { // fat olive launcher with a drill-nosed shell and shock springs
+        R(0, 3, 2, 6, POLY[1]); slab(2, 4, 5, 4, B); slab(6, 2, end - 10, 6, B); for (let i = 8; i < end - 6; i += 4) { R(i, 2, 1, 6, B[0]); P(i, 2, B[4]); } R(end - 4, 1, 2, 8, STEEL[1]); R(end - 4, 1, 2, 1, STEEL[3]); R(end - 2, 3, 2, 4, A[2]); R(end, 4, 1, 2, A[3]); P(end + 1, 4, A[4]); P(end - 2, 3, A[4]);
+        R(9, 1, 4, 1, POLY[2]); P(12, 0, '#5ab8ff'); P(12, 1, POLY[4]); R(end - 10, 8, 3, 3, POLY[2]); P(end - 10, 8, POLY[4]); guard(8, 8); grip(9, 8, 4, POLY); gx = 9; mag = { x: end - 2, y: 3, w: 3, h: 4, t: 'tube', col: A[2] }; break; }
+      case 'icepick': { // white rifle, glowing coolant tube, frosted barrel
+        R(0, 4, 1, 6, POLY[1]); slab(1, 4, 6, 4, WHITE); R(3, 6, 2, 1, POLY[1]); slab(7, 3, 9, 5, WHITE); R(8, 6, 7, 1, A[2]); P(9, 6, '#ffffff'); P(12, 6, A[4]); scope(7, 10); P(16, 1, A[4]); R(16, 4, 5, 3, POLY[2]); R(16, 5, 5, 1, A[2]); P(17, 5, '#ffffff'); P(20, 5, A[4]);
+        barrel(21, 4, end - 21, 2, ['#5a7a90', '#7aa0b8', '#a0c8dc', '#d0ecf8', '#ffffff']); P(23, 6, A[3]); P(25, 6, A[4]); R(end - 1, 3, 2, 4, WHITE[1]); P(end, 4, A[4]); guard(8, 8, WHITE[0]); grip(9, 8, 3, POLY);
+        if (M({ x: 12, y: 8, w: 4, h: 3, t: 'cell', col: A[2] })) { R(12, 8, 4, 3, A[1]); R(12, 8, 4, 1, A[4]); P(13, 9, '#ffffff'); } break; }
+      case 'flint': { // flintlock: curved walnut stock, brass bands, the hammer and pan on top
+        slab(3, 5, 9, 2, WOOD); R(11, 6, end - 13, 1, WOOD[2]); barrel(7, 3, end - 7, 2, STEEL); R(end - 1, 2, 2, 4, BRASS[2]); P(end - 1, 2, BRASS[4]); R(12, 3, 1, 4, BRASS[2]); P(12, 3, BRASS[4]); R(5, 3, 3, 2, BRASS[1]); P(6, 3, BRASS[4]); P(5, 1, STEEL[3]); P(6, 2, STEEL[2]); P(5, 2, STEEL[2]); P(4, 1, STEEL[4]); P(8, 2, STEEL[3]);
+        guard(6, 7, BRASS[1]); grip(4, 6, 5, WOOD); R(1, 11, 4, 1, BRASS[2]); P(1, 11, BRASS[4]); gx = 4; gy = 7; mag = { x: 7, y: 3, w: 2, h: 2, t: 'grip', col: BRASS[2], none: true }; break; }
+      case 'turncoat': { // field radio turned into a rifle: speaker grille, coil, bent antenna
+        R(0, 4, 2, 5, POLY[1]); slab(2, 5, 4, 3, B); slab(5, 3, 11, 5, B); R(6, 4, 4, 3, POLY[0]); for (let i = 0; i < 3; i++) P(6 + i + (i % 2), 4 + i, POLY[4]); P(7, 6, POLY[4]); P(9, 4, POLY[4]); R(11, 4, 4, 2, A[1]); P(11, 5, A[3]); P(12, 4, A[4]); P(13, 5, A[3]); P(14, 4, A[3]);
+        P(5, 2, STEEL[3]); P(4, 1, STEEL[3]); P(3, 0, A[3]); barrel(16, 5, end - 18, 1); for (let i = 17; i < end - 3; i += 2) R(i, 4, 1, 3, '#b8702e'); R(end - 2, 3, 1, 5, A[1]); R(end - 1, 2, 1, 7, A[2]); P(end - 1, 5, '#ffffff'); guard(7, 8); grip(8, 8, 4, POLY);
+        if (M({ x: 12, y: 8, w: 4, h: 2, t: 'cell', col: A[2] })) { R(12, 8, 4, 2, A[1]); R(12, 8, 4, 1, A[3]); } break; }
+      case 'starfall': { // white targeting beacon with a small dish and a red lens
+        R(0, 4, 2, 5, POLY[1]); slab(2, 5, 4, 3, WHITE); slab(5, 3, 10, 5, WHITE); R(6, 5, 4, 2, POLY[0]); P(7, 5, A[3]); P(8, 6, A[4]); R(11, 6, 3, 1, A[2]); R(8, 1, 1, 2, STEEL[3]); R(5, 0, 6, 1, WHITE[3]); R(6, 1, 4, 1, WHITE[1]); P(8, 0, A[3]);
+        slab(15, 4, end - 18, 3, POLY); R(end - 3, 3, 2, 5, WHITE[1]); R(end - 3, 3, 2, 1, WHITE[4]); R(end - 1, 4, 2, 3, A[2]); P(end, 5, '#ffffff'); P(end - 1, 4, A[4]); guard(7, 8, WHITE[0]); grip(8, 8, 4, POLY);
+        if (M({ x: 11, y: 8, w: 4, h: 2, t: 'cell', col: A[2] })) { R(11, 8, 4, 2, A[1]); R(11, 8, 4, 1, A[3]); } break; }
+      default: return null;
+    }
+    if (!mag) mag = { x: gx + 2, y: gy + 1, w: 3, h: 2, t: 'cell', col: A[2], none: true };
+    return { c, gx, gy, len, mag };
+  };
+  Guns46.build = build;
+  Guns46.install = function () {
+    for (const id of NEW46) try { const s = build(id, false), n = build(id, true); if (s) { weaponCache[id] = s; weaponCache[id + ':nm'] = n; } } catch (e) { console.warn('guns46', id, e); }
+    if (typeof upgSpriteCache === 'object') for (const k in upgSpriteCache) delete upgSpriteCache[k]; if (typeof _brCache === 'object') for (const k in _brCache) delete _brCache[k];
+  };
+  Guns46.install();
+  if (typeof window.studioArtSwap === 'function') { const _sw = window.studioArtSwap; window.studioArtSwap = function () { const r = _sw.apply(this, arguments); Guns46.install(); return r; }; }
+}
+
+</script>
+<script>/* ib:js/story46.js */
+// =====================================================================================
+// 46.0 STORY: Act VII "The Drowned Bell" and Act VIII "1801".
+//   Eight missions (m25-m32), two new characters, a boss with a bell to shoot down,
+//   and an ending the player chooses. Act VI is Field Operations (campaign8.js).
+// =====================================================================================
+CAST.wren = { name: 'WREN', role: 'Radio kid', col: '#ff9ad0', kind: 'op', pal: { uni: '#b8862a', vest: '#7a5418', skin: '#c89068', helm: '#3a2a4a', acc: '#ff9ad0' }, gear: 'hood', voice: { pitch: 1.45, rate: 1.15 } };
+CAST.thorne = { name: 'DR. ANNIS THORNE', role: "Ship's surgeon, 1801", col: '#a8d8e8', kind: 'op', pal: { uni: '#2a3446', vest: '#d8d0bc', skin: '#d8c8b8', helm: '#4a3a30', acc: '#a8d8e8' }, gear: 'cap', voice: { pitch: 0.95, rate: 0.85 } };
+CAST.surgeon = { name: 'THE SURGEON', role: 'Annis Thorne', col: '#a8d8e8', kind: 'boss', type: 'necro', voice: { pitch: 0.5, rate: 0.8 } };
+
+ACTS.push(
+  { n: 'VII', title: 'THE DROWNED BELL', missions: ['m25', 'm26', 'm27', 'm28'], synopsis: 'The dead are standing up again. They are not hunting. They are walking into the sea, and a girl on the radio says she can hear what is calling them.' },
+  { n: 'VIII', title: '1801', missions: ['m29', 'm30', 'm31', 'm32'], synopsis: 'Site 1801 was never a number. It was a year. Under the northern ice there is a ship, and someone aboard has been awake for a very long time.' },
+);
+MISSIONS.push(
+  { id: 'm25', late: true, sleep46: true, name: 'Low Tide', map: 'harbor', seed: 1801, len: 230, obj: { type: 'extract' }, chs: [1, 2, 3], pressure: 1.7, mix: ['walker', 'walker', 'walker', 'runner', 'crawler', 'armored', 'spitter'], brief: "The infected are walking into the harbor and ignoring everyone. Keep your distance and hold your fire, and they won't notice you. Find the girl on the radio." },
+  { id: 'm26', late: true, name: 'Night Watch', map: 'base', seed: 1811, len: 170, obj: { type: 'defend', time: 130 }, chs: [2, 4, 6], pressure: 1.95, mix: ['walker', 'runner', 'armored', 'shield', 'leaper', 'brute', 'screamer'], brief: 'Hundreds of them are standing outside Fort Harrow, all facing one window. Wren is behind it. When the bell rings, hold the wall.' },
+  { id: 'm27', late: true, name: 'The Cold Drawer', map: 'lab', seed: 1823, len: 230, obj: { type: 'intel', n: 4 }, chs: [3, 5, 7], pressure: 2.0, mix: ['runner', 'leaper', 'spitter', 'armored', 'climber', 'mutant', 'exploder'], brief: "Voss has gone quiet, and the signal is coming from Voss's own lab. Find out what the doctor has been hiding." },
+  { id: 'm28', late: true, name: 'The Ferryman', map: 'harbor', seed: 1839, len: 210, obj: { type: 'boss', boss: 'behemoth' }, bossName: 'THE FERRYMAN', bossSub: 'It carries them across', bossHp: 1.5, chs: [1, 4, 8], pressure: 2.05, mix: ['walker', 'runner', 'crawler', 'armored', 'brute', 'exploder'], brief: 'The only icebreaker left on the coast is at Pier 40. Something is using it to carry the dead north. Take the ship back.' },
+  { id: 'm29', late: true, name: 'Thin Ice', map: 'snow', seed: 1847, len: 320, obj: { type: 'escape' }, vehicle: 'jeep', chs: [2, 5, 9], pressure: 2.0, mix: ['runner', 'runner', 'leaper', 'brute', 'exploder', 'climber'], brief: 'Forty miles of frozen sea, one jeep, and ice that is already cracking. Do not stop.' },
+  { id: 'm30', late: true, name: 'The Perseverance', map: 'snow', seed: 1859, len: 260, obj: { type: 'intel', n: 4 }, chs: [1, 6, 8], pressure: 2.1, mix: ['walker', 'armored', 'climber', 'leaper', 'screamer', 'shield', 'mutant'], brief: "A warship, locked in the ice for more than two hundred years. The surgeon's logbook was torn into four parts. Find them all." },
+  { id: 'm31', late: true, name: 'Below Decks', map: 'under', seed: 1871, len: 260, obj: { type: 'extract', miniBoss: ['colonel', 'brood'] }, chs: [3, 6, 9], pressure: 2.2, mix: ['crawler', 'climber', 'mutant', 'spitter', 'armored', 'leaper', 'brute'], brief: "The crew dug down from the hull, and never stopped. The First Mate still guards the tunnels. Okafor doesn't have much time." },
+  { id: 'm32', late: true, bell46: true, name: 'The Surgeon', map: 'final', seed: 1889, len: 220, obj: { type: 'boss', boss: 'necro' }, bossName: 'THE SURGEON', bossSub: 'First patient, 1801', bossHp: 2.0, chs: [1, 2, 3, 4, 5, 6, 7, 8, 9], pressure: 2.35, mix: ['mutant', 'brute', 'runner', 'armored', 'shield', 'leaper', 'screamer'], brief: 'FINAL BOSS. When the bell comes down, shoot it before it rings. A broken bell leaves the Surgeon wide open.' },
+);
+ACHIEVEMENTS.push({ id: 'story46', name: 'Eight Bells', desc: 'Finish Act VIII and choose an ending', stat: 'story46', goal: 1, cr: 8000 });
+
+Object.assign(SCENES, {
+  m25_in: { bg: 'harbor', tint: 'cold', weather: 'rain', music: 'menu', cast: { rook: { x: 0.2 }, kestrel: { x: 0.1 } }, lines: [
+    { card: ['ACT VII', 'THE DROWNED BELL'] },
+    { who: 'narrator', text: 'Fourteen months after the Heart stopped, the bodies got up again.' },
+    { who: 'hale', text: 'Every one we never got around to burying. All at once, 3:18 this morning. Rook, they are not attacking anybody.', do: [{ fx: 'horde' }] },
+    { who: 'kestrel', text: "They're walking into the water. I watched a whole street of them go under. Not one of them slowed down." },
+    { who: 'hale', text: 'Someone in that harbor is broadcasting on an old fishing channel. She sounds about sixteen. Listen.' },
+    { who: 'wren', text: "...if anybody's there, turn your radio off and just listen. You can hear it too, right? The bell?" },
+    { who: 'rook', text: "I don't hear anything.", do: [{ walk: 'rook', to: 0.5 }] },
+  ] },
+  m25_out: { bg: 'harbor', tint: 'night', weather: 'rain', cast: { rook: { x: 0.35 }, wren: { x: 0.62, face: -1 } }, lines: [
+    { who: 'wren', text: "You're the one from the news. You're shorter." },
+    { who: 'rook', text: 'How long have you been out here alone?' },
+    { who: 'wren', text: "Two years. On the boat, mostly. They walk right past me. They always have." },
+    { who: 'wren', text: 'I got bit the first night. Look. It healed up. I never turned. I just started hearing things.' },
+    { who: 'hale', text: 'Rook. Bring her in. Now.' },
+  ] },
+  m26_in: { bg: 'base', tint: 'night', cast: { rook: { x: 0.2 }, wren: { x: 0.45 }, voss: { x: 0.58, face: -1 }, okafor: { x: 0.8, face: -1 } }, lines: [
+    { who: 'voss', text: "It's in her blood, and it's asleep. LAZARUS has been in this girl for two years and it has done nothing. I've never seen that." },
+    { who: 'wren', text: "It's not asleep. It's listening. We both are." },
+    { who: 'okafor', text: "Colonel, you'll want to look over the wall. There's about six hundred of them out there. Just standing. All facing this window." },
+    { who: 'wren', text: "They're waiting for it to ring." },
+    { who: 'narrator', text: 'At 3:18, it rings.', do: [{ fx: 'shake' }, { fx: 'horde' }] },
+  ] },
+  m26_out: { bg: 'base', tint: 'dawn', cast: { rook: { x: 0.3 }, okafor: { x: 0.55, face: -1 }, wren: { x: 0.68, face: -1 } }, lines: [
+    { who: 'okafor', text: "Wall's holding. Kid's fine. One of them got through the kitchen, but I had a word with it." },
+    { who: 'rook', text: "Dutch. Your sleeve." },
+    { who: 'okafor', text: "Yeah. I was hoping you'd be slower than that." },
+    { who: 'wren', text: 'He got in front of me. It was coming for me and he just got in front of me.' },
+    { who: 'okafor', text: "Somebody get the doc. Let's not make a speech out of it." },
+    { who: 'hale', text: "Voss isn't answering. The doctor's car is gone." },
+  ] },
+  m27_in: { bg: 'lab', tint: 'alarm', cast: { rook: { x: 0.2 } }, lines: [
+    { who: 'hale', text: 'We traced the bell. Part of it, anyway. There are two signals. One is far to the north.' },
+    { who: 'hale', text: "The other one is coming from Voss's lab on the coast." },
+    { who: 'rook', text: 'Voss told us every sample was destroyed.' },
+    { who: 'hale', text: 'Yes. Go and find out what else we were told.', do: [{ walk: 'rook', to: 0.5 }] },
+  ] },
+  m27_out: { bg: 'lab', tint: 'cold', cast: { rook: { x: 0.3 }, voss: { x: 0.62, face: -1 } }, lines: [
+    { who: 'voss', text: "It's in the bottom drawer. Go on. It's only the size of a coin." },
+    { who: 'rook', text: 'You kept a piece of the Heart.' },
+    { who: 'voss', text: "Every cure starts with the disease. I told myself that for a year. It started beating again the day I opened the drawer to check." },
+    { who: 'voss', text: 'It called out, Rook, and something answered. Something older. I woke it up.', do: [{ fx: 'glow' }] },
+    { who: 'rook', text: "Okafor's been bitten." },
+    { who: 'voss', text: "...Then we use Wren's blood. It won't cure Okafor. It will buy a few weeks. And I will spend every hour of them putting this right." },
+  ] },
+  m28_in: { bg: 'harbor', tint: 'night', weather: 'fog', cast: { rook: { x: 0.18 }, okafor: { x: 0.3 }, wren: { x: 0.42 }, behemoth: { boss: 'behemoth', x: 0.82, face: -1 } }, lines: [
+    { who: 'wren', text: 'North. Past where the map stops being blue. That is where the bell is.' },
+    { who: 'kestrel', text: "I can't fly that far on a full tank. You'd need a ship. An icebreaker." },
+    { who: 'okafor', text: "There's one at Pier 40. Bad news is, somebody's using it." },
+    { who: 'okafor', text: "It walks them aboard, forty at a time. Then it comes back empty and does it again.", do: [{ fx: 'shake' }] },
+    { who: 'rook', text: 'Last trip.' },
+  ] },
+  m28_out: { bg: 'harbor', tint: 'dawn', cast: { rook: { x: 0.3 }, behemoth: { boss: 'behemoth', x: 0.75, dead: true }, kestrel: { x: 0.45, face: -1 }, okafor: { x: 0.16 } }, lines: [
+    { who: 'kestrel', text: "So who's driving this thing?" },
+    { who: 'okafor', text: "You're a pilot." },
+    { who: 'kestrel', text: 'I fly helicopters!' },
+    { who: 'okafor', text: "Then it'll be nice and easy. This one stays on the floor." },
+    { card: ['END OF ACT VII', 'North'] },
+  ] },
+  m29_in: { bg: 'snow', tint: 'cold', weather: 'snow', cast: { rook: { x: 0.25 }, okafor: { x: 0.4 }, wren: { x: 0.52 } }, lines: [
+    { card: ['ACT VIII', '1801'] },
+    { who: 'narrator', text: 'Nine days north. The ship stops where the ice gets thicker than the hull.' },
+    { who: 'okafor', text: "Forty miles on foot, or we take the jeep off the deck and hope the sea's frozen all the way down." },
+    { who: 'wren', text: "It isn't. They're underneath us. They've been walking along the bottom this whole time.", do: [{ fx: 'shake' }] },
+    { who: 'rook', text: 'Jeep it is.', do: [{ walk: 'rook', to: 0.75 }] },
+  ] },
+  m30_in: { bg: 'snow', tint: 'night', weather: 'snow', cast: { rook: { x: 0.25 }, wren: { x: 0.4 }, okafor: { x: 0.14 } }, lines: [
+    { who: 'rook', text: "That's a warship." },
+    { who: 'voss', text: "Wooden hull. Two gun decks. Rook, read me the name on the stern." },
+    { who: 'rook', text: 'H.M.S. Perseverance. And a date on the bell mount. 1801.' },
+    { who: 'voss', text: "We all thought it was a site number. The expedition named the place after the only thing they could read." },
+    { who: 'wren', text: "The mount's empty. Somebody took the bell down below." },
+  ] },
+  m30_out: { bg: 'snow', tint: 'dusk', weather: 'snow', sepia: true, cast: { thorne: { x: 0.35 }, crane: { x: 0.55, face: -1, down: true }, hale: { x: 0.66, face: -1, down: true } }, lines: [
+    { card: ['THE LOGBOOK', 'Winter, 1801'] },
+    { who: 'thorne', text: 'Day 90 in the ice. Eleven dead of the cold. The Captain asks me each morning how many are left, and I have begun to lie.' },
+    { who: 'thorne', text: 'Day 112. The men cut something out of the ice below the keel. It is the size of a fist. It is warm. It has a pulse.' },
+    { who: 'thorne', text: 'Day 113. I gave each of them one drop. God forgive me, I only wanted them to live until spring.', do: [{ fx: 'glow' }] },
+    { who: 'thorne', text: 'Day 114. Nobody died last night.' },
+    { who: 'thorne', text: 'Day 300. Nobody has died. I ring the bell, and they come. I ring it, and they lie down. I am so very tired of ringing it.' },
+    { who: 'narrator', text: "The last page isn't old. The ink is still wet." },
+  ] },
+  m31_in: { bg: 'under', tint: 'cold', cast: { rook: { x: 0.3 }, okafor: { x: 0.18 }, wren: { x: 0.45 } }, lines: [
+    { who: 'okafor', text: "I'm all right. Stop looking at me like that." },
+    { who: 'wren', text: "He's not. He can hear it now. Can't you?" },
+    { who: 'okafor', text: "...Like church bells, a few streets over. It's not so bad. It's the wanting to go that's bad." },
+    { who: 'rook', text: 'Can you still shoot?' },
+    { who: 'okafor', text: 'Ask me something hard.', do: [{ walk: 'okafor', to: 0.6 }, { walk: 'rook', to: 0.7 }] },
+  ] },
+  m31_out: { bg: 'under', tint: 'red', cast: { rook: { x: 0.5 }, okafor: { x: 0.3 }, wren: { x: 0.62, face: -1 } }, lines: [
+    { who: 'okafor', text: "This door's got a good strong bar on it. And I've got four belts left. You two go on down." },
+    { who: 'wren', text: "No. No, you're coming with us." },
+    { who: 'okafor', text: "Kid. If that bell rings again, I'd rather be on this side of a door from you.", do: [{ fx: 'horde' }] },
+    { who: 'rook', text: "I'm coming back for you." },
+    { who: 'okafor', text: "I know you are. That's why I'm not worried." },
+  ] },
+  m32_in: { bg: 'final', tint: 'cold', cast: { rook: { x: 0.22 }, wren: { x: 0.1 }, surgeon: { boss: 'necro', x: 0.76, face: -1 } }, lines: [
+    { who: 'surgeon', text: 'You are warm. I had forgotten that people were warm.' },
+    { who: 'rook', text: 'Dr. Thorne.' },
+    { who: 'surgeon', text: 'Nobody has said that name in a long time. I kept my oath, you know. I never lost another patient.' },
+    { who: 'wren', text: "They're not patients. They're not anything. You have to let them stop." },
+    { who: 'surgeon', text: 'Stop? Child, I can save everyone. I need only ring it loud enough.', do: [{ fx: 'glow' }, { fx: 'shake' }] },
+    { who: 'voss', text: "Rook, the bell! That's how the Heart talks to them. When it swings down, break it!" },
+  ] },
+  m32_out: { bg: 'final', tint: 'cold', choice46: true, cast: { rook: { x: 0.35 }, wren: { x: 0.24 }, thorne: { x: 0.62, face: -1, down: true } }, lines: [
+    { who: 'surgeon', text: 'Is it... spring?' },
+    { who: 'rook', text: "Yes, Doctor. It's spring." },
+    { who: 'narrator', text: 'The bell lies on its side in the ice. It is still humming.' },
+    { who: 'wren', text: "It works for me. I can feel it. If I ring it and tell them to lie down, they'll lie down. All of them, everywhere, for good." },
+    { who: 'voss', text: "Every one that carries it, Wren. That includes Okafor. The infection is all that's keeping the sergeant standing." },
+    { who: 'voss', text: "Or bring the bell home. With it, and your blood, I can make a real cure. Okafor would live. But the infected would stay up, with nobody to call them off." },
+    { who: 'wren', text: "I can't pick. Rook... I can't be the one to pick." },
+  ] },
+  m32_silence: { bg: 'final', tint: 'dawn', cast: { rook: { x: 0.42 }, wren: { x: 0.55 }, okafor: { x: 0.2 } }, lines: [
+    { who: 'okafor', text: 'You came back. Told the kid you would.', do: [{ walk: 'okafor', to: 0.3 }] },
+    { who: 'rook', text: 'Dutch, listen...' },
+    { who: 'okafor', text: "I heard. Thin walls down here. It's the right call, Rook. I'd have been annoyed if you'd picked the other one." },
+    { who: 'okafor', text: 'Go on, kid. Nice and loud.' },
+    { who: 'narrator', text: 'Wren rings the bell once.', do: [{ fx: 'flash' }, { fx: 'glow' }] },
+    { who: 'narrator', text: 'In every city, on every road, along the bottom of the sea, they lie down.' },
+    { card: ['EPILOGUE', 'Harlow, spring'] },
+    { who: 'hale', text: "Not one report in ninety days. It's really finished. I keep checking the board anyway." },
+    { who: 'wren', text: "It's so quiet now. I didn't know it could be this quiet." },
+    { who: 'narrator', text: 'They built the memorial on Fifth Street. The first name on it is Sgt. Dutch Okafor.' },
+    { card: ['SILENCE', 'Thank you for playing'] },
+  ] },
+  m32_mercy: { bg: 'harbor', tint: 'dawn', cast: { rook: { x: 0.35 }, okafor: { x: 0.5, face: -1 }, wren: { x: 0.64, face: -1 }, voss: { x: 0.78, face: -1 } }, lines: [
+    { card: ['EPILOGUE', 'Harlow harbor, spring'] },
+    { who: 'voss', text: "That's the last dose. Your blood is clean, Sergeant. Clean as anyone's." },
+    { who: 'okafor', text: "I can't hear it any more. Huh. I thought I'd miss it a little." },
+    { who: 'hale', text: "Four thousand people treated this month. And two million infected still walking, with nobody giving them orders. We've got years of work ahead of us." },
+    { who: 'wren', text: "That's okay. We're good at it.", do: [{ fx: 'horde' }] },
+    { who: 'okafor', text: "Well, Rook? You did say you'd come back for me. Somebody ought to do the same for them." },
+    { who: 'rook', text: 'Copy. Moving east.', do: [{ walk: 'rook', to: 0.9 }] },
+    { card: ['MERCY', 'Thank you for playing'] },
+  ] },
+});
+Object.assign(BEATS, {
+  m25: [{ at: 'start', who: 'hale', text: "They haven't noticed you. Keep your distance, keep your finger off the trigger, and walk." }, { at: 0.25, who: 'wren', text: "I can see you! Blue trawler, end of the pier. Don't touch any of them, okay?" }, { at: 0.46, who: 'wren', text: 'The bell stopped. Um. When it stops, they wake up. RUN!' }, { at: 'extract', who: 'kestrel', text: 'Two for pickup! Coming in low!' }],
+  m26: [{ at: 'start', who: 'okafor', text: 'Six hundred of them and not a sound. I preferred it when they screamed.' }, { at: 'defend', who: 'wren', text: "It's ringing! They're all coming at once!" }],
+  m27: [{ at: 'start', who: 'hale', text: 'Power is on, doors are open. Voss left in a hurry, or wanted to be found.' }, { at: 0.35, who: 'voss', text: "Rook? You shouldn't be here. Please. Just turn around." }, { at: 0.7, who: 'voss', text: "Fine. Read them. You'd have to know sooner or later." }],
+  m28: [{ at: 'start', who: 'okafor', text: "Arm's gone numb. Trigger finger works, though. Let's go steal a boat." }, { at: 'boss', who: 'kestrel', text: "It's pulling the gangway up with one hand!" }],
+  m29: [{ at: 'start', who: 'okafor', text: "If you hear a crack, that's normal. If you hear a splash, that's us." }, { at: 0.5, who: 'wren', text: "They're coming up through the holes behind us!" }, { at: 0.85, who: 'okafor', text: 'I see masts. Why do I see masts?' }],
+  m30: [{ at: 'start', who: 'voss', text: "Four parts to the logbook. Whoever tore it up didn't want it read in order." }, { at: 0.45, who: 'okafor', text: "These ones are wearing buckled shoes. I've been shot at by a museum." }, { at: 0.75, who: 'wren', text: "It knows I'm here. It's being really polite about it." }],
+  m31: [{ at: 'start', who: 'wren', text: "The crew dug all this by hand. She told them to dig, so they dug." }, { at: 0.4, who: 'okafor', text: "Officer on deck! Big one, with a sword!" }, { at: 0.8, who: 'okafor', text: "Rook... if I stop answering to my name, don't hesitate." }],
+  m32: [{ at: 'start', who: 'hale', text: 'I have you on a satellite, and there is nothing I can do from here. Good hunting, Rook.' }, { at: 'boss', who: 'wren', text: "When the bell comes down, shoot it! Don't let it ring!" }],
+});
+
+// ---------------- scene extras: old-paper look for the logbook, and the final choice ----------------
+{ const _d = Cutscene.draw; Cutscene.draw = function () { _d.call(this); if (!this.scene || !this.scene.sepia) return; const cv = $('#csc'); if (!cv) return; const x = cv.getContext('2d'); x.save(); x.globalCompositeOperation = 'color'; x.fillStyle = 'rgba(170,120,60,0.85)'; x.fillRect(0, 34, W, H - 68); x.globalCompositeOperation = 'source-over'; x.fillStyle = 'rgba(255,225,170,0.07)'; x.fillRect(0, 34, W, H - 68); x.restore(); }; }
+{ const _a = Cutscene.drawActor; Cutscene.drawActor = function (x, A, px, py) { const f = A.id === 'surgeon'; if (f) { x.save(); x.filter = SURGEON46; } try { return _a.apply(this, arguments); } finally { if (f) x.restore(); } }; }
+const SURGEON46 = 'hue-rotate(75deg) saturate(0.75) brightness(1.12)';
+const Story46 = {
+  ENDS: { silence: ['RING THE BELL', 'Every infected on Earth lies down for good. Okafor goes with them.', 'SILENCE'], mercy: ['BRING IT HOME', 'Voss makes a cure and Okafor lives. The infected stay, and the work goes on.', 'MERCY'] },
+  ask(done) {
+    const o = $('#overlay'); o.classList.remove('hidden'); $('#ui').classList.add('hidden'); const b = (k) => `<button class="btn s46b" data-k="${k}"><b>${this.ENDS[k][0]}</b><small>${this.ENDS[k][1]}</small></button>`;
+    o.innerHTML = `<div class="s46"><div class="panel"><h4>THE LAST DECISION</h4><h1>WHAT DO YOU DO WITH THE BELL?</h1><div class="s46r">${b('silence')}${b('mercy')}</div><p class="dim">You can come back and see the other ending from the Campaign screen.</p></div></div>`;
+    for (const el of o.querySelectorAll('.s46b')) el.onclick = () => { const k = el.dataset.k; Audio.play('click'); const S = Save.data; S.end46 = k; S.stats.story46 = 1; Save.write(); o.innerHTML = ''; o.classList.add('hidden'); Cutscene.play('m32_' + k, done); };
+  },
+};
+{ const _f = Cutscene.finish; Cutscene.finish = function () { if (this.open && this.scene && this.scene.choice46) { const cb = this.onDone; this.onDone = () => Story46.ask(() => cb && cb()); } return _f.apply(this, arguments); }; }
+{ const st = document.createElement('style'); st.textContent = `.s46{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(6,14,20,.82),rgba(0,0,0,.96))}.s46 .panel{width:min(760px,92vw);max-height:92vh;overflow:auto;text-align:center;padding:24px}.s46 h4{letter-spacing:6px;color:#a8d8e8;margin:0 0 6px}.s46 h1{font-size:clamp(18px,3vw,28px);margin:0 0 16px}.s46r{display:grid;grid-template-columns:1fr 1fr;gap:12px}.s46r .btn{display:flex;flex-direction:column;gap:8px;padding:16px;white-space:normal;text-transform:none;letter-spacing:.2px;text-align:left;height:auto}.s46r .btn b{letter-spacing:2px;font-size:15px}.s46r .btn small{font-size:13px;line-height:1.4;opacity:.85}@media(max-width:620px){.s46r{grid-template-columns:1fr}}.act6-46{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0;padding:12px 16px;border:1px solid var(--line);border-left:3px solid #9fe870;background:rgba(255,255,255,.03)}.act6-46 p{margin:2px 0 0}`; document.head.appendChild(st); }
+
+// ---------------- campaign screen: where Act VI lives, and both endings ----------------
+{ const _c = UI.campaignScreen; UI.campaignScreen = function () {
+  let h = _c.apply(this, arguments); const S = Save.data, i = h.indexOf('<div class="actn">ACT VII</div>'), at = i < 0 ? -1 : h.lastIndexOf('<div class="act ', i), done = typeof Op8 !== 'undefined' ? OP8.filter(o => Op8.done(o.id)).length : 0;
+  if (at > 0) h = h.slice(0, at) + `<div class="act6-46"><div><b>ACT VI · AFTERMATH</b><p class="dim">Played on the world map as Field Ops (${done}/${OP8.length}). You can do it before or after Act VII.</p></div><button class="btn small" onclick="UI.show('opmap')">OPEN FIELD OPS</button></div>` + h.slice(at);
+  if (S.missions.m32) { const j = h.indexOf('<div class="cards">', h.indexOf('ACT VIII</div>')); if (j > 0) h = h.slice(0, j) + `<div class="btnrow" style="margin:0 0 10px">${Object.keys(Story46.ENDS).map(k => `<button class="btn small ${S.end46 === k ? 'accent' : ''}" onclick="Cutscene.play('m32_${k}', () => UI.show('campaign'))">▶ ENDING: ${Story46.ENDS[k][2]}${S.end46 === k ? ' (YOURS)' : ''}</button>`).join('')}</div>` + h.slice(j); }
+  return h;
+}; }
+// story rewards
+{ const _sr = UI.showResults; UI.showResults = function (R) {
+  const id = R && R.success && G && G.mode === 'campaign' && G.mission && G.mission.id, w = { m30: 'flint', m32: 'turncoat' }[id], S = Save.data; if (w && !S.owned[w]) { S.owned[w] = 1; Save.write(); (R.lines = R.lines || []).push(`🎁 Story reward: ${WEAPONS[w].name}. It's in your Armory.`); } return _sr.apply(this, arguments);
+}; }
+
+// ---------------- Low Tide: sleepwalkers ----------------
+{ const _u = Zombie.prototype.update; Zombie.prototype.update = function (dt) {
+  const g = G; if (!g || !g.mission || !g.mission.sleep46 || g.mode !== 'campaign' || this.awake46 || this.boss || this.nest) return _u.apply(this, arguments);
+  const pl = g.player, dx = Math.abs(this.x - pl.x), dy = Math.abs(this.y - pl.y);
+  if (g.woke46 || this.hp < this.maxHp || this.burn > 0 || this.frozen > 0 || this.turn46 > 0 || (dx < 24 && dy < 30) || (pl.fireRecent > 0 && !WEAPONS[pl.wid]?.quiet && dx < 170 && dy < 90)) { this.awake46 = true; if (!g.woke46 && dx < 200) Floaters.add(this.x + this.w / 2, this.y - 8, '!', '#ff5a4a', 12, 0.8); return _u.apply(this, arguments); }
+  if (this.emerge > 0) return _u.apply(this, arguments);
+  this.t += dt; this.phase += dt * 3.2; this.facing = 1; this.windup = 0; this.vx = 20; moveBody(this, dt); if (this.hitWall && this.onGround) this.vy = -290; if (this.flash > 0) this.flash -= dt;
+}; }
+{ const _d = Session.prototype.director; Session.prototype.director = function (dt) {
+  const r = _d.apply(this, arguments), m = this.mission; if (!m || this.mode !== 'campaign') return r;
+  if (m.sleep46 && !this.woke46) { if (!this.sl46) { this.sl46 = true; this.popup("THEY HAVEN'T NOTICED YOU. HOLD YOUR FIRE", '#a8d8e8', 4, true); } if (this.player.x / (this.lv.w * TILE) > 0.45) { this.woke46 = true; this.popup('THE BELL HAS STOPPED', '#ff5a4a', 3, true); Audio.play('alarm', 0.6); this.shake(6); } }
+  if (m.bell46) Bell46.update(this, dt); return r;
+}; }
+
+// ---------------- the Surgeon's bell ----------------
+const Bell46 = {
+  update(g, dt) {
+    const b = g.boss; if (!b || b.dead || !b.arena && !g.boss) { g.bell46 = null; return; } let q = g.bell46; if (!q) q = g.bell46 = { wait: 11, on: false, n: 0 };
+    if (!q.on) { q.wait -= dt; if (q.wait > 0) return; const a = b.arena || { x0: b.x - 200, x1: b.x + 200 }, L = [0.24, 0.5, 0.76]; q.n++; q.x = a.x0 + (a.x1 - a.x0) * L[q.n % 3]; const gy = groundBelow(q.x, Math.max(0, b.y + b.h - 40), 300) || b.y + b.h; q.gy = gy; q.y = gy - 74; q.max = q.hp = 300 * Math.min(1.6, g.hpScale || 1); q.t = q.len = 7; q.on = true; q.drop = 0; q.hit = 0; g.popup('SHOOT THE BELL', '#a8d8e8', 2.2, true); Audio.play('charge', 0.8); return; }
+    q.drop = Math.min(1, q.drop + dt * 2.2); q.hit = Math.max(0, q.hit - dt * 6); q.t -= dt; const pl = g.player, w = pl.wid && WEAPONS[pl.wid];
+    if (w && !pl.dead && !pl.vehicle && Input.mouse.down && ['arc', 'rail', 'beam'].includes(w.proj) && pl.reloadT <= 0) { const dx = q.x - pl.x - pl.w / 2, dy = this.cy(q) - pl.y - 8, d = Math.hypot(dx, dy), off = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - pl.aim), Math.cos(Math.atan2(dy, dx) - pl.aim))); if (d < w.range && off * d < 16) this.hurt(g, 200 * dt); }
+    if (!pl.dead && pl.meleeT > 0 && Math.abs(q.x - pl.x - pl.w / 2) < 34 && Math.abs(this.cy(q) - pl.y - pl.h / 2) < 44) this.hurt(g, 260 * dt);
+    if (q.on && q.t <= 0) { q.on = false; q.wait = 15; Audio.play('bigexplosion', 0.5); Audio.play('levelup', 0.4); g.shake(9); b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.04); g.popup('IT RINGS. THE CREW IS COMING', '#ff5a4a', 2.5, true); for (let i = 0; i < 5; i++) g.timers.push({ t: 0.3 + i * 0.25, fn: () => { if (g.boss && !g.boss.dead) { const z = g.spawnAt(choice(['runner', 'runner', 'armored', 'leaper']), clamp(pl.x + (i % 2 ? 1 : -1) * rand(130, 230), (b.arena ? b.arena.x0 : pl.x - 230) + 12, (b.arena ? b.arena.x1 : pl.x + 230) - 12), pl.y + pl.h, 'ground'); void z; } } }); }
+  },
+  cy: (q) => q.y - 90 * (1 - q.drop) * (1 - q.drop),
+  hurt(g, d) { const q = g.bell46; if (!q || !q.on || q.drop < 0.5) return; q.hp -= d; if (q.hit < 0.3) Audio.play('armor', 0.5); q.hit = 1; if (q.hp > 0) return; q.on = false; q.wait = 20; const b = g.boss; Particles.burst(q.x, this.cy(q), 40, 280, '#d8b050', 'debris', 1, 3); Particles.burst(q.x, this.cy(q), 20, 200, '#ffe9a8', 'spark', 0.5); Audio.play('explosion', 0.8); Audio.play('shatter', 0.9); g.shake(7); if (b && !b.dead) { b.stunnedBoss = Math.max(b.stunnedBoss || 0, 4); b.shieldUp = 0; } g.popup('BELL BROKEN. HIT THE SURGEON NOW', '#ffe066', 2.5, true); },
+  draw(g, ctx, cx, cy) {
+    const q = g.bell46; if (!q || !q.on) return; const x = Math.round(q.x - cx), y = Math.round(this.cy(q) - cy), k = 1 - q.t / q.len, sw = Math.sin(g.time * (3 + k * 9)) * (0.05 + k * 0.22);
+    ctx.save(); ctx.fillStyle = '#2a2420'; for (let i = y - 14; i > -4; i -= 4) ctx.fillRect(x - (i / 4 % 2 ? 1 : 0), i, 2, 3);
+    ctx.translate(x, y - 12); ctx.rotate(sw); const C = q.hit > 0.6 ? ['#fff', '#fff', '#fff', '#fff'] : ['#5a3e12', '#8a6420', '#b88a34', '#ffe29a'];
+    ctx.fillStyle = '#120c06'; ctx.fillRect(-7, -1, 14, 3); ctx.fillRect(-9, 2, 18, 8); ctx.fillRect(-11, 10, 22, 8); ctx.fillRect(-14, 18, 28, 6); ctx.fillStyle = C[1]; ctx.fillRect(-6, 0, 12, 3); ctx.fillRect(-8, 3, 16, 7); ctx.fillRect(-10, 10, 20, 8); ctx.fillStyle = C[2]; ctx.fillRect(-5, 1, 7, 3); ctx.fillRect(-7, 4, 9, 6); ctx.fillRect(-9, 10, 11, 8); ctx.fillStyle = C[3]; ctx.fillRect(-5, 4, 2, 13); ctx.fillStyle = C[0]; ctx.fillRect(5, 3, 3, 7); ctx.fillRect(6, 10, 4, 8); ctx.fillRect(-13, 19, 26, 4); ctx.fillStyle = C[2]; ctx.fillRect(-13, 19, 26, 2); ctx.fillStyle = C[3]; ctx.fillRect(-13, 19, 12, 1);
+    ctx.fillStyle = '#4a3410'; for (const [i, w] of [[-4, 1], [-2, 2], [1, 2], [4, 1]]) ctx.fillRect(i, 12, w, 3); const br = 1 - q.hp / q.max; ctx.fillStyle = '#1a1208'; if (br > 0.25) { ctx.fillRect(2, 5, 1, 5); ctx.fillRect(3, 9, 1, 4); } if (br > 0.55) { ctx.fillRect(-4, 9, 1, 5); ctx.fillRect(-3, 13, 1, 5); ctx.fillRect(4, 13, 1, 6); } ctx.fillStyle = '#2a1c0a'; ctx.fillRect(-2 - Math.round(sw * 20), 22, 4, 5); ctx.restore();
+    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(x - 17, y + 20, 34, 4); ctx.fillStyle = '#a8d8e8'; ctx.fillRect(x - 16, y + 21, Math.round(32 * Math.max(0, q.hp / q.max)), 2); ctx.fillStyle = q.t < 2.5 && Math.sin(g.time * 18) > 0 ? '#ff5a4a' : '#ffe29a'; ctx.fillRect(x - 16, y + 25, Math.round(32 * Math.max(0, q.t / q.len)), 1);
+  },
+};
+{ const _s = Proj.step; Proj.step = function (p, dt) {
+  const x = p.x, y = p.y, r = _s.apply(this, arguments), q = G && G.bell46; if (!q || !q.on || p.owner === 'enemy' || q.drop < 0.5 || p.b46) return r;
+  const c = Bell46.cy(q); if (segAABB(x, y, p.x, p.y, q.x - 17, c - 17, 34, 34) < 0) return r; Particles.burst(p.x, p.y, 4, 120, '#ffe29a', 'spark', 0.25); p.b46 = true;
+  if (p.blast && !p.detonated) { p.x = q.x; p.y = c; this.detonate(p); return false; } Bell46.hurt(G, p.dmg); return p.pierce > 20 ? r : false;
+}; }
+{ const _e = explode; explode = function (x, y, r, dmg, o = {}) { const z = _e.apply(this, arguments), q = G && G.bell46; if (q && q.on && !(o && (o.enemy || o.zombie || o.visual)) && dist(x, y, q.x, Bell46.cy(q)) < r + 14) Bell46.hurt(G, dmg); return z; }; }
+{ const _d = Boss.prototype.draw; Boss.prototype.draw = function (ctx, cx, cy) {
+  const s = G && G.mission && G.mission.bell46 && this.type === 'necro'; if (!s) return _d.apply(this, arguments); Bell46.draw(G, ctx, cx, cy); ctx.save(); ctx.filter = SURGEON46; try { return _d.apply(this, arguments); } finally { ctx.restore(); }
 }; }
 
 </script>
